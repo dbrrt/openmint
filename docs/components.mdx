@@ -1,0 +1,140 @@
+---
+title: Components
+description: The MDX components OpenMint renders.
+icon: layers
+---
+
+Components use the same tags as Mintlify. Unknown tags are rendered as their children, and OpenMint prints a warning.
+
+## Callouts
+
+<Note>Supplementary information a reader can skip.</Note>
+<Info>Context that helps, such as a prerequisite.</Info>
+<Warning>A caveat that can cause a mistake.</Warning>
+<Check>Confirmation that a step worked.</Check>
+<Danger>A breaking change or data loss.</Danger>
+<Tip>A shorter path worth taking.</Tip>
+
+## Cards and columns
+
+<Columns cols={2}>
+  <Card title="Guides" icon="book-open" href="/writing">
+    How pages and navigation fit together.
+  </Card>
+  <Card title="CLI" icon="terminal" href="/cli">
+    init, dev, build, and validate.
+  </Card>
+</Columns>
+
+`cols` is 1 to 4. A card with `href` is a link. `horizontal` makes the row compact. `cta` adds a text link instead of linking the whole card.
+
+## Steps, tabs, and accordions
+
+<Steps>
+  <Step title="Write">Add the page as `.mdx`.</Step>
+  <Step title="Register">Name it in `docs.json`.</Step>
+</Steps>
+
+<Tabs>
+  <Tab title="Zig">
+    ```bash
+    zig build -Doptimize=ReleaseFast
+    ```
+  </Tab>
+  <Tab title="Preview">
+    ```bash
+    openmint dev
+    ```
+  </Tab>
+</Tabs>
+
+<AccordionGroup>
+  <Accordion title="What is skipped" icon="info">
+    JavaScript expressions, custom React components, and npm packages.
+  </Accordion>
+  <Accordion title="What is copied">
+    Images, fonts, and other files that are not Markdown or Zig source.
+  </Accordion>
+</AccordionGroup>
+
+<CodeGroup>
+```json docs.json
+{ "theme": "mint", "colors": { "primary": "#0D9373" } }
+```
+```bash
+openmint validate
+```
+</CodeGroup>
+
+## API fields
+
+<ParamField query="limit" type="integer" default="20">
+  Maximum number of widgets to return.
+</ParamField>
+
+<ResponseField name="id" type="string" required>
+  Unique widget id.
+  <Expandable title="Format">
+    A string such as `wdg_123`.
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+```bash
+curl https://api.example.com/widgets
+```
+</RequestExample>
+
+## Smaller pieces
+
+<Badge color="green">New</Badge> sits in a sentence. <Tooltip tip="Shown on hover">This term</Tooltip> has a hint.
+
+<Update label="2026-12" description="First public generator">
+  Tabs, steps, callouts, and OpenAPI pages.
+</Update>
+
+<Frame caption="The mark used in the sidebar">
+  ![OpenMint](/logo.svg)
+</Frame>
+
+<Tree>
+  <Tree.Folder name="docs" defaultOpen>
+    <Tree.File name="docs.json" />
+    <Tree.File name="index.mdx" />
+  </Tree.Folder>
+</Tree>
+
+<Color variant="compact">
+  <Color.Item name="Primary" value="#0D9373" />
+  <Color.Item name="Light" value="#3EE0A0" />
+</Color>
+
+<Columns cols={2}>
+  <Tile href="/writing" title="Pages" description="Frontmatter and Markdown">
+    <Icon icon="pencil" />
+  </Tile>
+  <Tile href="/cli" title="CLI" description="init, dev, build, validate">
+    <Icon icon="terminal" />
+  </Tile>
+</Columns>
+
+<Views>
+  <View title="macOS">
+    ```bash
+    zig build -Doptimize=ReleaseFast
+    ```
+  </View>
+  <View title="Linux">
+    ```bash
+    zig build -Doptimize=ReleaseFast
+    ```
+  </View>
+</Views>
+
+<Update id="components" label="2026-12" tags={"Added,Fixed"} description="Matches the component library">
+  Tiles, views, color items, and callout titles.
+</Update>
+
+<Prompt description="Ask a coding agent">
+  Add a page named deploy.mdx and register it in docs.json.
+</Prompt>

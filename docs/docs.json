@@ -1,0 +1,58 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "OpenMint",
+  "description": "A Zig documentation generator in the Mintlify style.",
+  "theme": "mint",
+  "colors": {
+    "primary": "#0D9373",
+    "light": "#3EE0A0"
+  },
+  "logo": "/logo.svg",
+  "favicon": "/logo.svg",
+  "banner": {
+    "content": "OpenMint reads a Mintlify-style `docs.json` and MDX, then writes a static site.",
+    "dismissible": true
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "icon": "book-open",
+        "groups": [
+          {
+            "group": "Getting started",
+            "icon": "rocket",
+            "pages": ["index", "quickstart"]
+          },
+          {
+            "group": "Writing",
+            "icon": "pencil",
+            "pages": ["writing", "components", "navigation", "themes"]
+          },
+          {
+            "group": "Publish",
+            "icon": "cloud",
+            "pages": ["cli", "deploy"]
+          }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "icon": "square-terminal",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["api/overview"]
+          },
+          {
+            "group": "Widgets",
+            "openapi": "openapi.json"
+          }
+        ]
+      }
+    ]
+  },
+  "api": {
+    "openapi": "openapi.json"
+  }
+}

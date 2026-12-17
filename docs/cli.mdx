@@ -1,0 +1,35 @@
+---
+title: CLI
+description: The openmint commands and what they check.
+icon: terminal
+---
+
+```text
+openmint init [directory]
+openmint dev [directory] [--port 3000]
+openmint build [directory] [--out dist]
+openmint validate [directory]
+```
+
+The directory defaults to the current one. OpenMint reads `docs.json` there, or in `directory/docs`.
+
+| Command | What it does |
+| --- | --- |
+| `init` | Writes a starter `docs.json`, two pages, and `openapi.json` |
+| `dev` | Serves the site and rebuilds when a source file changes |
+| `build` | Writes the site into `--out`, which defaults to `dist` inside the docs root |
+| `validate` | Builds in memory and prints warnings and errors |
+
+`build` and `validate` exit with status 1 when a page is missing, `docs.json` is invalid, or an OpenAPI operation named in the navigation is not in the spec. A link to an unknown page is a warning. The site is still written on warnings.
+
+`dev` listens on `127.0.0.1` and the port you pass, default `3000`.
+
+## What a build checks
+
+- `docs.json` is JSON and has `navigation`
+- Every page path resolves to a `.mdx` or `.md` file
+- Endpoint entries such as `GET /widgets` exist in the OpenAPI document
+- Internal links point at a page or a file in the docs folder
+- OpenAPI YAML is reported and skipped. Save the spec as JSON.
+
+Hidden pages, the ones reached only by a link, are built and marked `noindex` unless `seo.indexing` is `"all"`.

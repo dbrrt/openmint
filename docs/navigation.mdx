@@ -1,0 +1,81 @@
+---
+title: Navigation
+description: How docs.json decides the sidebar, tabs, and API pages.
+icon: list
+---
+
+`navigation` is the map of the site. A page file that is not listed here is hidden. It is still built when another page links to it, and it is omitted from the sidebar.
+
+Pick one primary pattern at the top of `navigation`.
+
+| Pattern | Use it when |
+| --- | --- |
+| `groups` | One sidebar is enough |
+| `tabs` | Parallel sections, such as Guides and API reference |
+| `anchors` | A few links that stay visible |
+| `dropdowns` | The same idea as tabs, in a menu |
+| `versions` | Several releases of the same docs |
+| `languages` | Translated copies |
+| `products` | Separate products under one site |
+
+## Groups and pages
+
+```json
+{
+  "navigation": {
+    "groups": [
+      {
+        "group": "Getting started",
+        "icon": "rocket",
+        "pages": ["index", "quickstart", { "group": "Extra", "pages": ["changelog"] }]
+      }
+    ]
+  }
+}
+```
+
+A page value is the path of the file without `.mdx`. `quickstart` matches `quickstart.mdx` or `quickstart/index.mdx`.
+
+Optional group fields:
+
+- `icon` is an icon name or an emoji
+- `tag` is a small label, such as `New`
+- `expanded` set to `false` starts the group collapsed
+- `root` is the page that opens when the group label is clicked
+
+## OpenAPI in the sidebar
+
+Set `openapi` on a group. With no `pages` array, every operation becomes a page, grouped by tag when the spec has more than one tag.
+
+```json
+{ "group": "Widgets", "openapi": "openapi.json" }
+```
+
+To choose operations, list them beside ordinary pages:
+
+```json
+{ "group": "Widgets", "openapi": "openapi.json", "pages": ["api/overview", "GET /widgets", "POST /widgets"] }
+```
+
+The method must be uppercase and the path must start with `/`. The spec can also be set once, under `api.openapi`, and groups inherit it.
+
+## Tabs, versions, and links
+
+This site uses tabs. Each tab has the same shape as the top-level navigation: groups, pages, or an OpenAPI spec.
+
+Anchors and navbar links can point at another site:
+
+```json
+{
+  "navbar": {
+    "links": [{ "label": "Status", "href": "https://example.com/status" }],
+    "primary": { "type": "button", "label": "Dashboard", "href": "https://example.com/app" }
+  }
+}
+```
+
+`redirects` writes a small HTML page that sends the old path to the new one:
+
+```json
+{ "redirects": [{ "source": "/old", "destination": "/writing" }] }
+```

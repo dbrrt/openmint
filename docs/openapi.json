@@ -1,0 +1,132 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Widgets API",
+    "version": "1.0.0",
+    "description": "A small example specification. OpenMint turns each operation into a reference page."
+  },
+  "servers": [{ "url": "https://api.example.com" }],
+  "paths": {
+    "/widgets": {
+      "get": {
+        "operationId": "listWidgets",
+        "summary": "List widgets",
+        "tags": ["Widgets"],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of widgets to return.",
+            "schema": { "type": "integer", "example": 20 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of widgets.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["widgets"],
+                  "properties": {
+                    "widgets": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Widget" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWidget",
+        "summary": "Create a widget",
+        "tags": ["Widgets"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WidgetInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created widget.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Widget" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/widgets/{id}": {
+      "get": {
+        "operationId": "getWidget",
+        "summary": "Get a widget",
+        "tags": ["Widgets"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Widget id.",
+            "schema": { "type": "string", "example": "wdg_123" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The widget.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Widget" }
+              }
+            }
+          },
+          "404": { "description": "No widget has that id." }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWidget",
+        "summary": "Delete a widget",
+        "tags": ["Widgets"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "example": "wdg_123" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The widget was deleted." }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Widget": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "description": "Unique widget id." },
+          "name": { "type": "string", "description": "Display name." },
+          "color": { "type": "string", "description": "Hex color.", "example": "#0D9373" }
+        }
+      },
+      "WidgetInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "example": "Launch" },
+          "color": { "type": "string", "example": "#0D9373" }
+        }
+      }
+    }
+  }
+}

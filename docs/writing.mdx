@@ -1,0 +1,90 @@
+---
+title: Write pages
+description: How a documentation folder is laid out, and what a page can contain.
+icon: pencil
+---
+
+A site is a directory with `docs.json` at its root. Pages are `.mdx` or `.md` files. A page is published when `navigation` names it.
+
+```text
+docs/
+├── docs.json
+├── index.mdx
+├── quickstart.mdx
+├── images/diagram.svg
+├── snippets/note.mdx
+└── openapi.json
+```
+
+If the directory you pass has no `docs.json`, OpenMint looks in `directory/docs`.
+
+## Frontmatter
+
+```mdx
+---
+title: Write pages
+sidebarTitle: Pages
+description: How a page is laid out.
+icon: pencil
+mode: wide
+---
+```
+
+| Field | What it does |
+| --- | --- |
+| `title` | Page heading and browser title |
+| `sidebarTitle` | Label in the sidebar |
+| `description` | The sentence under the title, and the meta description |
+| `icon` | Icon name or emoji, shown in the sidebar |
+| `mode` | `wide` gives the article the full content width |
+| `lastUpdatedDate` | Date shown under the title |
+
+The first `#` heading is the title when frontmatter omits one. A leading heading that repeats the title is kept; the chrome does not add a second one when the body already starts with an `h1`.
+
+## Markdown
+
+OpenMint renders headings, paragraphs, emphasis, inline code, fenced code, lists, task lists, tables, blockquotes, links, and images.
+
+```markdown
+- [Write a page](/writing)
+- [ ] Draft the outline
+- [x] Add it to docs.json
+```
+
+Links to other pages are root-relative and have no extension: `/writing`. OpenMint adds a trailing slash so static hosts can serve `writing/index.html`.
+
+Images use the same paths. A file next to `docs.json` is copied into the output, so `![Mark](/logo.svg)` stays `/logo.svg`.
+
+## Variables and snippets
+
+`docs.json` can define replacements for `{{name}}` in page bodies:
+
+```json
+{ "variables": { "product": "OpenMint" } }
+```
+
+A snippet is another Markdown file:
+
+```mdx
+<Snippet file="snippets/install.mdx" />
+```
+
+Put snippets under `snippets/`. OpenMint does not run JavaScript in MDX. A `{expression}` is skipped and reported as a warning.
+
+## Code
+
+Fenced blocks are highlighted for Zig, JavaScript, TypeScript, Python, Go, Rust, Bash, JSON, YAML, SQL, HTML, and CSS. The info string can name a file:
+
+````md
+```zig main.zig
+const std = @import("std");
+```
+````
+
+A fence tagged `mermaid` is drawn in the browser with Mermaid.
+
+```mermaid
+graph LR
+  A[docs.json] --> B[OpenMint]
+  B --> C[HTML]
+```

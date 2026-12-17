@@ -1,0 +1,50 @@
+---
+title: Themes
+description: Colors, logos, fonts, and the banner.
+icon: palette
+---
+
+`theme` selects the radius and, for some themes, a serif heading. `colors.primary` is the accent in light mode. `colors.light` is the accent in dark mode.
+
+```json
+{
+  "theme": "mint",
+  "colors": { "primary": "#0D9373", "light": "#3EE0A0" }
+}
+```
+
+| Theme | Character |
+| --- | --- |
+| `mint` | Rounded, sans |
+| `maple` | Softer radius, serif headings |
+| `palm` | Teal, medium radius |
+| `willow` | Indigo, tighter radius |
+| `linden` | Lime |
+| `almond` | Warm, large radius, serif headings |
+| `aspen` | Blue, sharp corners |
+| `sequoia` | Red |
+| `luma` | Near-monochrome, square corners |
+
+The theme's default accent is used when `colors.primary` is missing. OpenMint warns and still builds.
+
+## Logo, favicon, and fonts
+
+```json
+{
+  "logo": { "light": "/logo.svg", "dark": "/logo-dark.svg", "href": "/" },
+  "favicon": "/logo.svg",
+  "fonts": { "family": "Inter" }
+}
+```
+
+A string logo is used in both themes. `fonts.heading` and `fonts.body` can name two families. Names without a `source` are loaded from Google Fonts. Readers who are offline get the system font stack.
+
+## Banner
+
+```json
+{ "banner": { "content": "Preview builds reload on save.", "dismissible": true, "type": "info" } }
+```
+
+`type` is `info`, `warning`, or `critical`. `content` can contain links and emphasis.
+
+Set `metadata.timestamp` to `true` to show each page's file modification date. A page can override it with `lastUpdatedDate`.

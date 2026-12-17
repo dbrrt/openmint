@@ -1,0 +1,44 @@
+---
+title: Quickstart
+description: Install OpenMint and preview a documentation site.
+icon: rocket
+---
+
+OpenMint needs Zig 0.16. The binary is `zig-out/bin/openmint`.
+
+<Steps>
+  <Step title="Build">
+    From a checkout of this repository:
+
+    ```bash
+    zig build -Doptimize=ReleaseFast
+    ```
+  </Step>
+  <Step title="Preview these docs">
+    ```bash
+    openmint dev docs
+    ```
+
+    Open the URL it prints. Saving a page rebuilds the site and reloads the browser.
+  </Step>
+  <Step title="Start a new site">
+    ```bash
+    openmint init my-docs
+    cd my-docs
+    openmint dev
+    ```
+
+    `init` writes `docs.json`, two pages, and an example OpenAPI document. It leaves files that are already there.
+  </Step>
+  <Step title="Write the static site">
+    ```bash
+    openmint build docs --out dist
+    ```
+
+    The output is a folder of HTML, CSS, and the assets your pages reference. [Deploy](/deploy) covers how to host it.
+  </Step>
+</Steps>
+
+<Check>
+  `openmint validate docs` prints the same warnings and errors as a build, and does not write `dist`.
+</Check>

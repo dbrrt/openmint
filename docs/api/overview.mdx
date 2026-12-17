@@ -1,0 +1,26 @@
+---
+title: API reference
+sidebarTitle: Overview
+description: Endpoint pages generated from openapi.json.
+icon: square-terminal
+---
+
+The pages under **Widgets** are generated from [`openapi.json`](/openapi.json). Nothing here is a network service OpenMint runs. The spec is the example used to show the reference layout.
+
+Each operation becomes a page with:
+
+- the method and path
+- parameters and the JSON body
+- response fields, including `$ref` schemas in the same file
+- curl, JavaScript, and Python samples
+- a playground that sends the request from the browser
+
+Add a spec by setting `openapi` on a navigation group, or `api.openapi` for the whole site. Paths are relative to `docs.json`. A leading slash is ignored.
+
+<Note>
+  OpenMint reads OpenAPI 3 JSON. AsyncAPI, GraphQL, and YAML specs are not read. Convert YAML to JSON before the build.
+</Note>
+
+<Card title="List widgets" icon="list" href="/reference/widgets/list-widgets">
+  The generated page for `GET /widgets`.
+</Card>
