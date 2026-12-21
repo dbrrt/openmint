@@ -1,7 +1,7 @@
 # Local stack: sample hosted site + configuration dashboard.
 #   process-compose up          (TUI)     process-compose up -t=false   (plain logs)
 # Site:       http://127.0.0.1:3100   (docs/ rebuilt when sources change)
-# Dashboard:  http://127.0.0.1:4100   (disabled until `openmint serve` exists: roadmap D01)
+# Dashboard:  http://127.0.0.1:4100
 # Control API defaults to :8080; pick another with `process-compose up -p 18181`.
 version: "0.5"
 
@@ -30,9 +30,8 @@ processes:
       backoff_seconds: 2
 
   dashboard:
-    description: Self-hosted dashboard for configuring projects (not implemented yet, see D01)
+    description: Self-hosted dashboard for configuring projects
     command: ./zig-out/bin/openmint serve --data .openmint/data --port 4100
-    disabled: true
     depends_on:
       build:
         condition: process_completed_successfully

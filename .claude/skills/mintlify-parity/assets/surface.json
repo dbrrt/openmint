@@ -695,6 +695,25 @@
     "cli"
    ]
   },
+  "dashboard_routes": {
+   "what": "Dashboard addresses served by the self-hosted instance.",
+   "reference": "references/dashboard.md section 1.2",
+   "pattern": "{}",
+   "items": [
+    "/publishes",
+    "/publishes/previews",
+    "/editor",
+    "/analytics",
+    "/settings/account",
+    "/settings/personal/notifications",
+    "/settings/organization/general",
+    "/settings/organization/members",
+    "/settings/organization/api-keys",
+    "/settings/project/details",
+    "/settings/project/publishing",
+    "/settings/project/git-settings"
+   ]
+  },
   "rest_endpoints": {
    "what": "Platform REST API paths (server feature). Keep the paths so existing CI scripts work against a self-hosted instance.",
    "reference": "references/dashboard.md section 7",

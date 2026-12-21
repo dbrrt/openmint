@@ -82,6 +82,7 @@ pub const Config = struct {
     division: Division,
     navbar: []Link,
     navbar_primary: ?Link = null,
+    global_anchors: []Nav = &.{},
     socials: []Link,
     footer: []FooterCol,
     redirects: []Redirect,
@@ -129,10 +130,12 @@ pub fn parse(arena: std.mem.Allocator, text: []const u8) !Config {
 
     var division: Division = .none;
     var nav: []Nav = &.{};
+    var global_anchors: []Nav = &.{};
     if (util.jsonGet(root, "navigation")) |nav_val| {
         const parsed = try parseNavigation(arena, nav_val, parseOpenApi(root));
         division = parsed.division;
         nav = parsed.items;
+        global_anchors = try parseGlobalAnchors(arena, nav_val);
         if (nav.len == 0 and division == .none) try push(&diags, arena, .@"error", "navigation does not list any pages", .{});
     } else try push(&diags, arena, .@"error", "docs.json is missing navigation", .{});
 
@@ -161,6 +164,7 @@ pub fn parse(arena: std.mem.Allocator, text: []const u8) !Config {
         .division = division,
         .navbar = parseLinks(arena, if (util.jsonGet(root, "navbar")) |n| util.jsonGet(n, "links") else null) catch &.{},
         .navbar_primary = parsePrimary(util.jsonGet(root, "navbar")),
+        .global_anchors = global_anchors,
         .socials = try parseSocials(arena, root),
         .footer = try parseFooter(arena, root),
         .redirects = try parseRedirects(arena, root),
@@ -189,6 +193,7 @@ fn empty(arena: std.mem.Allocator, diags: []Diagnostic) Config {
         .nav = &.{},
         .division = .none,
         .navbar = &.{},
+        .global_anchors = &.{},
         .socials = &.{},
         .footer = &.{},
         .redirects = &.{},
@@ -279,6 +284,17 @@ fn parseDivisions(arena: std.mem.Allocator, value: std.json.Value, kind: NavKind
             .hidden = util.jsonBool(item, "hidden") orelse false,
             .children = try parseContainer(arena, item, spec),
         });
+    }
+    return out.items;
+}
+
+fn parseGlobalAnchors(arena: std.mem.Allocator, navigation: std.json.Value) std.mem.Allocator.Error![]Nav {
+    const global = util.jsonGet(navigation, "global") orelse return &.{};
+    const anchors = util.jsonGet(global, "anchors") orelse return &.{};
+    const items = util.jsonArray(anchors) orelse return &.{};
+    var out: std.ArrayList(Nav) = .empty;
+    for (items) |item| {
+        if (try parseNode(arena, item, null)) |node| try out.append(arena, node);
     }
     return out.items;
 }

@@ -40,6 +40,7 @@ The binary is `zig-out/bin/openmint`.
 - Builds a sidebar from groups, tabs, anchors, dropdowns, versions, languages, and products.
 - Generates endpoint pages, code samples, and a browser playground from OpenAPI 3 JSON.
 - Ships search, light and dark themes, and `openmint dev` with reload on save.
+- Runs a self-hosted dashboard with `openmint serve`.
 
 ## Quick start
 
@@ -47,6 +48,12 @@ Preview the docs in this repository.
 
 ```bash
 openmint dev docs
+```
+
+Start the dashboard on port 4100.
+
+```bash
+openmint serve
 ```
 
 Write the site to a folder.
@@ -61,6 +68,7 @@ openmint build docs --out dist
 | `dev` | Preview on port 3000 |
 | `build` | Write HTML into `--out` |
 | `validate` | Print errors and warnings |
+| `serve` | Start the dashboard on port 4100 |
 
 ## Build from source
 

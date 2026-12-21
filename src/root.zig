@@ -4,4 +4,20 @@ pub const config = @import("config.zig");
 pub const pipeline = @import("pipeline.zig");
 pub const server = @import("server.zig");
 pub const starter = @import("starter.zig");
+pub const dashboard = @import("dashboard.zig");
+pub const cli_serve = @import("cli_serve.zig");
 pub const version = "0.1.0";
+
+test {
+    _ = @import("dashboard/store.zig");
+    _ = @import("dashboard/auth.zig");
+    _ = @import("dashboard/http.zig");
+    _ = @import("dashboard/assets.zig");
+    _ = @import("dashboard/shell.zig");
+    _ = @import("dashboard/routes.zig");
+    _ = @import("dashboard/projects.zig");
+    _ = @import("dashboard/sites.zig");
+    _ = @import("dashboard/publishes.zig");
+    _ = @import("dashboard/hooks.zig");
+    _ = @import("document.zig");
+}

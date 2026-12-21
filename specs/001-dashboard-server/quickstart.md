@@ -9,6 +9,8 @@ zig build test
 python3 .claude/skills/mintlify-parity/scripts/parity_check.py   # required coverage must not drop below the figure noted at start of work (32% on 2026-12-19)
 ```
 
+Baseline recorded 2026-12-20 before implementation: `zig build test` passed with Zig 0.16.0; `parity_check.py` reported required identifiers mentioned: 159/495 (32%).
+
 ## 2. First run
 
 ```bash

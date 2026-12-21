@@ -109,7 +109,7 @@ pub fn build(io: std.Io, gpa: std.mem.Allocator, root: []const u8, dev: bool) !*
     try loadSpecs(&builder, cfg.nav);
     if (cfg.openapi) |spec| try ensureSpec(&builder, spec);
     for (cfg.nav) |*node| try expand(&builder, node);
-    try walk(&builder, cfg.nav, "");
+    try walk(&builder, cfg.nav, "", "");
     try pullHidden(&builder);
     try linkNeighbors(&builder);
     try checkLinks(&builder);
@@ -267,29 +267,36 @@ fn endpointNode(spec_path: []const u8, op: openapi.Operation) config.Nav {
     };
 }
 
-fn walk(self: *Builder, nodes: []config.Nav, group: []const u8) !void {
+fn crumbOf(arena: std.mem.Allocator, tab: []const u8, group: []const u8) ![]const u8 {
+    if (tab.len > 0 and group.len > 0) return std.fmt.allocPrint(arena, "{s} › {s}", .{ tab, group });
+    if (tab.len > 0) return tab;
+    return group;
+}
+
+fn walk(self: *Builder, nodes: []config.Nav, group: []const u8, tab: []const u8) !void {
     for (nodes) |*node| switch (node.kind) {
-        .page => try addPage(self, node, group, true),
-        .endpoint => try addEndpoint(self, node, group),
+        .page => try addPage(self, node, group, tab, true),
+        .endpoint => try addEndpoint(self, node, group, tab),
         .group => {
             const label = if (node.label.len > 0) node.label else group;
-            try walk(self, node.children, label);
+            try walk(self, node.children, label, tab);
             if (node.page) |path| {
                 if (self.paths.get(path)) |index| {
                     node.href = self.pages.items[index].href;
-                } else try addPagePath(self, node, path, label, true);
+                } else try addPagePath(self, node, path, label, tab, true);
             }
         },
-        else => try walk(self, node.children, group),
+        .tab, .dropdown, .version, .language, .product => try walk(self, node.children, group, node.label),
+        else => try walk(self, node.children, group, tab),
     };
 }
 
-fn addPage(self: *Builder, node: *config.Nav, group: []const u8, in_nav: bool) !void {
+fn addPage(self: *Builder, node: *config.Nav, group: []const u8, tab: []const u8, in_nav: bool) !void {
     const path = node.page orelse return;
-    try addPagePath(self, node, path, group, in_nav);
+    try addPagePath(self, node, path, group, tab, in_nav);
 }
 
-fn addPagePath(self: *Builder, node: *config.Nav, path: []const u8, group: []const u8, in_nav: bool) !void {
+fn addPagePath(self: *Builder, node: *config.Nav, path: []const u8, group: []const u8, tab: []const u8, in_nav: bool) !void {
     if (self.paths.get(path)) |index| {
         node.href = self.pages.items[index].href;
         node.page_index = index;
@@ -328,6 +335,7 @@ fn addPagePath(self: *Builder, node: *config.Nav, path: []const u8, group: []con
         .sidebar = sidebar,
         .description = meta.description orelse "",
         .group = group,
+        .crumb = try crumbOf(self.arena, tab, group),
         .html = body,
         .headings = rendered.headings,
         .plain = rendered.plain,
@@ -347,7 +355,7 @@ fn addPagePath(self: *Builder, node: *config.Nav, path: []const u8, group: []con
     }
 }
 
-fn addEndpoint(self: *Builder, node: *config.Nav, group: []const u8) !void {
+fn addEndpoint(self: *Builder, node: *config.Nav, group: []const u8, tab: []const u8) !void {
     const method = node.endpoint_method orelse return;
     const path = node.endpoint_path orelse return;
     const spec_path = node.openapi orelse self.cfg.openapi orelse {
@@ -376,6 +384,7 @@ fn addEndpoint(self: *Builder, node: *config.Nav, group: []const u8) !void {
         .sidebar = op.summary,
         .description = if (op.description.len > 0) op.description else op.summary,
         .group = if (group.len > 0) group else op.tag,
+        .crumb = try crumbOf(self.arena, tab, if (group.len > 0) group else op.tag),
         .html = op.html,
         .headings = &.{},
         .plain = op.plain,
@@ -405,7 +414,7 @@ fn pullHidden(self: *Builder) !void {
             if (self.paths.contains(path)) continue;
             if (try findSource(self, path) == null) continue;
             var node = config.Nav{ .kind = .page, .page = path };
-            try addPagePath(self, &node, path, "", false);
+            try addPagePath(self, &node, path, "", "", false);
             if (self.paths.get(path)) |index| self.pages.items[index].in_nav = false;
         }
         if (self.pages.items.len == before) break;
@@ -561,17 +570,18 @@ fn searchIndex(arena: std.mem.Allocator, pages: []const document.Page) ![]u8 {
     try buf.append(arena, '[');
     var first = true;
     for (pages) |page| {
-        try writeHit(&buf, arena, &first, page.title, page.href, if (page.description.len > 0) page.description else clip(page.plain, 180), page.group);
+        try writeHit(&buf, arena, &first, page.title, page.href, if (page.description.len > 0) page.description else clip(page.plain, 180), page.crumb, "page");
         for (page.headings) |heading| if (heading.level == 2 or heading.level == 3) {
             const href = try std.fmt.allocPrint(arena, "{s}#{s}", .{ page.href, heading.id });
-            try writeHit(&buf, arena, &first, heading.text, href, page.title, page.group);
+            const crumb = try std.fmt.allocPrint(arena, "{s} › {s}", .{ page.title, heading.text });
+            try writeHit(&buf, arena, &first, heading.text, href, page.title, crumb, "heading");
         };
     }
     try buf.append(arena, ']');
     return buf.items;
 }
 
-fn writeHit(buf: *std.ArrayList(u8), arena: std.mem.Allocator, first: *bool, title: []const u8, href: []const u8, detail: []const u8, group: []const u8) !void {
+fn writeHit(buf: *std.ArrayList(u8), arena: std.mem.Allocator, first: *bool, title: []const u8, href: []const u8, detail: []const u8, crumb: []const u8, kind: []const u8) !void {
     if (!first.*) try buf.append(arena, ',');
     first.* = false;
     try buf.appendSlice(arena, "{\"t\":");
@@ -581,7 +591,9 @@ fn writeHit(buf: *std.ArrayList(u8), arena: std.mem.Allocator, first: *bool, tit
     try buf.appendSlice(arena, ",\"d\":");
     try jsonString(buf, arena, detail);
     try buf.appendSlice(arena, ",\"g\":");
-    try jsonString(buf, arena, group);
+    try jsonString(buf, arena, crumb);
+    try buf.appendSlice(arena, ",\"k\":");
+    try jsonString(buf, arena, kind);
     try buf.append(arena, '}');
 }
 

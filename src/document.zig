@@ -12,6 +12,7 @@ pub const Page = struct {
     sidebar: []const u8,
     description: []const u8,
     group: []const u8,
+    crumb: []const u8 = "",
     html: []const u8,
     headings: []markdown.Heading,
     plain: []const u8,
@@ -25,10 +26,18 @@ pub const Page = struct {
 
 pub fn render(arena: std.mem.Allocator, cfg: config.Config, current: Page, pages: []const Page, dev: bool) ![]u8 {
     var html: std.ArrayList(u8) = .empty;
+    const toc = !current.wide and current.headings.len > 0;
+    const has_tabs = cfg.division == .tabs;
     try html.appendSlice(arena, "<!DOCTYPE html>\n<html lang=\"en\"");
-    try html.print(arena, " data-theme-name=\"{s}\"", .{cfg.theme});
     if (cfg.serif) try html.appendSlice(arena, " class=\"theme-serif\"");
-    try html.appendSlice(arena, " style=\"");
+    try html.print(arena, " data-docs-theme=\"{s}\" data-theme-name=\"{s}\" data-theme-version=\"{d}\"", .{ cfg.theme, cfg.theme, cfg.theme_version });
+    try html.print(arena, " data-tabs=\"{s}\" data-has-toc=\"{s}\" data-has-header=\"true\" data-has-page-bar=\"true\" data-theme-preference=\"system\"", .{ if (has_tabs) "on" else "off", if (toc) "true" else "false" });
+    try html.appendSlice(arena, " data-current-path=\"");
+    try util.appendEscaped(&html, arena, current.href);
+    try html.appendSlice(arena, "\" data-banner-state=\"");
+    try html.appendSlice(arena, if (cfg.banner != null) "visible" else "hidden");
+    try html.appendSlice(arena, "\" style=\"--header-height:");
+    try html.appendSlice(arena, if (has_tabs) "104px;" else "56px;");
     try html.print(arena, "--primary:{s};--primary-light:{s};--radius:{s};", .{ cfg.primary, cfg.primary_light, cfg.radius });
     if (cfg.font_body) |font| {
         try html.appendSlice(arena, "--font:'");
@@ -41,7 +50,7 @@ pub fn render(arena: std.mem.Allocator, cfg: config.Config, current: Page, pages
         try html.appendSlice(arena, "',var(--font-heading);");
     }
     try html.appendSlice(arena, "\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-    try html.appendSlice(arena, "<script>try{var t=localStorage.getItem('openmint-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>\n");
+    try html.appendSlice(arena, "<script>try{var t=localStorage.getItem('openmint-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var r=document.documentElement;r.setAttribute('data-theme',t);r.classList.toggle('dark',t==='dark');r.classList.toggle('light',t!=='dark');}catch(e){}</script>\n");
     try html.appendSlice(arena, "<title>");
     try util.appendEscaped(&html, arena, current.title);
     if (!util.eql(current.title, cfg.name)) {
@@ -58,38 +67,39 @@ pub fn render(arena: std.mem.Allocator, cfg: config.Config, current: Page, pages
     try faviconLinks(&html, arena, cfg);
     try fontLinks(&html, arena, cfg);
     try html.appendSlice(arena, "<link rel=\"stylesheet\" href=\"/assets/site.css\">\n</head>\n<body>\n");
-    try html.appendSlice(arena, "<a class=\"skip\" href=\"#content\">Skip to content</a>\n");
+    try html.appendSlice(arena, "<a class=\"skip\" data-layout-item=\"skip-link\" href=\"#content\">Skip to content</a>\n");
     if (cfg.banner) |banner| {
         const rendered = try markdown.render(arena, banner, .{});
-        try html.print(arena, "<div class=\"banner {s}\" data-banner=\"", .{safeToken(cfg.banner_type)});
+        try html.print(arena, "<div class=\"banner {s}\" id=\"banner\" data-layout-item=\"banner\" data-banner=\"", .{safeToken(cfg.banner_type)});
         try util.appendEscaped(&html, arena, banner);
         try html.appendSlice(arena, "\">");
         try html.appendSlice(arena, rendered.html);
         if (cfg.banner_dismiss) try html.appendSlice(arena, "<button type=\"button\" data-dismiss aria-label=\"Dismiss\">×</button>");
         try html.appendSlice(arena, "</div>\n");
     }
-    try html.appendSlice(arena, "<div class=\"frame-app\">\n");
+    try topbar(&html, arena, cfg, current);
+    try html.appendSlice(arena, "<div class=\"frame-app\" data-layout-item=\"layout\">\n");
     try sidebar(&html, arena, cfg, current);
     try html.appendSlice(arena, "<div class=\"main\">\n");
-    try topbar(&html, arena, cfg);
-    const toc = !current.wide and current.headings.len > 0;
-    try html.appendSlice(arena, if (toc) "<div class=\"page\">\n" else "<div class=\"page no-toc\">\n");
-    try html.appendSlice(arena, "<article class=\"prose\" id=\"content\">\n");
-    const starts_h1 = std.mem.startsWith(u8, util.trim(current.html), "<h1");
-    if (current.group.len > 0 or !starts_h1 or current.description.len > 0 or current.updated != null) {
-        try html.appendSlice(arena, "<header class=\"page-head\">");
+    try html.appendSlice(arena, if (current.wide) "<div class=\"page wide\">\n" else "<div class=\"page\">\n");
+    try html.appendSlice(arena, "<div class=\"content\" id=\"content-area\" data-layout-item=\"content\">\n");
+    try html.appendSlice(arena, "<article class=\"prose\" id=\"content\" data-layout-item=\"article\" data-page-href=\"");
+    try util.appendEscaped(&html, arena, current.href);
+    try html.appendSlice(arena, "\" data-page-title=\"");
+    try util.appendEscaped(&html, arena, current.title);
+    try html.appendSlice(arena, "\">\n");
+    if (!current.wide) {
+        try html.appendSlice(arena, "<header class=\"page-head\" id=\"header\" data-layout-item=\"page-header\">");
         if (current.group.len > 0) {
-            try html.appendSlice(arena, "<p class=\"eyebrow\">");
+            try html.appendSlice(arena, "<p class=\"eyebrow\" data-layout-item=\"eyebrow\">");
             try util.appendEscaped(&html, arena, current.group);
             try html.appendSlice(arena, "</p>");
         }
-        if (!starts_h1 and !current.wide) {
-            try html.appendSlice(arena, "<h1>");
-            try util.appendEscaped(&html, arena, current.title);
-            try html.appendSlice(arena, "</h1>");
-        }
-        if (current.description.len > 0 and !current.wide) {
-            try html.appendSlice(arena, "<p class=\"lede\">");
+        try html.appendSlice(arena, "<div class=\"page-head-row\"><h1 id=\"page-title\" data-layout-item=\"page-title\">");
+        try util.appendEscaped(&html, arena, current.title);
+        try html.appendSlice(arena, "</h1><div class=\"page-actions\" data-layout-item=\"page-actions\"><button type=\"button\" class=\"copy-page\" data-copy-page>Copy page</button></div></div>");
+        if (current.description.len > 0) {
+            try html.appendSlice(arena, "<p class=\"lede\" data-layout-item=\"page-description\">");
             try util.appendEscaped(&html, arena, current.description);
             try html.appendSlice(arena, "</p>");
         }
@@ -100,17 +110,28 @@ pub fn render(arena: std.mem.Allocator, cfg: config.Config, current: Page, pages
         };
         try html.appendSlice(arena, "</header>\n");
     }
+    try html.appendSlice(arena, "<div class=\"mdx-content\">");
     try html.appendSlice(arena, current.html);
+    try html.appendSlice(arena, "</div>\n");
     try pager(&html, arena, current, pages);
     try footerCols(&html, arena, cfg);
-    try html.appendSlice(arena, "</article>\n");
+    try html.appendSlice(arena, "</article>\n</div>\n");
     if (toc) try tocNav(&html, arena, current);
     try html.appendSlice(arena, "</div></div></div>\n");
     try html.appendSlice(arena,
-        \\<div class="search-backdrop" data-search>
-        \\  <div class="search-modal" role="dialog" aria-label="Search">
-        \\    <input type="search" placeholder="Search documentation" aria-label="Search">
-        \\    <div class="search-results"></div>
+        \\<div class="search-backdrop" data-search data-layout-item="search">
+        \\  <div class="search-modal" role="dialog" aria-label="Search" data-component-item="command-popup">
+        \\    <div class="search-head">
+        \\      <span class="search-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+        \\      <input type="search" placeholder="Search..." aria-label="Search" data-layout-item="search-input" data-component-item="command-input">
+        \\      <span class="search-spin" hidden aria-hidden="true"></span>
+        \\    </div>
+        \\    <div class="search-results" role="listbox"></div>
+        \\    <div class="search-footer" data-component-item="command-footer">
+        \\      <span><kbd>↑</kbd><kbd>↓</kbd> Select</span>
+        \\      <span><kbd>↵</kbd> Open</span>
+        \\      <span class="search-footer-end"><kbd>esc</kbd> Close</span>
+        \\    </div>
         \\  </div>
         \\</div>
         \\
@@ -130,14 +151,10 @@ pub fn render(arena: std.mem.Allocator, cfg: config.Config, current: Page, pages
 }
 
 fn sidebar(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Config, current: Page) !void {
-    try html.appendSlice(arena, "<aside class=\"sidebar\">\n<a class=\"brand\" href=\"");
-    try util.appendEscaped(html, arena, cfg.logo_href orelse "/");
-    try html.appendSlice(arena, "\">");
-    try logo(html, arena, cfg);
-    try html.appendSlice(arena, "</a>\n<div class=\"side-scroll\">\n");
-    const active = activeDivision(cfg, current.href);
-    if (cfg.division != .none) {
-        try html.appendSlice(arena, "<div class=\"tab-row\">");
+    try html.appendSlice(arena, "<nav class=\"sidebar\" id=\"sidebar-content\" data-layout-item=\"sidebar\" aria-label=\"Pages\">\n<div class=\"side-scroll\">\n");
+    if (cfg.division != .none and cfg.division != .tabs) {
+        const active = activeDivision(cfg, current.href);
+        try html.appendSlice(arena, "<div class=\"switcher\" data-layout-item=\"dropdown-switcher\">");
         for (cfg.nav, 0..) |item, index| {
             if (item.hidden) continue;
             const href = firstHref(item) orelse item.href orelse "/";
@@ -146,25 +163,35 @@ fn sidebar(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Confi
             try html.appendSlice(arena, "\" href=\"");
             try util.appendEscaped(html, arena, href);
             try html.appendSlice(arena, "\">");
+            if (item.icon) |icon| try writeIcon(html, arena, icon);
             try util.appendEscaped(html, arena, item.label);
             try html.appendSlice(arena, "</a>");
         }
         try html.appendSlice(arena, "</div>\n");
+    }
+    if (cfg.global_anchors.len > 0) {
+        try html.appendSlice(arena, "<div class=\"global-anchors\" data-layout-item=\"global-anchors\" data-sidebar-section=\"anchors\">");
+        try navList(html, arena, cfg.global_anchors, current.href);
+        try html.appendSlice(arena, "</div>\n");
+    }
+    try html.appendSlice(arena, "<div data-sidebar-section=\"items\">");
+    const active = activeDivision(cfg, current.href);
+    if (cfg.division != .none) {
         if (active < cfg.nav.len) try navList(html, arena, cfg.nav[active].children, current.href);
     } else try navList(html, arena, cfg.nav, current.href);
-    try html.appendSlice(arena, "</div>\n");
+    try html.appendSlice(arena, "</div>\n</div>\n");
     if (cfg.socials.len > 0) {
-        try html.appendSlice(arena, "<div class=\"side-foot\">");
+        try html.appendSlice(arena, "<div class=\"side-foot\" data-layout-item=\"footer-socials\">");
         for (cfg.socials) |social| {
             try html.appendSlice(arena, "<a href=\"");
             try util.appendEscaped(html, arena, social.href);
-            try html.appendSlice(arena, "\">");
+            try html.appendSlice(arena, "\" data-layout-item=\"footer-social\">");
             try util.appendEscaped(html, arena, social.label);
             try html.appendSlice(arena, "</a>");
         }
         try html.appendSlice(arena, "</div>");
     }
-    try html.appendSlice(arena, "</aside>\n");
+    try html.appendSlice(arena, "</nav>\n");
 }
 
 fn navList(html: *std.ArrayList(u8), arena: std.mem.Allocator, items: []const config.Nav, href: []const u8) !void {
@@ -173,18 +200,18 @@ fn navList(html: *std.ArrayList(u8), arena: std.mem.Allocator, items: []const co
         switch (item.kind) {
             .group => {
                 const open = item.expanded or contains(item, href);
-                try html.appendSlice(arena, "<details class=\"nav-group\"");
+                try html.appendSlice(arena, "<details class=\"nav-group\" data-layout-item=\"sidebar-group\"");
                 if (open) try html.appendSlice(arena, " open");
-                try html.appendSlice(arena, "><summary class=\"group-label\">");
+                try html.appendSlice(arena, "><summary class=\"group-label\" data-layout-item=\"sidebar-group-trigger\">");
                 if (item.icon) |icon| try writeIcon(html, arena, icon);
                 if (item.href) |target| {
                     try html.appendSlice(arena, "<a class=\"grow\" href=\"");
                     try util.appendEscaped(html, arena, target);
-                    try html.appendSlice(arena, "\">");
+                    try html.appendSlice(arena, "\" data-layout-item=\"sidebar-label\">");
                     try util.appendEscaped(html, arena, item.label);
                     try html.appendSlice(arena, "</a>");
                 } else {
-                    try html.appendSlice(arena, "<span class=\"grow\">");
+                    try html.appendSlice(arena, "<span class=\"grow\" data-layout-item=\"sidebar-label\">");
                     try util.appendEscaped(html, arena, item.label);
                     try html.appendSlice(arena, "</span>");
                 }
@@ -198,18 +225,19 @@ fn navList(html: *std.ArrayList(u8), arena: std.mem.Allocator, items: []const co
                 try html.appendSlice(arena, "</details>");
             },
             .anchor, .link => {
-                try html.appendSlice(arena, "<a class=\"nav-anchor\" href=\"");
+                try html.appendSlice(arena, "<a class=\"nav-anchor\" data-layout-item=\"sidebar-anchor\" href=\"");
                 try util.appendEscaped(html, arena, item.href orelse "#");
                 try html.appendSlice(arena, "\">");
                 if (item.icon) |icon| try writeIcon(html, arena, icon);
+                try html.appendSlice(arena, "<span data-layout-item=\"sidebar-label\">");
                 try util.appendEscaped(html, arena, item.label);
-                try html.appendSlice(arena, "</a>");
+                try html.appendSlice(arena, "</span></a>");
             },
             .page, .endpoint => {
                 const target = item.href orelse "#";
                 try html.appendSlice(arena, "<a class=\"nav-link");
                 if (util.eql(target, href)) try html.appendSlice(arena, " is-active");
-                try html.appendSlice(arena, "\" href=\"");
+                try html.appendSlice(arena, "\" data-layout-item=\"sidebar-item\" href=\"");
                 try util.appendEscaped(html, arena, target);
                 try html.appendSlice(arena, "\">");
                 if (item.icon) |icon| try writeIcon(html, arena, icon);
@@ -220,7 +248,11 @@ fn navList(html: *std.ArrayList(u8), arena: std.mem.Allocator, items: []const co
                         try html.appendSlice(arena, "</span> ");
                     }
                     try util.appendEscaped(html, arena, item.endpoint_path orelse item.label);
-                } else try util.appendEscaped(html, arena, if (item.label.len > 0) item.label else target);
+                } else {
+                    try html.appendSlice(arena, "<span data-layout-item=\"sidebar-label\">");
+                    try util.appendEscaped(html, arena, if (item.label.len > 0) item.label else target);
+                    try html.appendSlice(arena, "</span>");
+                }
                 try html.appendSlice(arena, "</a>");
             },
             else => {
@@ -253,51 +285,85 @@ fn firstHref(item: config.Nav) ?[]const u8 {
     return item.href;
 }
 
-fn topbar(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Config) !void {
-    try html.appendSlice(arena, "<header class=\"topbar\">");
-    try html.appendSlice(arena, "<button type=\"button\" class=\"icon-btn menu-btn\" data-nav-toggle aria-label=\"Open navigation\">");
+fn topbar(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Config, current: Page) !void {
+    try html.appendSlice(arena, "<header class=\"topbar\" id=\"navbar\" data-layout-item=\"navbar\">");
+    try html.appendSlice(arena, "<div class=\"navbar-row\">");
+    try html.appendSlice(arena, "<div class=\"navbar-start\">");
+    try html.appendSlice(arena, "<button type=\"button\" class=\"icon-btn menu-btn\" data-nav-toggle data-layout-item=\"mobile-nav-trigger\" aria-label=\"Open navigation\">");
     try writeIcon(html, arena, "menu");
     try html.appendSlice(arena, "</button>");
-    try html.appendSlice(arena, "<button type=\"button\" class=\"search-btn\" data-search-open><span>Search</span><kbd>⌘K</kbd></button>");
-    try html.appendSlice(arena, "<div class=\"spacer\"></div>");
+    try html.appendSlice(arena, "<a class=\"brand\" href=\"");
+    try util.appendEscaped(html, arena, cfg.logo_href orelse "/");
+    try html.appendSlice(arena, "\">");
+    try logo(html, arena, cfg);
+    try html.appendSlice(arena, "</a></div>");
+    try html.appendSlice(arena, "<button type=\"button\" class=\"search-btn\" data-search-open data-layout-item=\"search-entry\"><span class=\"search-btn-label\"><span class=\"ico\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg></span><span>Search...</span></span><kbd>⌘K</kbd></button>");
+    try html.appendSlice(arena, "<div class=\"navbar-end\">");
     if (cfg.navbar.len > 0) {
-        try html.appendSlice(arena, "<nav class=\"nav-links\">");
+        try html.appendSlice(arena, "<nav class=\"nav-links\" data-layout-item=\"navbar-links\">");
         for (cfg.navbar) |link| {
             try html.appendSlice(arena, "<a href=\"");
             try util.appendEscaped(html, arena, link.href);
             try html.appendSlice(arena, "\">");
+            if (link.icon) |icon| try writeIcon(html, arena, icon);
             try util.appendEscaped(html, arena, link.label);
             try html.appendSlice(arena, "</a>");
         }
         try html.appendSlice(arena, "</nav>");
     }
-    try html.appendSlice(arena, "<button type=\"button\" class=\"icon-btn\" data-theme-toggle aria-label=\"Toggle theme\"><span class=\"only-light\">");
+    if (cfg.navbar_primary) |cta| {
+        try html.appendSlice(arena, "<a class=\"cta\" data-layout-item=\"navbar-primary\" href=\"");
+        try util.appendEscaped(html, arena, cta.href);
+        try html.appendSlice(arena, "\">");
+        if (cta.icon) |icon| try writeIcon(html, arena, icon) else if (util.eql(cta.label, "GitHub")) try writeIcon(html, arena, "github");
+        try util.appendEscaped(html, arena, cta.label);
+        try html.appendSlice(arena, "</a>");
+    }
+    try html.appendSlice(arena, "<button type=\"button\" class=\"icon-btn\" data-theme-toggle data-layout-item=\"theme-toggle\" aria-label=\"Toggle theme\"><span class=\"only-light\">");
     try writeIcon(html, arena, "moon");
     try html.appendSlice(arena, "</span><span class=\"only-dark\">");
     try writeIcon(html, arena, "sun");
     try html.appendSlice(arena, "</span></button>");
-    if (cfg.navbar_primary) |cta| {
-        try html.appendSlice(arena, "<a class=\"cta\" href=\"");
-        try util.appendEscaped(html, arena, cta.href);
-        try html.appendSlice(arena, "\">");
-        try util.appendEscaped(html, arena, cta.label);
-        try html.appendSlice(arena, "</a>");
+    try html.appendSlice(arena, "</div></div>");
+    if (cfg.division == .tabs) {
+        const active = activeDivision(cfg, current.href);
+        try html.appendSlice(arena, "<nav class=\"nav-tabs\" data-layout-item=\"tabs\" aria-label=\"Sections\">");
+        for (cfg.nav, 0..) |item, index| {
+            if (item.hidden) continue;
+            const href = firstHref(item) orelse item.href orelse "/";
+            try html.appendSlice(arena, "<a class=\"nav-tabs-item");
+            if (index == active) try html.appendSlice(arena, " is-active");
+            try html.appendSlice(arena, "\" data-layout-item=\"tabs-item\" href=\"");
+            try util.appendEscaped(html, arena, href);
+            try html.appendSlice(arena, "\">");
+            if (item.icon) |icon| try writeIcon(html, arena, icon);
+            try util.appendEscaped(html, arena, item.label);
+            try html.appendSlice(arena, "</a>");
+        }
+        try html.appendSlice(arena, "</nav>");
     }
     try html.appendSlice(arena, "</header>\n");
 }
 
 fn logo(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Config) !void {
     if (cfg.logo_light) |light| {
-        try html.appendSlice(arena, "<img class=\"only-light\" alt=\"");
-        try util.appendEscaped(html, arena, cfg.name);
-        try html.appendSlice(arena, "\" src=\"");
-        try util.appendEscaped(html, arena, light);
-        try html.appendSlice(arena, "\">");
-        if (cfg.logo_dark) |dark| if (!util.eql(dark, light)) {
+        const dark = cfg.logo_dark orelse light;
+        if (util.eql(dark, light)) {
+            try html.appendSlice(arena, "<img alt=\"");
+            try util.appendEscaped(html, arena, cfg.name);
+            try html.appendSlice(arena, "\" src=\"");
+            try util.appendEscaped(html, arena, light);
+            try html.appendSlice(arena, "\">");
+        } else {
+            try html.appendSlice(arena, "<img class=\"only-light\" alt=\"");
+            try util.appendEscaped(html, arena, cfg.name);
+            try html.appendSlice(arena, "\" src=\"");
+            try util.appendEscaped(html, arena, light);
+            try html.appendSlice(arena, "\">");
             try html.appendSlice(arena, "<img class=\"only-dark\" alt=\"\" src=\"");
             try util.appendEscaped(html, arena, dark);
             try html.appendSlice(arena, "\">");
-        };
+        }
         try html.appendSlice(arena, "<span>");
         try util.appendEscaped(html, arena, cfg.name);
         try html.appendSlice(arena, "</span>");
@@ -313,12 +379,12 @@ fn logo(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Config) 
 
 fn pager(html: *std.ArrayList(u8), arena: std.mem.Allocator, current: Page, pages: []const Page) !void {
     if (current.prev == null and current.next == null) return;
-    try html.appendSlice(arena, "<nav class=\"pager\">");
+    try html.appendSlice(arena, "<nav class=\"pager\" id=\"pagination\" data-layout-item=\"pagination\" aria-label=\"Pagination\">");
     if (current.prev) |index| {
         const page = pages[index];
         try html.appendSlice(arena, "<a href=\"");
         try util.appendEscaped(html, arena, page.href);
-        try html.appendSlice(arena, "\"><small>Previous</small>");
+        try html.appendSlice(arena, "\" data-layout-item=\"pagination-previous\"><small>Previous</small>");
         try util.appendEscaped(html, arena, page.sidebar);
         try html.appendSlice(arena, "</a>");
     } else try html.appendSlice(arena, "<span></span>");
@@ -326,7 +392,7 @@ fn pager(html: *std.ArrayList(u8), arena: std.mem.Allocator, current: Page, page
         const page = pages[index];
         try html.appendSlice(arena, "<a class=\"next\" href=\"");
         try util.appendEscaped(html, arena, page.href);
-        try html.appendSlice(arena, "\"><small>Next</small>");
+        try html.appendSlice(arena, "\" data-layout-item=\"pagination-next\"><small>Next</small>");
         try util.appendEscaped(html, arena, page.sidebar);
         try html.appendSlice(arena, "</a>");
     }
@@ -335,7 +401,7 @@ fn pager(html: *std.ArrayList(u8), arena: std.mem.Allocator, current: Page, page
 
 fn footerCols(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Config) !void {
     if (cfg.footer.len == 0) return;
-    try html.appendSlice(arena, "<div class=\"footer-cols\">");
+    try html.appendSlice(arena, "<div class=\"footer-cols\" id=\"footer\" data-layout-item=\"footer\">");
     for (cfg.footer) |col| {
         try html.appendSlice(arena, "<div><h4>");
         try util.appendEscaped(html, arena, col.header);
@@ -353,18 +419,18 @@ fn footerCols(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Co
 }
 
 fn tocNav(html: *std.ArrayList(u8), arena: std.mem.Allocator, current: Page) !void {
-    try html.appendSlice(arena, "<aside class=\"toc\"><p>On this page</p>");
+    try html.appendSlice(arena, "<aside class=\"toc\" id=\"table-of-contents-layout\" data-layout-item=\"right-rail\" data-rail=\"toc\"><div id=\"table-of-contents\" data-layout-item=\"table-of-contents\"><p data-layout-item=\"toc-title\">On this page</p>");
     for (current.headings) |heading| {
         if (heading.level < 2 or heading.level > 3) continue;
         try html.appendSlice(arena, "<a class=\"");
         try html.appendSlice(arena, if (heading.level == 3) "h3" else "h2");
-        try html.appendSlice(arena, "\" href=\"#");
+        try html.appendSlice(arena, "\" data-layout-item=\"table-of-contents-item\" href=\"#");
         try util.appendEscaped(html, arena, heading.id);
         try html.appendSlice(arena, "\">");
         try util.appendEscaped(html, arena, heading.text);
         try html.appendSlice(arena, "</a>");
     }
-    try html.appendSlice(arena, "</aside>\n");
+    try html.appendSlice(arena, "</div></aside>\n");
 }
 
 fn faviconLinks(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Config) !void {
@@ -401,6 +467,40 @@ fn writeIcon(html: *std.ArrayList(u8), arena: std.mem.Allocator, name: []const u
     try html.appendSlice(arena, "<span class=\"ico\">");
     if (icons.markup(name)) |svg| try html.appendSlice(arena, svg) else if (!icons.isIconName(name)) try util.appendEscaped(html, arena, name) else try html.appendSlice(arena, icons.fallback);
     try html.appendSlice(arena, "</span>");
+}
+
+test "aspen chrome emits mintlify layout hooks" {
+    const gpa = std.testing.allocator;
+    var arena_state = std.heap.ArenaAllocator.init(gpa);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const cfg = try config.parse(arena,
+        \\{"name":"T","theme":"aspen","version":2,"colors":{"primary":"#0D9373"},"navigation":{"tabs":[{"tab":"Guides","groups":[{"group":"Start","pages":["index"]}]}]}}
+    );
+    var headings = [_]markdown.Heading{.{ .level = 2, .id = "hello", .text = "Hello" }};
+    const page = Page{
+        .href = "/",
+        .out_path = "index.html",
+        .title = "Hello",
+        .sidebar = "Hello",
+        .description = "Intro",
+        .group = "Start",
+        .html = "<p>Body</p>",
+        .headings = headings[0..],
+        .plain = "Body",
+    };
+    const html = try render(arena, cfg, page, &.{page}, false);
+    try std.testing.expect(std.mem.find(u8, html, "data-docs-theme=\"aspen\"") != null);
+    try std.testing.expect(std.mem.find(u8, html, "data-theme-version=\"2\"") != null);
+    try std.testing.expect(std.mem.find(u8, html, "data-layout-item=\"page-actions\"") != null);
+    try std.testing.expect(std.mem.find(u8, html, "data-layout-item=\"navbar\"") != null);
+    try std.testing.expect(std.mem.find(u8, html, "data-layout-item=\"tabs\"") != null);
+    try std.testing.expect(std.mem.find(u8, html, "data-layout-item=\"sidebar\"") != null);
+    try std.testing.expect(std.mem.find(u8, html, "data-layout-item=\"page-header\"") != null);
+    try std.testing.expect(std.mem.find(u8, html, "data-layout-item=\"table-of-contents\"") != null);
+    try std.testing.expect(std.mem.find(u8, html, "id=\"page-title\"") != null);
+    try std.testing.expect(std.mem.find(u8, html, "class=\"page\"") != null);
+    try std.testing.expect(std.mem.find(u8, html, "no-toc") == null);
 }
 
 fn safeToken(s: []const u8) []const u8 {

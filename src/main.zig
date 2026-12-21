@@ -3,6 +3,7 @@ const openmint = @import("openmint");
 const pipeline = openmint.pipeline;
 const starter = openmint.starter;
 const server = openmint.server;
+const cli_serve = openmint.cli_serve;
 
 const version = openmint.version;
 
@@ -18,6 +19,10 @@ pub fn main(init: std.process.Init) !void {
     if (std.mem.eql(u8, command, "init")) {
         const dir = positional(args, 2) orelse ".";
         try starter.init(init.io, init.gpa, dir);
+        return;
+    }
+    if (std.mem.eql(u8, command, "serve")) {
+        try cli_serve.run(init.io, init.gpa, args, version);
         return;
     }
     if (std.mem.eql(u8, command, "dev") or std.mem.eql(u8, command, "build") or std.mem.eql(u8, command, "validate")) {
@@ -61,6 +66,7 @@ fn usage() void {
         \\  openmint dev [directory] [--port 3000]
         \\  openmint build [directory] [--out dist]
         \\  openmint validate [directory]
+        \\  openmint serve [--data .openmint/data] [--port 4100] [--host 127.0.0.1]
         \\
         \\docs.json is read from the directory, or from directory/docs when the
         \\root has no docs.json.

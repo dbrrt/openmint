@@ -2,7 +2,8 @@
   "$schema": "https://mintlify.com/docs.json",
   "name": "OpenMint",
   "description": "A Zig documentation generator in the Mintlify style.",
-  "theme": "mint",
+  "theme": "aspen",
+  "version": 2,
   "colors": {
     "primary": "#0D9373",
     "light": "#3EE0A0"

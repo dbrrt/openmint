@@ -1797,7 +1797,7 @@ fn preprocess(alloc: std.mem.Allocator, src: []const u8, variables: []const Vari
     return buf.items;
 }
 
-fn expectHas(hay: []const u8, needle: []const u8) std.mem.Allocator.Error!void {
+fn expectHas(hay: []const u8, needle: []const u8) !void {
     if (std.mem.find(u8, hay, needle) == null) {
         std.debug.print("missing `{s}` in:\n{s}\n", .{ needle, hay });
         return error.TestExpectedEqual;

@@ -145,23 +145,27 @@ Everything here must work from `openmint build` alone, with no server.
 - References: `dashboard-ui.md` sections 1, 5, 6; `dashboard.md` sections 1 and 2.
 - Seed: `Add openmint serve: a single self-hosted process with a data directory, first-run creation of the owner account, sign-in and sessions, and the dashboard shell (icon rail, section sidebar, header with breadcrumb) with empty areas.`
 - Checks: fresh data directory leads to first-run setup; a second visit requires sign-in; the shell matches the zones and sizes in `dashboard-ui.md` section 1.
+- Baseline: `openmint serve` claims an instance, signs in with a local account, and renders the twelve dashboard routes with the rail, sidebar and breadcrumb. Projects, publishes and settings contents arrive in later specs.
 
 ### D02 Projects and site serving
 
 - References: `dashboard-ui.md` sections 4 to 7; `deploy.md` sections 1, 3, 4.
 - Seed: `Let a signed-in user create a project from a local path or Git URL, build it with the existing pipeline into a versioned artifact, and serve the live artifact at the project's address with redirects, the 404 page and Markdown variants.`
 - Checks: build output served equals `openmint build` output byte for byte; a failed build leaves the previous one live.
+- Baseline: a signed-in user can create a project from a local path or Git URL, the server builds it with the existing pipeline, and `/sites/<slug>/` serves that artifact. Markdown files are served when the artifact contains them; generating those files remains A10. The Publishes overview layout remains D03.
 
 ### D03 Publishes overview
 
 - References: `dashboard-ui.md` section 2; `dashboard.md` section 3.
 - Seed: `Build the Publishes overview: project card with preview thumbnail, status badge, site address and repository link; the publishes table with update, changes, status and time columns and pagination; a manual update button; and a deployment detail view with commit, failed pages, pages skipped from search and the build log.`
 - Checks: the screen matches the observed layout; statuses follow the table in `dashboard-ui.md` section 7; the log streams while a build runs.
+- Baseline: `/publishes` shows the project card, the `Update` / `Changes` / `Status` / `Time` table, **Manual update**, and a deployment detail with the build log. Invite, custom domain, rollback, and the search badge stay in later specs.
 
 ### D04 Git push to deploy
 
 - References: `deploy.md` sections 2 to 4; `dashboard.md` section 6 (Git settings).
 - Seed: `Deploy on push: per-project webhook endpoint with secret verification, deployment branch and content directory settings, deploy key or token credentials, and the rule that one build runs per project and branch while later triggers queue.`
+- Baseline: Git settings stores the repository, deployment branch, content directory, token, webhook URL, and secret. A signed push to the deployment branch starts or queues a build. Provider apps, preview builds, and status checks stay in later specs.
 
 ### D05 Members and roles
 
