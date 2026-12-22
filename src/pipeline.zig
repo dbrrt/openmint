@@ -140,6 +140,7 @@ pub fn build(io: std.Io, gpa: std.mem.Allocator, root: []const u8, dev: bool) !*
     try linkNeighbors(&builder);
     try checkLinks(&builder);
     try copyAssets(&builder, site);
+    cfg.stylesheets = try stylesheets(arena, site);
 
     for (builder.pages.items) |page| {
         const full = try document.render(arena, cfg, page, builder.pages.items, dev);
@@ -670,6 +671,20 @@ fn copyAssets(self: *Builder, site: *Site) !void {
     }
 }
 
+/// Every `.css` file in the project loads on every page, after the theme.
+/// Mintlify does not document an order, so paths are sorted to keep builds stable.
+fn stylesheets(arena: std.mem.Allocator, site: *Site) ![]const []const u8 {
+    var out: std.ArrayList([]const u8) = .empty;
+    var it = site.files.keyIterator();
+    while (it.next()) |key| if (util.ends(key.*, ".css")) try out.append(arena, key.*);
+    std.mem.sort([]const u8, out.items, {}, struct {
+        fn less(_: void, a: []const u8, b: []const u8) bool {
+            return std.mem.lessThan(u8, a, b);
+        }
+    }.less);
+    return out.items;
+}
+
 fn writeRedirects(self: *Builder, site: *Site) !void {
     for (self.cfg.redirects) |redirect| {
         const dest = try outPath(self.arena, try normalizeHref(self.arena, redirect.source));
@@ -722,6 +737,8 @@ test "build a one page site" {
         \\See [next](/missing) and **OpenMint**.
         ,
     });
+    try tmp.dir.writeFile(io, .{ .sub_path = "b.css", .data = "p{}" });
+    try tmp.dir.writeFile(io, .{ .sub_path = "a.css", .data = "p{}" });
     const cwd = try std.process.currentPathAlloc(io, gpa);
     defer gpa.free(cwd);
     const root = try std.fs.path.join(gpa, &.{ cwd, ".zig-cache", "tmp", &tmp.sub_path });
@@ -734,4 +751,8 @@ test "build a one page site" {
     try std.testing.expect(std.mem.find(u8, home, "<strong>OpenMint</strong>") != null);
     try std.testing.expect(site.files.get("search.json") != null);
     try std.testing.expect(site.files.get("assets/site.css") != null);
+    // Author stylesheets load on every page in a stable order.
+    const first = std.mem.find(u8, home, "href=\"/a.css\"") orelse return error.TestExpectedEqual;
+    const second = std.mem.find(u8, home, "href=\"/b.css\"") orelse return error.TestExpectedEqual;
+    try std.testing.expect(first < second);
 }

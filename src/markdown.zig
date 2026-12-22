@@ -516,7 +516,7 @@ fn renderHeading(ctx: *Ctx, src: []const u8, i: usize) std.mem.Allocator.Error!u
         return renderParagraph(ctx, src, i);
     }
     const text = util.trim(trimmed[level..]);
-    const slug = try util.slugify(ctx.alloc, text);
+    const slug = try util.headingSlug(ctx.alloc, text);
     const seen = ctx.ids.get(slug) orelse 0;
     try ctx.ids.put(try ctx.alloc.dupe(u8, slug), seen + 1);
     const id = if (seen == 0) slug else try std.fmt.allocPrint(ctx.alloc, "{s}-{d}", .{ slug, seen + 1 });
@@ -1826,7 +1826,7 @@ test "heading slug and list and table" {
     ;
     var doc = try render(gpa, src, .{});
     defer doc.deinit(gpa);
-    try expectHas(doc.html, "id=\"install-open-mint\"");
+    try expectHas(doc.html, "id=\"install-openmint\"");
     try expectHas(doc.html, "<li>");
     try expectHas(doc.html, "text-align:right");
     try std.testing.expectEqual(@as(usize, 1), doc.headings.len);

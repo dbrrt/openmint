@@ -1,0 +1,136 @@
+---
+title: "Heron docs: reach people on the channel they read"
+sidebarTitle: Overview
+description: One API for email, SMS, push, chat and in-app messages, with shared templates, automated flows and a log of every delivery.
+---
+
+Heron is a fictional messaging platform. This example site uses it to show what a complete landing page looks like in OpenMint with the almond theme.
+
+Write a message once and Heron formats it for each channel. Your team can edit wording and timing in the browser, and a coding agent can do the same work through [agent setup](/get-started/agents) and the [MCP server](/resources/mcp).
+
+## Where to start
+
+New here? **Send your first message**, then add a flow or an inbox. If a coding agent writes your integration, begin with **Set up an AI agent**.
+
+<Columns cols={2}>
+  <Card title="Set up an AI agent" icon="sparkles" href="/get-started/agents">
+    Connect your coding agent and let it draft the integration.
+  </Card>
+  <Card title="Send your first message" icon="paper-plane" href="/get-started/first-message">
+    Create a key, make one request, and see the email arrive.
+  </Card>
+  <Card title="Build your first flow" icon="route" href="/get-started/first-flow">
+    Welcome new users with three timed messages.
+  </Card>
+  <Card title="Add an in-app inbox" icon="inbox" href="/in-app/inbox">
+    Show messages inside your web or mobile product.
+  </Card>
+</Columns>
+
+Prefer to follow along step by step? Browse the [guides](/guides/overview). To connect a delivery provider first, see [integrations](/integrations/overview).
+
+## Why teams use Heron
+
+- **Write once, send anywhere.** A [template](/design/templates) adapts to each channel, so an email and a push notification stay in step.
+- **[Flows](/flows/overview) handle timing.** Add waits, branches and split tests without a cron job of your own.
+- **Opt-outs are respected by default.** Heron checks [preferences](/people/preferences) before every message leaves.
+- **Messages can live in your product.** Add an [inbox](/in-app/inbox) and [toasts](/in-app/toasts) with a few components.
+- **Every customer gets their own setup.** [Accounts](/accounts/overview) keep branding and routing separate while you maintain one integration.
+- **Nothing disappears.** [Logs](/monitor/logs) keep the history of each message, and [reports](/monitor/reports) show how templates perform.
+- **Your providers stay yours.** Connect the ones you have and set a [fallback](/send/fallback) for when one is down.
+
+## Explore the platform
+
+<Columns cols={3}>
+  <Card title="Templates" icon="palette" href="/design/templates">
+    One design for every channel.
+  </Card>
+  <Card title="Flows" icon="route" href="/flows/overview">
+    Timed sequences with waits and branches.
+  </Card>
+  <Card title="Campaigns" icon="bullhorn" href="/campaigns/overview">
+    Announcements to a whole audience.
+  </Card>
+  <Card title="In-app messaging" icon="inbox" href="/in-app/inbox">
+    An inbox, toasts and a settings panel.
+  </Card>
+  <Card title="Preferences" icon="toggle-on" href="/people/preferences">
+    People choose topics and channels.
+  </Card>
+  <Card title="Brand themes" icon="puzzle-piece" href="/design/themes">
+    Shared logos, colours and footers.
+  </Card>
+  <Card title="Profiles" icon="user" href="/people/profiles">
+    Addresses, numbers and device tokens.
+  </Card>
+  <Card title="Segments" icon="users" href="/people/segments">
+    Groups that follow rules you set.
+  </Card>
+  <Card title="Logs and reports" icon="chart-simple" href="/monitor/overview">
+    What was sent and how it performed.
+  </Card>
+  <Card title="Webhooks" icon="webhook" href="/monitor/webhooks">
+    Delivery events on your own endpoint.
+  </Card>
+  <Card title="Accounts" icon="building" href="/accounts/overview">
+    Separate settings for each customer.
+  </Card>
+</Columns>
+
+## Developer tools
+
+<Columns cols={2}>
+  <Card title="SDKs" icon="cubes" href="/sdks/overview">
+    Libraries for servers, web and mobile.
+  </Card>
+  <Card title="CLI" icon="terminal" href="/resources/cli">
+    Send and inspect messages from a terminal.
+  </Card>
+  <Card title="MCP server" icon="microchip" href="/resources/mcp">
+    Give an AI agent access to your workspace.
+  </Card>
+  <Card title="API Reference" icon="code" href="/reference/overview">
+    Endpoints with request and response details.
+  </Card>
+</Columns>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Which channels can I send on?">
+    Email, SMS, mobile push, chat, and an in-app inbox. Connect a provider once on the [integrations](/integrations/overview) page and every template can use it.
+  </Accordion>
+  <Accordion title="Do I need my own delivery providers?">
+    Yes. Heron calls the providers you already have, so sender reputation and contracts stay with you.
+  </Accordion>
+  <Accordion title="Is there a free tier?">
+    Heron is a made-up product, so there is nothing to buy. A real site would summarise its plans here and link to pricing.
+  </Accordion>
+  <Accordion title="Who works in Heron day to day?">
+    Engineers use the API and [CLI](/resources/cli). Product and marketing teams edit [templates](/design/templates) and [flows](/flows/overview) in the browser.
+  </Accordion>
+  <Accordion title="Can one workspace handle receipts and newsletters?">
+    Yes. Send receipts and alerts from your backend, and use [campaigns](/campaigns/overview) for announcements. Both share templates and preferences.
+  </Accordion>
+  <Accordion title="What is a flow?">
+    A sequence of steps that runs once per person. Steps can wait, branch, or send. See [flows](/flows/overview).
+  </Accordion>
+  <Accordion title="How do people opt out?">
+    Each message belongs to a topic. When someone mutes a topic, Heron stops sending it. See [preferences](/people/preferences).
+  </Accordion>
+  <Accordion title="How do I check whether a message arrived?">
+    Open [logs](/monitor/logs) and search by person, or subscribe to [event webhooks](/monitor/webhooks).
+  </Accordion>
+  <Accordion title="Can each of my customers have separate branding?">
+    Yes. Create an [account](/accounts/overview) per customer and attach a theme to it.
+  </Accordion>
+  <Accordion title="Which languages have an SDK?">
+    See [SDKs](/sdks/overview) for the list. Anything that can make an HTTP request can use the API directly.
+  </Accordion>
+  <Accordion title="Does Heron work with coding agents?">
+    Yes. Start with [agent setup](/get-started/agents), then connect the [MCP server](/resources/mcp).
+  </Accordion>
+  <Accordion title="Where is message data stored?">
+    In the region you pick when you create a workspace. See [data regions](/security/regions).
+  </Accordion>
+</AccordionGroup>

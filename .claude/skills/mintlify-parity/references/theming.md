@@ -642,6 +642,17 @@ Useful because many live sites still look like this, and because it shows how fa
 - Sticky assistant input at the bottom of the content column; split "Copy page" button on the title row.
 - v1 hooks present in the markup: ids `navbar`, `sidebar-content`, `navigation-items`, `content-container`, `content-area`, `header`, `page-title`, `page-context-menu`, `content`, `table-of-contents`, `pagination`, `feedback-thumbs-up`, `feedback-thumbs-down`, `footer`, `search-bar-entry`, `assistant-entry`, `topbar-cta-button`; classes `nav-tabs-item`, `sidebar-title`, `callout`, `toc`, `toc-item`, `mdx-content`; and `data-component-part` on component internals (`card-title`, `card-content`, `card-icon`, `callout-icon`, `callout-content`, `accordion-button`, `accordion-title`, `accordion-content`, `pagination-prev`, `pagination-next`, `pagination-title`). Sidebar rows are `<li>` elements with `id` equal to the page path and `data-title`; the active one has `data-active-nav-item`.
 
+#### `almond` on theme version 1
+
+Measured on a public production site at 1376px (2026-12-22). It differs from the v2 demo in 21.2.
+
+- Header 56px on the chrome surface, no hairline: logo, then icon tabs, navbar links and the CTA on one row. The CTA fill is `--primary-dark` in both modes.
+- Sidebar 272px on the chrome surface. The search field (38px high) sits above the groups; rows are 32px high, inset 16px, 12px radius. Nested groups start closed, with a chevron at the right. The theme switch is pinned at the bottom.
+- Content is a card with 16px radius, a 1px border and an 8px gap at the right and bottom. It scrolls inside itself.
+- Eyebrow 14px weight 600, title 36px/40px, description 18px/28px, body 16px/28px, `h2` 24px/32px. Cards have 16px radius and 20px 24px padding, with a 24px icon above the title.
+- Grouped accordions share one 16px-radius border with rules between the rows.
+- Hook names differ from v2: `topbar`, `side-panel`, `toc`, `toc-item`, `toc-item-link`.
+
 ### 21.4 Design reference: Claude platform docs (not Mintlify)
 
 Recorded because the project owner named it as the look to learn from. It is a different product with its own design system, so use it for proportions and tone only, and do not reuse its fonts, logo or illustrations.

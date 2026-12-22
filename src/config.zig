@@ -42,7 +42,7 @@ pub const Nav = struct {
     endpoint_path: ?[]const u8 = null,
     openapi: ?[]const u8 = null,
     generate_all: bool = false,
-    expanded: bool = true,
+    expanded: bool = false,
     is_default: bool = false,
     hidden: bool = false,
     children: []Nav = &.{},
@@ -93,6 +93,8 @@ pub const Config = struct {
     indexing: []const u8,
     font_body: ?[]const u8 = null,
     font_heading: ?[]const u8 = null,
+    /// Site-relative paths of the author's `.css` files, in load order.
+    stylesheets: []const []const u8 = &.{},
     diagnostics: []Diagnostic,
     /// The assembled docs.json after `$ref` resolution; read values and
     /// documented defaults through `get`.
@@ -371,7 +373,7 @@ fn parseNode(arena: std.mem.Allocator, value: std.json.Value, inherited: ?[]cons
                     .page = if (util.jsonString(value, "root")) |r| pagePath(r) else null,
                     .openapi = spec,
                     .generate_all = spec != null and !has_pages,
-                    .expanded = util.jsonBool(value, "expanded") orelse true,
+                    .expanded = util.jsonBool(value, "expanded") orelse false,
                     .children = if (has_pages) try parsePages(arena, util.jsonGet(value, "pages").?, spec) else &.{},
                 };
             }

@@ -60,6 +60,13 @@ pub fn slugify(gpa: Allocator, s: []const u8) Allocator.Error![]u8 {
     return buf.toOwnedSlice(gpa);
 }
 
+/// Heading anchors never split on capitals: "FAQ" is `faq`, not `f-a-q`.
+pub fn headingSlug(gpa: Allocator, s: []const u8) Allocator.Error![]u8 {
+    const lower = try std.ascii.allocLowerString(gpa, s);
+    defer gpa.free(lower);
+    return slugify(gpa, lower);
+}
+
 pub fn join(gpa: Allocator, parts: []const []const u8) Allocator.Error![]u8 {
     return std.fs.path.join(gpa, parts);
 }
@@ -218,7 +225,7 @@ pub fn themeAccent(theme: []const u8) struct { primary: []const u8, light: []con
     if (eql(theme, "palm")) return .{ .primary = "#0F766E", .light = "#2DD4BF", .radius = "14px", .serif = false };
     if (eql(theme, "willow")) return .{ .primary = "#4F46E5", .light = "#A5B4FC", .radius = "10px", .serif = false };
     if (eql(theme, "linden")) return .{ .primary = "#4D7C0F", .light = "#A3E635", .radius = "16px", .serif = false };
-    if (eql(theme, "almond")) return .{ .primary = "#B45309", .light = "#FBBF24", .radius = "22px", .serif = true };
+    if (eql(theme, "almond")) return .{ .primary = "#B45309", .light = "#FBBF24", .radius = "16px", .serif = true };
     if (eql(theme, "aspen")) return .{ .primary = "#0369A1", .light = "#38BDF8", .radius = "6px", .serif = false };
     if (eql(theme, "sequoia")) return .{ .primary = "#B91C1C", .light = "#F87171", .radius = "8px", .serif = false };
     if (eql(theme, "luma")) return .{ .primary = "#18181B", .light = "#A1A1AA", .radius = "4px", .serif = false };
@@ -239,6 +246,9 @@ test "slugify and escape" {
     const s = try slugify(gpa, "Get Widgets!");
     defer gpa.free(s);
     try std.testing.expectEqualStrings("get-widgets", s);
+    const h = try headingSlug(gpa, "FAQ about OpenMint");
+    defer gpa.free(h);
+    try std.testing.expectEqualStrings("faq-about-openmint", h);
     const e = try escape(gpa, "AT&T <docs>");
     defer gpa.free(e);
     try std.testing.expectEqualStrings("AT&amp;T &lt;docs&gt;", e);

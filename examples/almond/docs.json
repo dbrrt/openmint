@@ -1,0 +1,294 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "almond",
+  "version": 1,
+  "name": "Heron",
+  "description": "Example documentation for a fictional messaging API.",
+  "colors": {
+    "primary": "#7C3AED",
+    "light": "#A78BFA",
+    "dark": "#5B21B6"
+  },
+  "logo": {
+    "light": "/logo.svg",
+    "dark": "/logo.svg",
+    "href": "/overview/"
+  },
+  "favicon": "/logo.svg",
+  "fonts": {
+    "heading": {
+      "family": "Inter"
+    },
+    "body": {
+      "family": "Inter"
+    }
+  },
+  "search": {
+    "prompt": "Search the docs"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Book a demo",
+        "href": "https://example.com/demo"
+      },
+      {
+        "label": "Log in",
+        "href": "https://example.com/login"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Sign up",
+      "href": "https://example.com/signup"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://example.com/github",
+      "linkedin": "https://example.com/linkedin",
+      "x": "https://example.com/x"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/overview/"
+    }
+  ],
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Docs",
+        "icon": "book-open",
+        "groups": [
+          {
+            "group": "Get started",
+            "icon": "rocket",
+            "pages": [
+              "overview",
+              "get-started/agents",
+              "get-started/first-message",
+              "get-started/first-flow"
+            ]
+          },
+          {
+            "group": "Send messages",
+            "icon": "paper-plane",
+            "pages": [
+              "send/overview",
+              {
+                "group": "Channel routing",
+                "pages": [
+                  "send/routing",
+                  "send/fallback"
+                ]
+              },
+              "send/statuses",
+              "send/overrides",
+              "send/schedule",
+              {
+                "group": "Mobile push",
+                "pages": [
+                  "send/push-tokens",
+                  "send/push-payloads"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Flows",
+            "icon": "route",
+            "pages": [
+              "flows/overview",
+              "flows/build",
+              {
+                "group": "Steps",
+                "pages": [
+                  "flows/steps-wait",
+                  "flows/steps-branch"
+                ]
+              },
+              "flows/tests",
+              "flows/trigger"
+            ]
+          },
+          {
+            "group": "Campaigns",
+            "icon": "bullhorn",
+            "pages": [
+              "campaigns/overview",
+              "campaigns/send"
+            ]
+          },
+          {
+            "group": "Design",
+            "icon": "pen-ruler",
+            "pages": [
+              "design/overview",
+              {
+                "group": "Templates",
+                "pages": [
+                  "design/templates",
+                  "design/variables"
+                ]
+              },
+              "design/themes"
+            ]
+          },
+          {
+            "group": "In-app",
+            "icon": "inbox",
+            "pages": [
+              "in-app/inbox",
+              "in-app/toasts",
+              "in-app/settings"
+            ]
+          },
+          {
+            "group": "People",
+            "icon": "users",
+            "pages": [
+              "people/profiles",
+              {
+                "group": "Segments",
+                "pages": [
+                  "people/lists",
+                  "people/segments"
+                ]
+              },
+              "people/preferences"
+            ]
+          },
+          {
+            "group": "Accounts",
+            "icon": "building",
+            "pages": [
+              "accounts/overview",
+              "accounts/branding"
+            ]
+          },
+          {
+            "group": "Monitoring",
+            "icon": "chart-simple",
+            "pages": [
+              "monitor/overview",
+              "monitor/logs",
+              "monitor/reports",
+              {
+                "group": "Webhooks",
+                "pages": [
+                  "monitor/webhooks",
+                  "monitor/signatures"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Workspace",
+            "icon": "briefcase",
+            "pages": [
+              "workspace/environments",
+              "workspace/roles"
+            ]
+          },
+          {
+            "group": "Security",
+            "icon": "shield",
+            "pages": [
+              "security/overview",
+              "security/regions"
+            ]
+          },
+          {
+            "group": "Resources",
+            "icon": "life-buoy",
+            "pages": [
+              "resources/cli",
+              "resources/mcp",
+              "resources/glossary"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Guides",
+        "icon": "list-check",
+        "groups": [
+          {
+            "group": "Guides",
+            "icon": "list-check",
+            "pages": [
+              "guides/overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Integrations",
+        "icon": "puzzle-piece",
+        "groups": [
+          {
+            "group": "Integrations",
+            "icon": "puzzle-piece",
+            "pages": [
+              "integrations/overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "In-App",
+        "icon": "inbox",
+        "groups": [
+          {
+            "group": "In-App",
+            "icon": "inbox",
+            "pages": [
+              "in-app-sdk/overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "SDKs",
+        "icon": "cubes",
+        "groups": [
+          {
+            "group": "SDKs",
+            "icon": "cubes",
+            "pages": [
+              "sdks/overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "icon": "code",
+        "groups": [
+          {
+            "group": "API Reference",
+            "icon": "code",
+            "pages": [
+              "reference/overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Build with AI",
+        "icon": "microchip",
+        "groups": [
+          {
+            "group": "Build with AI",
+            "icon": "microchip",
+            "pages": [
+              "ai/overview"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

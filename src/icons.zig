@@ -65,6 +65,23 @@ const table = std.StaticStringMap([]const u8).initComptime(.{
     .{ "clock", wrap("<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>") },
     .{ "star", wrap("<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>") },
     .{ "bug", wrap("<path d=\"m8 2 1.88 1.88\"/><path d=\"M14.12 3.88 16 2\"/><path d=\"M9 7.13v-1a3.003 3.003 0 1 1 6 0v1\"/><path d=\"M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6\"/><path d=\"M12 20v-9\"/><path d=\"M6.53 9C4.6 8.8 3 7.1 3 5\"/><path d=\"M6 13H2\"/><path d=\"M3 21c0-2.1 1.7-3.9 3.8-4\"/><path d=\"M20.97 5c0 2.1-1.6 3.8-3.5 4\"/><path d=\"M22 13h-4\"/><path d=\"M17.2 17c2.1.1 3.8 1.9 3.8 4\"/>") },
+    .{ "paper-plane", wrap("<path d=\"M21 3 3 10l7 4 4 7Z\"/><path d=\"M21 3 10 14\"/>") },
+    .{ "route", wrap("<path d=\"M8 19h8a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6\"/><circle cx=\"5.5\" cy=\"19\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"5\" r=\"2.5\"/>") },
+    .{ "inbox", wrap("<path d=\"M3 13 5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/><path d=\"M3 13h5l1.5 3h5l1.5-3h5\"/>") },
+    .{ "bullhorn", wrap("<path d=\"M4 9h4l11-5v15L8 14H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z\"/><path d=\"M7 14l1.5 6H11l-1-5\"/>") },
+    .{ "pen-ruler", wrap("<path d=\"M4 20l1-4L16 5l3 3L8 19Z\"/><path d=\"M14 7l3 3\"/><path d=\"M4 8l4-4 4 4\"/><path d=\"M16 12l4 4-4 4-4-4\"/>") },
+    .{ "building", wrap("<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M9 7h1\"/><path d=\"M14 7h1\"/><path d=\"M9 11h1\"/><path d=\"M14 11h1\"/><path d=\"M10 21v-5h4v5\"/>") },
+    .{ "chart-simple", wrap("<rect x=\"3\" y=\"13\" width=\"4\" height=\"7\" rx=\"1\"/><rect x=\"10\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/><rect x=\"17\" y=\"9\" width=\"4\" height=\"11\" rx=\"1\"/>") },
+    .{ "briefcase", wrap("<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V4h6v3\"/><path d=\"M3 13h18\"/><path d=\"M12 12v2\"/>") },
+    .{ "toggle-on", wrap("<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"6\"/><circle cx=\"16\" cy=\"12\" r=\"2.5\"/>") },
+    .{ "puzzle-piece", wrap("<path d=\"M4 8h4.5V6a2 2 0 1 1 4 0v2H17v4.5h2a2 2 0 1 1 0 4h-2V21H4v-4.5h1.5a2 2 0 1 0 0-4H4Z\"/>") },
+    .{ "user", wrap("<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>") },
+    .{ "webhook", wrap("<circle cx=\"12\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"17\" r=\"3\"/><circle cx=\"18\" cy=\"17\" r=\"3\"/><path d=\"M10.6 8.7 7.4 14.3\"/><path d=\"M13.4 8.7l3.2 5.6\"/><path d=\"M9 17h6\"/>") },
+    .{ "cubes", wrap("<path d=\"M12 3l4 2.2v4.6L12 12 8 9.800V5.200Z\"/><path d=\"M7 12l4 2.200v4.600L7 21l-4-2.200v-4.600Z\"/><path d=\"M17 12l4 2.200v4.600L17 21l-4-2.200v-4.600Z\"/>") },
+    .{ "list-check", wrap("<path d=\"M3 6l1.500 1.500L7 5\"/><path d=\"M3 12l1.500 1.500L7 11\"/><path d=\"M3 18l1.500 1.500L7 17\"/><path d=\"M11 6h10\"/><path d=\"M11 12h10\"/><path d=\"M11 18h10\"/>") },
+    .{ "microchip", wrap("<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/><rect x=\"10\" y=\"10\" width=\"4\" height=\"4\"/><path d=\"M9 3v3\"/><path d=\"M15 3v3\"/><path d=\"M9 18v3\"/><path d=\"M15 18v3\"/><path d=\"M3 9h3\"/><path d=\"M3 15h3\"/><path d=\"M18 9h3\"/><path d=\"M18 15h3\"/>") },
+    .{ "linkedin", wrap("<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M8 11v6\"/><path d=\"M8 7.500v.01\"/><path d=\"M12 17v-6\"/><path d=\"M12 13.500a2.500 2.500 0 0 1 5 0V17\"/>") },
+    .{ "x-twitter", wrap("<path d=\"M4 4l12 16h4L8 4Z\"/><path d=\"M4 20l6.500-7\"/><path d=\"M20 4l-6.500 7\"/>") },
 });
 
 pub fn markup(name: []const u8) ?[]const u8 {

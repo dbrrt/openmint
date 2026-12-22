@@ -1,0 +1,38 @@
+/* Site-level polish on top of the almond theme. Loaded after the theme. */
+
+@media (min-width: 1280px) {
+  /* Start the tabs in line with the content card, not next to the buttons. */
+  [data-layout-item="tabs"] { margin-left: 0; margin-right: auto; }
+}
+
+/* Rule between top-level sidebar groups. */
+[data-sidebar-section="items"] > .nav-children > [data-layout-item="sidebar-group"] + [data-layout-item="sidebar-group"] {
+  margin: 16px 8px 0;
+  padding-top: 21px;
+  border-top: 1px solid rgb(24 24 27 / 8%);
+}
+[data-sidebar-section="items"] > .nav-children > [data-layout-item="sidebar-group"] + [data-layout-item="sidebar-group"] > * {
+  width: auto;
+  margin-inline: -8px;
+}
+.dark [data-sidebar-section="items"] > .nav-children > [data-layout-item="sidebar-group"] + [data-layout-item="sidebar-group"] {
+  border-top-color: rgb(255 255 255 / 10%);
+}
+
+/* Fine violet mesh that fades out behind the page title. */
+#content-container {
+  background-image:
+    linear-gradient(to bottom, transparent, var(--bg) 400px),
+    linear-gradient(to right, var(--bg) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg) 1px, transparent 1px),
+    linear-gradient(rgb(124 58 237 / 5%), rgb(124 58 237 / 5%));
+  background-size: 100% 400px, 4px 4px, 4px 4px, 100% 400px;
+  background-repeat: no-repeat, repeat, repeat, no-repeat;
+}
+.dark #content-container {
+  background-image:
+    linear-gradient(to bottom, transparent, var(--bg) 400px),
+    linear-gradient(to right, var(--bg) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg) 1px, transparent 1px),
+    linear-gradient(rgb(139 92 246 / 7%), rgb(139 92 246 / 7%));
+}

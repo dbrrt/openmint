@@ -73,7 +73,7 @@ Everything here must work from `openmint build` alone, with no server.
 - Depends on: A06.
 - Seed: `Provide the nine themes (mint, maple, palm, willow, linden, almond, aspen, sequoia, luma) as token presets and layout switches over the shared DOM, matching the measured header height, tab placement, search placement, sidebar style, content width and corner radius of each.`
 - Checks: per theme, measure the rendered values in the section 21.2 table (header height, sidebar width, content column) within 2px at the 1376px viewport width they were measured at, in light and dark; switching `theme` changes no markup except root attributes.
-- Baseline: the nine names are accepted; the presets do not follow the measured anatomy.
+- Baseline: the nine names are accepted; `almond` version 1 follows the measured anatomy (`examples/almond`); the other presets do not.
 
 ### A08 API reference and playground
 
