@@ -76,7 +76,7 @@ test "live site serves index, redirect, markdown and 404" {
     try src.dir.writeFile(io, .{
         .sub_path = "docs.json",
         .data =
-        \\{"name":"T","colors":{"primary":"#0D9373"},"navigation":{"pages":["index"]},"redirects":[{"source":"/old","destination":"/"}]}
+        \\{"theme":"mint","name":"T","colors":{"primary":"#0D9373"},"navigation":{"pages":["index"]},"redirects":[{"source":"/old","destination":"/"}]}
         ,
     });
     try src.dir.writeFile(io, .{

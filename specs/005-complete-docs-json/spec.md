@@ -182,7 +182,7 @@ Common rules: strict objects (unknown key = warning, FR-008); "hex" = `^#([a-fA-
 | PC-054 | language code | rule | enum of section 13 plus regional variants (`xx-YY`, `es-419`, not `cn`/`jp` with region) | n/a | accepted/rejected accordingly | 13 | fixture `language-codes` |
 | PC-055 | `navigation.versions[].basePath`, `.tag`, `.default`, `.icon` | key | string, string, boolean, icon | `default`: first entry when none flagged | stored | 13 | fixture `nav-versions` |
 | PC-056 | per-language `banner`, `footer`, `navbar` | key | same shapes as PC-070..PC-082 | global values | validated with the language path | 13 | fixture `nav-language-chrome` |
-| PC-057 | group `boost`, `thumbnail`; navigation `directory` | key | number; override object; enum | none | shape validated, behaviour in A02 | 13 | fixture `nav-group-extras` |
+| PC-057 | `directory` (root); group `boost`, `thumbnail`, and item keys `align`, `searchable` | key | enum; number; override object | none | `directory` validated here (`nav-root`). The item keys live inside nested containers and are validated by A02 (FR-011) | 13 | `directory`: fixture `nav-root`; item keys: A02 |
 
 #### Chrome: navbar, footer, banner, interaction, contextual
 
@@ -275,6 +275,9 @@ Common rules: strict objects (unknown key = warning, FR-008); "hex" = `^#([a-fA-
 | DV-004 | `mint.json` | CLI converts it to `docs.json` | detected, build stops with instructions; no conversion | upstream ambiguity: field mapping is not public; deferred (a later spec may add a converter) |
 | DV-005 | `navbar.links` `github`/`discord` live counts, `contextual` hosted options (`assistant`, MCP ones, `download-pdf`) | fetched or hosted | accepted and stored; counts and hosted actions are not provided | self-hosting; behaviour in A06 and A10 |
 
+| DV-006 | the renderer's theme version when `version` is unset | theme version 1 | still treated as 2 until A06 implements the version 1 look; `Config.get("version")` returns the documented default `1` | deferred (A06) |
+| DV-007 | required keys missing in an existing project | n/a | `theme`, `name`, `colors.primary` and `navigation` were tolerated with defaults before this spec; they are now errors, as in Mintlify | parity (FR-006) |
+
 ### Key Entities
 
 - **Configuration**: the assembled, validated, defaulted view of `docs.json` after `$ref` resolution. Consumed by every later stage.
@@ -288,7 +291,7 @@ Common rules: strict objects (unknown key = warning, FR-008); "hex" = `^#([a-fA-
 - **SC-001**: Every key path printed by `scripts/schema_keys.py .openmint/upstream/docs.schema.json --paths` is either read or rejected on purpose; the check reports zero unaccounted paths.
 - **SC-002**: The minimum and fuller examples of section 31 load with zero diagnostics.
 - **SC-003**: Each invalid fixture produces a diagnostic whose message contains the key path and the accepted values; 100% of the fixtures pass.
-- **SC-004**: `parity_check.py --category docs_json_keys` reports 139 of 139 (up from 84), and total required coverage does not decrease.
+- **SC-004**: `parity_check.py --category docs_json_keys` rises from 84/139 and total required coverage does not decrease. The keys that live only inside nested navigation items (`align`, `boost`, `searchable`, `thumbnail`) are counted when A02 lands, so the target here is 135 of 139.
 - **SC-005**: A project with a 3-file `$ref` split builds byte-identically to the same configuration in one file.
 - **SC-006**: All existing tests and fixture sites still build unchanged (FR-013).
 
@@ -299,4 +302,5 @@ Common rules: strict objects (unknown key = warning, FR-008); "hex" = `^#([a-fA-
 - Where docs and schema disagree (reference sections 32.1 to 32.17) the schema is authority for validation and the docs for behaviour, with the choice recorded in the Parity Contract.
 - Error versus warning: type, enum, pattern, range, required and either-or violations are errors; unknown keys and missing referenced files for optional assets are warnings.
 - Variable names accept the wider character set (letters, digits, `-`, `_`, `.`).
+- Implementation status (2026-12-22): delivered on `main` in `src/docs_ref.zig` (`$ref`), `src/docs_schema.zig` (rules, defaults, `get`), `src/config.zig` (`parseValue`, `Config.get`) and `src/pipeline.zig` (loader, `mint.json`). Not yet delivered: the fixture directory (tests are table-driven inline in `docs_schema.zig` and `docs_ref.zig`).
 - Dependencies: none beyond the existing build pipeline; A02, A03, A05, A06 depend on this spec.

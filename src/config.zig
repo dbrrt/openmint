@@ -1,6 +1,7 @@
 const std = @import("std");
 const util = @import("util.zig");
 const markdown = @import("markdown.zig");
+const docs_schema = @import("docs_schema.zig");
 
 pub const Severity = enum { @"error", warning };
 
@@ -93,6 +94,15 @@ pub const Config = struct {
     font_body: ?[]const u8 = null,
     font_heading: ?[]const u8 = null,
     diagnostics: []Diagnostic,
+    /// The assembled docs.json after `$ref` resolution; read values and
+    /// documented defaults through `get`.
+    raw: ?std.json.Value = null,
+
+    /// The value at a dotted key path such as `appearance.default`: the file's
+    /// value, else the documented default, else null.
+    pub fn get(self: Config, arena: std.mem.Allocator, path: []const u8) ?std.json.Value {
+        return docs_schema.get(arena, self.raw orelse return null, path);
+    }
 };
 
 pub fn parse(arena: std.mem.Allocator, text: []const u8) !Config {
@@ -101,27 +111,33 @@ pub fn parse(arena: std.mem.Allocator, text: []const u8) !Config {
         try push(&diags, arena, .@"error", "docs.json is not valid JSON", .{});
         return empty(arena, diags.items);
     };
+    return parseValue(arena, root, &diags);
+}
+
+/// Validates and reads an already assembled docs.json value. `diags` may hold
+/// problems found while assembling it (for example `$ref` errors).
+pub fn parseValue(arena: std.mem.Allocator, root: std.json.Value, diags_in: *std.ArrayList(Diagnostic)) !Config {
+    var diags = diags_in.*;
     if (root != .object) {
         try push(&diags, arena, .@"error", "docs.json must be a JSON object", .{});
         return empty(arena, diags.items);
     }
 
-    const name = util.jsonString(root, "name") orelse blk: {
-        try push(&diags, arena, .warning, "docs.json is missing name; using \"Docs\"", .{});
-        break :blk "Docs";
-    };
+    try docs_schema.validate(arena, root, &diags);
+
+    const name = util.jsonString(root, "name") orelse "Docs";
     const theme = util.jsonString(root, "theme") orelse "mint";
     const accent = util.themeAccent(theme);
     const colors = util.jsonGet(root, "colors");
     const primary_color = if (colors) |c| util.jsonString(c, "primary") else null;
-    if (primary_color == null) try push(&diags, arena, .warning, "colors.primary is missing; using the {s} theme default", .{theme});
     const primary_hex = primary_color orelse accent.primary;
     const light_hex = if (colors) |c| util.jsonString(c, "light") orelse accent.light else accent.light;
     const dark_hex = if (colors) |c| util.jsonString(c, "dark") else null;
 
     var theme_version: i64 = 2;
-    if (util.jsonGet(root, "version")) |v| theme_version = number(v) orelse 2;
-    if (util.jsonGet(root, "themeVersion")) |v| theme_version = number(v) orelse theme_version;
+    // `themeVersion` is the deprecated alias; `version` wins when both are set.
+    if (util.jsonGet(root, "themeVersion")) |v| theme_version = number(v) orelse 2;
+    if (util.jsonGet(root, "version")) |v| theme_version = number(v) orelse theme_version;
 
     const logo = parsePicture(util.jsonGet(root, "logo"));
     const favicon = parsePicture(util.jsonGet(root, "favicon"));
@@ -137,7 +153,7 @@ pub fn parse(arena: std.mem.Allocator, text: []const u8) !Config {
         nav = parsed.items;
         global_anchors = try parseGlobalAnchors(arena, nav_val);
         if (nav.len == 0 and division == .none) try push(&diags, arena, .@"error", "navigation does not list any pages", .{});
-    } else try push(&diags, arena, .@"error", "docs.json is missing navigation", .{});
+    }
 
     return .{
         .name = name,
@@ -175,6 +191,7 @@ pub fn parse(arena: std.mem.Allocator, text: []const u8) !Config {
         .font_body = fonts.body,
         .font_heading = fonts.heading,
         .diagnostics = diags.items,
+        .raw = root,
     };
 }
 

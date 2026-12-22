@@ -32,6 +32,10 @@ pub fn main(init: std.process.Init) !void {
                 std.debug.print("openmint: no docs.json in {s} or {s}/docs\n", .{ start, start });
                 std.process.exit(1);
             },
+            error.MintJsonOnly => {
+                std.debug.print("openmint: {s}\n", .{pipeline.mint_json_message});
+                std.process.exit(1);
+            },
             else => return err,
         };
         if (std.mem.eql(u8, command, "dev")) {

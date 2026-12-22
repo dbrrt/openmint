@@ -29,7 +29,7 @@ Everything here must work from `openmint build` alone, with no server.
 - References: `docs-json.md` (all), `navigation.md` section 14, `theming.md` section 1.
 - Seed: `Parse and validate every docs.json key in the published schema, with the documented defaults, $ref file splitting, mint.json detection, and validation errors that name the key path and the accepted values.`
 - Checks: every path printed by `scripts/schema_keys.py .openmint/upstream/docs.schema.json --paths` is either read or rejected on purpose; the fixtures in `docs-json.md` section 31 load; unknown keys and wrong types give an error with the key path; `parity_check.py --category docs_json_keys`.
-- Baseline: 81 of 139 key names mentioned. Missing groups: `appearance`, `background`, `styling`, `icons`, `contextual`, `errors`, `seo.metatags`, `thumbnails`, `interaction`, `markdown`, `integrations`, most of `api`.
+- Baseline: done on `main` (specs/005-complete-docs-json): 135 of 139 key names mentioned, all validated with defaults and key-path errors, `$ref` and `mint.json` detection. Left for A02: the nested navigation item keys `align`, `boost`, `searchable`, `thumbnail`.
 
 ### A02 Navigation structure and URL mapping
 

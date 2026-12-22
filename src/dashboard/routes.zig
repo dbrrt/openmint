@@ -771,7 +771,7 @@ test "webhook rejects a bad secret and accepts a deployment-branch push" {
     try src.dir.writeFile(io, .{
         .sub_path = "docs.json",
         .data =
-        \\{"name":"T","colors":{"primary":"#0D9373"},"navigation":{"pages":["index"]}}
+        \\{"theme":"mint","name":"T","colors":{"primary":"#0D9373"},"navigation":{"pages":["index"]}}
         ,
     });
     try src.dir.writeFile(io, .{ .sub_path = "index.mdx", .data = "---\ntitle: Hello\n---\nHi.\n" });

@@ -1,6 +1,7 @@
 //! OpenMint turns a Mintlify-style docs directory into a static site.
 pub const markdown = @import("markdown.zig");
 pub const config = @import("config.zig");
+pub const docs_ref = @import("docs_ref.zig");
 pub const pipeline = @import("pipeline.zig");
 pub const server = @import("server.zig");
 pub const starter = @import("starter.zig");
@@ -20,4 +21,6 @@ test {
     _ = @import("dashboard/publishes.zig");
     _ = @import("dashboard/hooks.zig");
     _ = @import("document.zig");
+    _ = @import("docs_ref.zig");
+    _ = @import("docs_schema.zig");
 }

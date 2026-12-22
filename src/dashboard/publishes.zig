@@ -167,7 +167,7 @@ test "overview shows card, columns, and first publish text" {
     try src.dir.writeFile(io, .{
         .sub_path = "docs.json",
         .data =
-        \\{"name":"T","colors":{"primary":"#0D9373"},"navigation":{"pages":["index"]}}
+        \\{"theme":"mint","name":"T","colors":{"primary":"#0D9373"},"navigation":{"pages":["index"]}}
         ,
     });
     try src.dir.writeFile(io, .{ .sub_path = "index.mdx", .data = "---\ntitle: Hello\n---\nHi.\n" });

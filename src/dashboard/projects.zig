@@ -537,7 +537,7 @@ fn writeSample(io: std.Io, tmp: *std.testing.TmpDir) !void {
     try tmp.dir.writeFile(io, .{
         .sub_path = "docs.json",
         .data =
-        \\{"name":"T","colors":{"primary":"#0D9373"},"navigation":{"pages":["index"]},"redirects":[{"source":"/old","destination":"/"}]}
+        \\{"theme":"mint","name":"T","colors":{"primary":"#0D9373"},"navigation":{"pages":["index"]},"redirects":[{"source":"/old","destination":"/"}]}
         ,
     });
     try tmp.dir.writeFile(io, .{

@@ -1,6 +1,7 @@
 const std = @import("std");
 const util = @import("util.zig");
 const config = @import("config.zig");
+const docs_ref = @import("docs_ref.zig");
 const markdown = @import("markdown.zig");
 const openapi = @import("openapi.zig");
 const document = @import("document.zig");
@@ -29,6 +30,8 @@ pub const Site = struct {
     }
 };
 
+/// Finds the docs root: `start` or `start/docs`, whichever holds docs.json.
+/// A directory with only the deprecated mint.json gives `error.MintJsonOnly`.
 pub fn discover(io: std.Io, gpa: std.mem.Allocator, start: []const u8) ![]u8 {
     const direct = try util.join(gpa, &.{ start, "docs.json" });
     defer gpa.free(direct);
@@ -36,8 +39,29 @@ pub fn discover(io: std.Io, gpa: std.mem.Allocator, start: []const u8) ![]u8 {
     const nested = try util.join(gpa, &.{ start, "docs", "docs.json" });
     defer gpa.free(nested);
     if (util.exists(io, nested)) return util.join(gpa, &.{ start, "docs" });
+    const legacy = try util.join(gpa, &.{ start, "mint.json" });
+    defer gpa.free(legacy);
+    const legacy_nested = try util.join(gpa, &.{ start, "docs", "mint.json" });
+    defer gpa.free(legacy_nested);
+    if (util.exists(io, legacy) or util.exists(io, legacy_nested)) return error.MintJsonOnly;
     return error.DocsNotFound;
 }
+
+pub const mint_json_message =
+    "found mint.json but no docs.json. mint.json is deprecated and OpenMint reads docs.json only. " ++
+    "Create docs.json (the Mintlify CLI generates it from mint.json: install it with `npm i -g mint`, " ++
+    "run `mint dev` in the project, review the generated docs.json) and delete mint.json.";
+
+const RefReader = struct {
+    io: std.Io,
+    root: []const u8,
+
+    fn read(ctx: *anyopaque, arena: std.mem.Allocator, path: []const u8) anyerror![]u8 {
+        const self: *RefReader = @ptrCast(@alignCast(ctx));
+        const full = try util.join(arena, &.{ self.root, path });
+        return util.readAll(self.io, arena, full);
+    }
+};
 
 pub fn sourceStamp(io: std.Io, gpa: std.mem.Allocator, root: []const u8) !u64 {
     var stamp: u64 = 0;
@@ -79,12 +103,14 @@ pub fn build(io: std.Io, gpa: std.mem.Allocator, root: []const u8, dev: bool) !*
         gpa.destroy(arena_impl);
     }
 
-    const docs_path = try util.join(arena, &.{ root, "docs.json" });
-    const text = util.readAll(io, arena, docs_path) catch |err| {
-        site.diagnostics = try oneDiag(arena, "could not read docs.json: {s}", .{@errorName(err)});
+    var ref_reader = RefReader{ .io = io, .root = root };
+    var load_diags: std.ArrayList(config.Diagnostic) = .empty;
+    const loaded = try docs_ref.load(arena, .{ .ctx = &ref_reader, .read = RefReader.read }, "docs.json", &load_diags);
+    const assembled = loaded.value orelse {
+        site.diagnostics = load_diags.items;
         return site;
     };
-    var cfg = config.parse(arena, text) catch |err| {
+    var cfg = config.parseValue(arena, assembled, &load_diags) catch |err| {
         site.diagnostics = try oneDiag(arena, "could not parse docs.json: {s}", .{@errorName(err)});
         return site;
     };
