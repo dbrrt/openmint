@@ -1080,11 +1080,57 @@ fn lineHighlighted(spec: []const u8, line_no: usize) bool {
     return false;
 }
 
+/// The sides a light box-drawing character reaches: up, right, down, left.
+fn boxArms(char: []const u8) ?[]const u8 {
+    const arms = [_]struct { []const u8, []const u8 }{
+        .{ "─", "rl" },
+        .{ "│", "ud" },
+        .{ "┌", "rd" },
+        .{ "┐", "dl" },
+        .{ "└", "ur" },
+        .{ "┘", "ul" },
+        .{ "├", "urd" },
+        .{ "┤", "udl" },
+        .{ "┬", "rdl" },
+        .{ "┴", "url" },
+        .{ "┼", "urdl" },
+    };
+    for (arms) |arm| if (util.eql(arm[0], char)) return arm[1];
+    return null;
+}
+
+fn hasBoxLines(code: []const u8) bool {
+    var i: usize = 0;
+    while (std.mem.findPos(u8, code, i, "\xe2\x94")) |at| : (i = at + 1) {
+        if (at + 3 <= code.len and boxArms(code[at .. at + 3]) != null) return true;
+    }
+    return false;
+}
+
+/// Code rows are taller than the font, so box-drawing glyphs would leave gaps
+/// between rows. The stylesheet draws them at full row height instead; the
+/// character stays in the text for selection and copy.
+fn writeBoxLines(ctx: *Ctx, line: []const u8) std.mem.Allocator.Error!void {
+    var from: usize = 0;
+    var i: usize = 0;
+    while (std.mem.findPos(u8, line, i, "\xe2\x94")) |at| {
+        i = at + 1;
+        if (at + 3 > line.len) break;
+        const arms = boxArms(line[at .. at + 3]) orelse continue;
+        try ctx.w(line[from..at]);
+        try ctx.f("<span class=\"bx\" data-arms=\"{s}\">{s}</span>", .{ arms, line[at .. at + 3] });
+        i = at + 3;
+        from = i;
+    }
+    try ctx.w(line[from..]);
+}
+
 fn writeCode(ctx: *Ctx, code: []const u8, opts: FenceOpts) std.mem.Allocator.Error!void {
     if (util.eqlIgnore(opts.lang, "mermaid")) return writeMermaid(ctx, code, opts.filename, opts.actions, null);
     const uid = try ctx.id("code");
     const parts = try readDiff(ctx.alloc, code);
-    const beside = opts.beside and opts.filename.len == 0 and opts.icon.len == 0 and !opts.expandable;
+    // The language of a file tree or box diagram is never shown, so its header would be an empty bar.
+    const beside = (opts.beside or hasBoxLines(parts.view)) and opts.filename.len == 0 and opts.icon.len == 0 and !opts.expandable;
     try ctx.w("<figure class=\"code");
     if (beside) try ctx.w(" is-beside");
     if (opts.wrap) try ctx.w(" is-wrap");
@@ -1127,7 +1173,7 @@ fn writeCode(ctx: *Ctx, code: []const u8, opts: FenceOpts) std.mem.Allocator.Err
         if (opts.lines) try ctx.f("<span class=\"ln\">{d}</span><span>", .{line_no});
         // Spans never nest, so one that crosses a line break is closed and opened again.
         try ctx.w(open);
-        try ctx.w(line);
+        try writeBoxLines(ctx, line);
         if (std.mem.findScalarLast(u8, line, '<')) |at| {
             open = if (line[at + 1] == '/') "" else line[at .. (std.mem.findScalarPos(u8, line, at, '>') orelse line.len - 1) + 1];
         }
@@ -2003,7 +2049,7 @@ fn renderCallout(ctx: *Ctx, kind: Kind, attrs: []const Attr, inner: []const u8) 
         .tip => "lightbulb",
         .callout => if (util.eql(name, "warning")) "alert-triangle" else if (util.eql(name, "danger")) "alert-circle" else if (util.eql(name, "check") or util.eql(name, "tip")) "check" else "info",
         else => "info",
-    } else if (util.eql(variant, "default")) "" else alertIcon(variant);
+    } else calloutIcon(name);
     const icon = if (attr(attrs, "icon")) |own| try authorIcon(ctx, own, attrs) else preset;
     // Version 2 titles a typed callout with its type.
     const title = attr(attrs, "title") orelse if (ctx.version == 1) null else switch (kind) {
@@ -2034,6 +2080,17 @@ fn renderCallout(ctx: *Ctx, kind: Kind, attrs: []const Attr, inner: []const u8) 
     }
     try renderBlocks(ctx, inner);
     try ctx.w("</div></div>\n");
+}
+
+/// Each type has its own icon, so types that share a variant can be told apart.
+fn calloutIcon(name: []const u8) []const u8 {
+    if (util.eql(name, "default")) return "";
+    if (util.eql(name, "note")) return "callout-note";
+    if (util.eql(name, "warning")) return "callout-warning";
+    if (util.eql(name, "danger")) return "callout-danger";
+    if (util.eql(name, "check")) return "callout-check";
+    if (util.eql(name, "tip")) return "callout-tip";
+    return "callout-info";
 }
 
 fn alertIcon(variant: []const u8) []const u8 {
@@ -3492,6 +3549,17 @@ test "fence options" {
     try expectHtml("```sh inline\nls\n```", &.{ "is-beside", "data-copy=" }, &.{"figcaption"});
     try expectHtml("```js An inline title inline\na\n```", &.{"An inline title</span>"}, &.{"is-beside"});
     try expectHtml("```ts twoslash\nlet a = 1\n```", &.{"is-lang"}, &.{"twoslash"});
+}
+
+test "box-drawing characters are drawn at row height" {
+    try expectHtml("```text\ndocs/\n├── a.mdx\n└── b.mdx\n```", &.{
+        "is-beside",
+        "<span class=\"bx\" data-arms=\"urd\">├</span><span class=\"bx\" data-arms=\"rl\">─</span>",
+        "data-arms=\"ur\">└</span>",
+        "├── a.mdx\n└── b.mdx", // the copy source stays plain
+    }, &.{"figcaption"});
+    try expectHtml("```text Layout\n└── b\n```", &.{ "Layout</span>", "class=\"bx\"" }, &.{"is-beside"});
+    try expectHtml("```text\nplain ▼ …\n```", &.{"plain ▼ …"}, &.{ "class=\"bx\"", "is-beside" });
 }
 
 test "diff markers" {

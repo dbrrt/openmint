@@ -363,6 +363,9 @@ pub const css_v1 =
     \\.accordion-desc { display: block; font-weight: 450; color: var(--muted); }
     \\.field-pill { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; color: var(--muted); }
     \\.code-line { display: block; }
+    \\.bx { --u: 0; --r-arm: 0; --d: 0; --l: 0; display: inline-block; width: 1ch; height: calc(1lh + 2 * var(--row-pad, 0px)); margin-block: calc(-1 * var(--row-pad, 0px)); vertical-align: top; color: transparent; --ink: linear-gradient(#71717a 0 0);
+    \\  background: var(--ink) 50% 0 / 1px var(--u), var(--ink) 50% 100% / 1px var(--d), var(--ink) 0 50% / var(--l) 1px, var(--ink) 100% 50% / var(--r-arm) 1px; background-repeat: no-repeat; }
+    \\.bx[data-arms*="u"] { --u: 52%; } .bx[data-arms*="r"] { --r-arm: 52%; } .bx[data-arms*="d"] { --d: 52%; } .bx[data-arms*="l"] { --l: 52%; }
     \\.code.has-lines .code-line, .code-view.has-lines .code-line { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); }
     \\.ln { color: #71717a; text-align: right; padding-right: 12px; user-select: none; }
     \\.code-line.is-add { background: rgb(43 154 102 / 24%); }
