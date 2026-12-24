@@ -1,7 +1,7 @@
 <h1 align="center">OpenMint</h1>
 
 <p align="center">
-<b>A Zig documentation generator in the Mintlify style.</b>
+<b>An open-source, self-hosted alternative to Mintlify, written in Zig.</b>
 </p>
 
 <p align="center">
@@ -10,92 +10,131 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#features">Features</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#build-from-source">Build from source</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#coming-from-mintlify">Coming from Mintlify</a> ·
+  <a href="#dashboard">Dashboard</a> ·
+  <a href="#development">Development</a> ·
   <a href="#license">License</a>
 </p>
 
-```bash
-openmint init my-docs
-cd my-docs
-openmint dev
-```
-
-## Install
-
-OpenMint requires Zig 0.16.
-
-```bash
-zig build -Doptimize=ReleaseFast
-```
-
-The binary is `zig-out/bin/openmint`.
-
-## Features
-
-- Reads `docs.json` and `.mdx` pages and writes a static site.
-- Renders Mintlify components: callouts, cards, columns, steps, tabs, accordions, code groups, and API fields.
-- Builds a sidebar from groups, tabs, anchors, dropdowns, versions, languages, and products.
-- Generates endpoint pages, code samples, and a browser playground from OpenAPI 3 JSON.
-- Ships search, light and dark themes, and `openmint dev` with reload on save.
-- Runs a self-hosted dashboard with `openmint serve`.
+OpenMint reads a `docs.json` file and a folder of MDX pages, the same format Mintlify uses, and writes a static site you can host anywhere. It is a single binary.
 
 ## Quick start
 
-Preview the docs in this repository.
+OpenMint is built from source and needs [Zig 0.16](https://ziglang.org/download/).
 
 ```bash
-openmint dev docs
+zig build -Doptimize=ReleaseFast
+export PATH="$PWD/zig-out/bin:$PATH"
 ```
 
-Start the dashboard on port 4100.
+Create a site and preview it on <http://127.0.0.1:3000>. The page reloads when you save.
+
+```bash
+openmint init my-docs
+openmint dev my-docs
+```
+
+Write the static site to `my-docs/dist`, then copy that folder to any static host.
+
+```bash
+openmint build my-docs
+```
+
+To see a larger site, run `openmint dev docs` in this repository. It serves OpenMint's own documentation.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `openmint init [dir]` | Write a starter site |
+| `openmint dev [dir] [--port 3000]` | Preview with reload on save |
+| `openmint build [dir] [--out dist]` | Write the static site. A relative `--out` is inside the docs folder |
+| `openmint validate [dir]` | Print errors and warnings without writing files |
+| `openmint serve [--data .openmint/data] [--port 4100] [--host 127.0.0.1]` | Start the [dashboard](#dashboard) |
+
+`build` and `validate` exit with status 1 on errors, so they work as a CI check.
+
+## Features
+
+- **Components:** callouts, cards, steps, tabs, accordions, code groups, API fields, file trees and the other documented Mintlify components.
+- **Themes:** `mint`, `maple`, `palm`, `willow`, `linden`, `almond`, `aspen`, `sequoia` and `luma`, in light and dark. Custom CSS can target the same `data-layout-item` and `data-component-item` attributes as on Mintlify.
+- **Navigation:** groups, tabs, anchors, dropdowns, products, versions and languages, which can be nested.
+- **Icons:** Font Awesome Free, Lucide and Tabler are built in.
+- **Code and content:** syntax highlighting, line highlights, diffs, math and Mermaid diagrams.
+- **API reference:** endpoint pages, code samples and a browser playground from an OpenAPI 3 JSON file.
+- **Search:** a static index, with no search service to run.
+- **Changelogs:** filters by tag, version and month, and an RSS feed.
+- **Output for AI tools:** `llms.txt` and a Markdown copy of each page.
+
+A built site loads a few things from the network: web fonts from Google Fonts, and KaTeX and Mermaid from jsDelivr on pages that use them.
+
+## Coming from Mintlify
+
+Point OpenMint at the folder with your `docs.json`:
+
+```bash
+openmint validate path/to/docs
+openmint dev path/to/docs
+```
+
+OpenMint is at version 0.1.0 and does not cover everything yet. The main gaps:
+
+- OpenAPI specs must be JSON. YAML and AsyncAPI are not supported, nor are Mintlify's `x-` extensions.
+- Custom React components are not run.
+- Custom JavaScript files are not loaded.
+- The frontmatter keys `noindex`, `searchable`, `boost`, `hideFooterPagination`, `related`, `hideApiMarker` and `keywords` have no effect.
+- `llms-full.txt` is not generated.
+- Paid Font Awesome styles are drawn in the closest free style.
+- With theme version 1, only `almond` has its own layout.
+
+The [roadmap](.claude/skills/mintlify-parity/references/spec-roadmap.md) tracks the details.
+
+OpenMint is an independent project. It is not affiliated with Mintlify and contains none of its code or artwork.
+
+## Dashboard
 
 ```bash
 openmint serve
 ```
 
-Write the site to a folder.
+The dashboard runs on <http://127.0.0.1:4100> and keeps its data in `.openmint/data`. On the first visit you create the owner account. From there you can:
+
+- add a project from a local folder or a Git URL
+- publish it, read the build log, and see earlier publishes
+- deploy on push, through a signed webhook
+- open the published site at `/sites/<slug>/`
+
+It has no team members, preview deployments, custom domains or web editor yet. You don't need the dashboard to build a site.
+
+## Development
 
 ```bash
-openmint build docs --out dist
+zig build        # debug binary in zig-out/bin
+zig build test   # unit tests
 ```
 
-| Command | What it does |
-| --- | --- |
-| `init` | Write a starter site |
-| `dev` | Preview on port 3000 |
-| `build` | Write HTML into `--out` |
-| `validate` | Print errors and warnings |
-| `serve` | Start the dashboard on port 4100 |
-
-## Build from source
-
-```bash
-zig build
-zig build test
-zig build -Doptimize=ReleaseFast
-```
-
-The repository also has [moon](https://moonrepo.dev) tasks. They run the same Zig commands.
+The repository also has [moon](https://moonrepo.dev) tasks:
 
 | Task | What it does |
 | --- | --- |
-| `moon run build` | Compile `zig-out/bin/openmint` |
+| `moon run build` | Compile a debug binary |
 | `moon run release` | Compile with `ReleaseFast` |
 | `moon run test` | Run the unit tests |
 | `moon run format` | Check Zig formatting |
 | `moon run validate` | Validate `docs/` and `examples/almond` |
 | `moon run run -- <args>` | Run the CLI |
-| `moon run stack` | Start the sample site and dashboard. Needs `process-compose` |
+| `moon run stack` | Start the docs site on port 3100 and the dashboard on port 4100. Needs `process-compose` |
+| `moon run icons` | Download the icon libraries and repack `src/icons`. Needs Python and npm |
 
-| Task | Description |
+| Folder | What is in it |
 | --- | --- |
-| `zig build` | Build a debug `openmint` |
-| `zig build test` | Run the parser and site tests |
-| `zig build -Doptimize=ReleaseFast` | Build the release binary |
+| `src/` | The generator, dev server and dashboard |
+| `docs/` | OpenMint's documentation, built with OpenMint |
+| `examples/` | A sample site for the `almond` theme |
+| `specs/` | Feature specifications |
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled icons keep their own licenses, listed in [src/icons/LICENSES.txt](src/icons/LICENSES.txt).
