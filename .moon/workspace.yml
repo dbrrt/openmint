@@ -1,0 +1,13 @@
+$schema: 'https://moonrepo.dev/schemas/workspace.json'
+
+defaultProject: openmint
+versionConstraint: '>=2.3.4'
+
+# One Zig package, so the workspace root is the only project.
+projects:
+  openmint: '.'
+
+vcs:
+  client: git
+  provider: github
+  defaultBranch: main

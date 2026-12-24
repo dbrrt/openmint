@@ -1,0 +1,83 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: zig
+layer: application
+stack: systems
+
+project:
+  title: OpenMint
+  description: Documentation generator and self-hosted dashboard.
+
+toolchains:
+  default: system
+
+fileGroups:
+  zig:
+    - build.zig
+    - build.zig.zon
+    - src/**/*
+  sites:
+    - docs/**/*
+    - examples/**/*
+
+# Every task sets inputs. The default is **/*, which makes moon scan .zig-cache.
+tasks:
+  # build and release write the same binary, so moon never skips either one.
+  # Zig's own cache keeps repeat builds fast.
+  build:
+    description: Compile zig-out/bin/openmint
+    command: zig build
+    inputs:
+      - group://zig
+    options:
+      cache: false
+
+  release:
+    description: Compile zig-out/bin/openmint with ReleaseFast
+    command: zig build -Doptimize=ReleaseFast
+    inputs:
+      - group://zig
+    options:
+      cache: false
+      runInCI: false
+
+  test:
+    description: Run the unit tests
+    command: zig build test --summary all
+    inputs:
+      - group://zig
+
+  format:
+    description: Check Zig formatting
+    command: zig fmt --check build.zig src
+    inputs:
+      - group://zig
+
+  validate:
+    description: Validate docs/ and examples/almond
+    script: ./zig-out/bin/openmint validate docs && ./zig-out/bin/openmint validate examples/almond
+    deps:
+      - build
+    inputs:
+      - group://zig
+      - group://sites
+
+  run:
+    description: Run the CLI, e.g. `moon run run -- validate docs`
+    command: zig build run --
+    inputs: []
+    preset: utility
+
+  stack:
+    description: Start the sample site and dashboard under process-compose
+    command: tools/stack.sh
+    inputs: []
+    preset: utility
+
+  icons:
+    description: Download the icon libraries and repack src/icons
+    command: python3 tools/icons.py
+    inputs: []
+    options:
+      cache: false
+      runInCI: false

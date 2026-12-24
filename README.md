@@ -78,6 +78,18 @@ zig build test
 zig build -Doptimize=ReleaseFast
 ```
 
+The repository also has [moon](https://moonrepo.dev) tasks. They run the same Zig commands.
+
+| Task | What it does |
+| --- | --- |
+| `moon run build` | Compile `zig-out/bin/openmint` |
+| `moon run release` | Compile with `ReleaseFast` |
+| `moon run test` | Run the unit tests |
+| `moon run format` | Check Zig formatting |
+| `moon run validate` | Validate `docs/` and `examples/almond` |
+| `moon run run -- <args>` | Run the CLI |
+| `moon run stack` | Start the sample site and dashboard. Needs `process-compose` |
+
 | Task | Description |
 | --- | --- |
 | `zig build` | Build a debug `openmint` |

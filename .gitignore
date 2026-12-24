@@ -3,3 +3,5 @@ zig-out/
 dist/
 .openmint/
 .DS_Store
+.moon/cache/
+.moon/docker/

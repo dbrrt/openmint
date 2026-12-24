@@ -71,18 +71,18 @@ const themes = [_][]const u8{ "mint", "maple", "palm", "willow", "linden", "almo
 const icon_styles = [_][]const u8{ "brands", "duotone", "light", "regular", "sharp-duotone-solid", "sharp-light", "sharp-regular", "sharp-solid", "sharp-thin", "solid", "thin" };
 const icon_libraries = [_][]const u8{ "fontawesome", "lucide", "tabler" };
 const shiki_themes = [_][]const u8{
-    "andromeeda",           "aurora-x",             "ayu-dark",                 "catppuccin-frappe",    "catppuccin-latte",
-    "catppuccin-macchiato", "catppuccin-mocha",     "dark-plus",                "dracula",              "dracula-soft",
-    "everforest-dark",      "everforest-light",     "github-dark",              "github-dark-default",  "github-dark-dimmed",
-    "github-dark-high-contrast", "github-light",    "github-light-default",     "github-light-high-contrast", "gruvbox-dark-hard",
-    "gruvbox-dark-medium",  "gruvbox-dark-soft",    "gruvbox-light-hard",       "gruvbox-light-medium", "gruvbox-light-soft",
-    "houston",              "kanagawa-dragon",      "kanagawa-lotus",           "kanagawa-wave",        "laserwave",
-    "light-plus",           "material-theme",       "material-theme-darker",    "material-theme-lighter", "material-theme-ocean",
-    "material-theme-palenight", "min-dark",         "min-light",                "monokai",              "night-owl",
-    "nord",                 "one-dark-pro",         "one-light",                "plastic",              "poimandres",
-    "red",                  "rose-pine",            "rose-pine-dawn",           "rose-pine-moon",       "slack-dark",
-    "slack-ochin",          "snazzy-light",         "solarized-dark",           "solarized-light",      "synthwave-84",
-    "tokyo-night",          "vesper",               "vitesse-black",            "vitesse-dark",         "vitesse-light",
+    "andromeeda",                "aurora-x",          "ayu-dark",              "catppuccin-frappe",          "catppuccin-latte",
+    "catppuccin-macchiato",      "catppuccin-mocha",  "dark-plus",             "dracula",                    "dracula-soft",
+    "everforest-dark",           "everforest-light",  "github-dark",           "github-dark-default",        "github-dark-dimmed",
+    "github-dark-high-contrast", "github-light",      "github-light-default",  "github-light-high-contrast", "gruvbox-dark-hard",
+    "gruvbox-dark-medium",       "gruvbox-dark-soft", "gruvbox-light-hard",    "gruvbox-light-medium",       "gruvbox-light-soft",
+    "houston",                   "kanagawa-dragon",   "kanagawa-lotus",        "kanagawa-wave",              "laserwave",
+    "light-plus",                "material-theme",    "material-theme-darker", "material-theme-lighter",     "material-theme-ocean",
+    "material-theme-palenight",  "min-dark",          "min-light",             "monokai",                    "night-owl",
+    "nord",                      "one-dark-pro",      "one-light",             "plastic",                    "poimandres",
+    "red",                       "rose-pine",         "rose-pine-dawn",        "rose-pine-moon",             "slack-dark",
+    "slack-ochin",               "snazzy-light",      "solarized-dark",        "solarized-light",            "synthwave-84",
+    "tokyo-night",               "vesper",            "vitesse-black",         "vitesse-dark",               "vitesse-light",
     "css-variables",
 };
 const thumbnail_presets = [_][]const u8{ "classic", "headline", "minimal", "ruled", "split", "sheet", "frame" };
@@ -439,7 +439,7 @@ const color_field = [_]Field{.{ .name = "color", .kind = color_pair }};
 const global_tab = globalEntry("tab", &icon_field);
 const global_anchor = globalEntry("anchor", &(icon_field ++ color_field));
 const global_dropdown = globalEntry("dropdown", &(icon_field ++ color_field ++ [_]Field{.{ .name = "description", .kind = .string }}));
-const global_language = globalEntry("language", &[_]Field{ .{ .name = "default", .kind = .boolean } });
+const global_language = globalEntry("language", &[_]Field{.{ .name = "default", .kind = .boolean }});
 const global_version = globalEntry("version", &(icon_field ++ [_]Field{ .{ .name = "default", .kind = .boolean }, .{ .name = "tag", .kind = .string } }));
 const global_product = globalEntry("product", &(icon_field ++ color_field ++ [_]Field{.{ .name = "description", .kind = .string }}));
 
