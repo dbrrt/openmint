@@ -4,7 +4,7 @@ description: Colors, logos, fonts, and the banner.
 icon: palette
 ---
 
-`theme` selects the radius and, for some themes, a serif heading. `colors.primary` is the accent in light mode. `colors.light` is the accent in dark mode.
+`theme` decides where the search box, tabs and links go, and sets the default fonts and corners. `colors.primary` is the accent in light mode. `colors.light` is the accent in dark mode.
 
 ```json
 {
@@ -13,19 +13,23 @@ icon: palette
 }
 ```
 
-| Theme | Character |
-| --- | --- |
-| `mint` | Rounded, sans |
-| `maple` | Softer radius, serif headings |
-| `palm` | Teal, medium radius |
-| `willow` | Indigo, tighter radius |
-| `linden` | Lime |
-| `almond` | Large radius, serif headings; version 1 puts content in a floating card |
-| `aspen` | Blue, sharp corners |
-| `sequoia` | Red |
-| `luma` | Near-monochrome, square corners |
+| Theme | Layout | Default font |
+| --- | --- | --- |
+| `mint` | Centred search, tabs in a second row, sidebar without a border | Inter |
+| `maple` | Sidebar, navbar and table of contents are floating cards; the logo is in the sidebar | Inter |
+| `palm` | Gray header, navbar links at the end of the tab row, theme button at the bottom of the sidebar | Inter |
+| `willow` | Tabs in one menu next to the logo, links at the bottom of the sidebar, content on a lighter column | Geist, with Playfair Display titles |
+| `linden` | Terminal look: a prompt next to the logo, `#` before headings, square corners | JetBrains Mono |
+| `almond` | Logo, search and links in the sidebar, content on a large rounded sheet | Google Sans |
+| `aspen` | Wide centred search, tabs in a second row, bordered sidebar | Inter |
+| `sequoia` | Ruled page with square corners and a numbered table of contents | Inter |
+| `luma` | Tabs in the middle of the navbar, larger titles, links in a "more" menu | Inter |
 
 The theme's default accent is used when `colors.primary` is missing. OpenMint warns and still builds.
+
+On windows narrower than 1024px every theme moves the sidebar, links and theme button into a menu. The 404 and search pages have no sidebar, so everything stays in the navbar there.
+
+This describes theme version 2. With `"version": 1`, only `almond` has its own layout.
 
 ## Logo, favicon, and fonts
 
@@ -37,11 +41,13 @@ The theme's default accent is used when `colors.primary` is missing. OpenMint wa
 }
 ```
 
-A string logo is used in both themes. `fonts.heading` and `fonts.body` can name two families. Names without a `source` are loaded from Google Fonts. Readers who are offline get the system font stack.
+A string logo is used in both themes. `fonts.heading` and `fonts.body` can name two families. They replace the theme's own fonts. Names without a `source` are loaded from Google Fonts. Readers who are offline get the system font stack.
 
 ## Custom CSS
 
 Every `.css` file in the docs folder loads on every page, after the theme. Target the `data-layout-item` attributes, such as `[data-layout-item="sidebar"]`.
+
+Colours are variables that hold three numbers, so they work with opacity: `rgb(var(--primary) / 20%)`. Use `--primary`, `--primary-light`, `--primary-dark`, `--gray-50` to `--gray-950`, `--background-light` and `--background-dark`.
 
 The site in `examples/almond` sets `"theme": "almond"` with `"version": 1` and adds a small `styles.css`.
 

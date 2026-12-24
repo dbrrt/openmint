@@ -171,6 +171,8 @@ CSS variables guaranteed in both versions (each holds three space-separated RGB 
 
 `--primary`, `--primary-light`, `--primary-dark`, `--tooltip-foreground`, `--background-light`, `--background-dark`, `--gray-50` through `--gray-950`.
 
+Measured on the aspen and luma demos (2026-12-23): each gray is a neutral step (250, 245, 229, 212, 163, 115, 82, 64, 38, 23, 10 for 50 to 950) mixed with 3% of `--primary`, to within one unit per channel. `--background-light` is 255 255 255 and `--background-dark` about 11 plus 1% of `--primary`, unless `background.color` sets them. `--container-column` is 45rem and `--spacing-gutter` 2rem on the root; `--sidebar-width` and `--rail-width` are not set there.
+
 Other documented variables: `--sidebar-width` (desktop sidebar width; content, header and footer adapt), `--container-column`, `--rail-width`, `--spacing-gutter` (layout internals referenced by the page-mode recipes), and the `--mint-*` code-colour variables (see markdown-and-code.md).
 
 Mapping hint: `--primary` <- `colors.primary`; `--primary-light` <- `colors.light`; `--primary-dark` <- `colors.dark` (inferred from names and the `colors.dark` note; confirm with observed anatomy).
@@ -556,6 +558,8 @@ A mapped selector can match a different element than in v1 (inspect before reusi
 - Which theme uses which default font is not stated.
 - Whether `background.decoration` values have per-theme differences, and background image sizing/positioning, are not stated.
 - Exact breakpoints are given only for navigation (752px and 1022px).
+- Observed on the aspen demo (2026-12-23), not documented: `header` wraps `navbar`, and `tabs` sits inside `navbar`; `mobile-nav` is a 550px dialog, 16px from the window edges; `phone-nav` is placed inside `header` and covers the page below it; both exist only while open; a tab with a `menu` keeps the `tabs-item` hook and opens a 288px `tabs-item-popup`; `page-bar-popup` is 300px wide; `page-footer` and `footer` follow `article` inside `layout`; the 404 page has no `layout`, `sidebar` or active tab.
+- Not observed: whether products and versions share one `context-switcher`. OpenMint shows one for each.
 - No documented selector for the code-block header, copy button or line-number gutter beyond the `code-block` root; no documented selector for headings or inline code.
 - `styling.codeblocks` default is `"system"`; the dark/light Shiki themes used by `"system"` are not named.
 - Appearance persistence and toggle storage are not stated.
@@ -627,6 +631,16 @@ Colour mapping confirmed on the demos: `--primary` holds `colors.primary`, `--pr
 | `aspen` | 105px = 56px navbar + 48px tab row; whole page inset 20px left and right | row under the navbar aligned with the logo and sidebar text | search centred (239px) with assistant beside it | 288px with a right border; 14px weight-500 labels | article 685px; rail 304px | Inter, 6px | brand tint at about 8% + brand text |
 | `sequoia` | 98px = 48px navbar + 48px tab row, framed by vertical and horizontal hairlines | full-height tab cells (about 95 x 48px) under the navbar | joined pair centred | 288px; muted 13px labels | hairline rules with corner ticks around the page header; eyebrow is 11px uppercase monospace with wide tracking; TOC is numbered with an uppercase monospace title; footer spans the full width | Inter, title weight 500, 0px corners | brand text only, no fill |
 | `luma` | 56px, translucent | centred in the navbar as pills; active pill has a raised surface and shadow | assistant button joined to a 32px search icon at the right | 270px, no border, muted labels | article 720px; title 36px and `h2` 28px (larger than the others); TOC has short rail marks | Inter, 6px | brand text only, no fill |
+
+More measurements (2026-12-23, public demos):
+
+- Logo height: 28px on `mint`, `aspen`, `sequoia`, `luma`; 24px on `maple`, `palm`, `almond`; 20px on `linden`; 16px on `willow`.
+- Tab items are the text plus 14px on each side, 2px apart. `linden` uses 16px, `sequoia` 24px with a rule after each cell.
+- At 1920px `sequoia` stops growing at 1600px and `aspen` at 1472px. The others keep the sidebar at the left edge and the rail at the right edge, with the article centred between them.
+- `maple` hides navbar links behind a vertical "more" button until they fit. `luma` always does, and the theme button is not in its navbar.
+- At 900px `maple` and `almond` show no tabs, `luma` moves them to a centred second row, `sequoia` keeps its cells, and `linden` replaces them with a breadcrumb bar.
+- The active sidebar row has `aria-current="page"` and `data-active-nav-item="true"`; the active tab has `aria-current="true"` and an empty `data-active`.
+- `sequoia` and `luma` ignore a dark system preference.
 
 Implementation model this suggests: one DOM and one stylesheet, with each theme defined as data: a token preset (fonts, corner base, surfaces, hairline style) plus a handful of layout switches. The switches that actually vary are tabs placement (header row, header inline, header centred, sidebar), search placement (navbar centre, navbar right as icon, sidebar), sidebar style (flush, bordered, floating card), content style (flush, card), TOC style (plain, card, numbered, rail marks), where the CTA and navbar links go (navbar, sidebar bottom), where the theme toggle goes (navbar end, sidebar top, sidebar bottom), and active-row style (tint, solid, text only).
 

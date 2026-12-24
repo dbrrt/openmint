@@ -1,0 +1,54 @@
+---
+title: Write an endpoint by hand
+sidebarTitle: Manual page
+description: Fields and examples for an endpoint that has no OpenAPI document.
+---
+
+`RequestExample` and `ResponseExample` move to the right-hand column, in place of the table of contents.
+
+## Parameters
+
+<ParamField query="limit" type="integer" default="20">
+  Maximum number of widgets to return.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  Unique widget id.
+</ParamField>
+
+<ParamField header="X-Trace" type="string" deprecated>
+  Use the `traceparent` header.
+</ParamField>
+
+## Response
+
+<ResponseField name="widget" type="object" required>
+  The widget.
+  <Expandable title="properties">
+    <ResponseField name="id" type="string" required>
+      A string such as `wdg_123`.
+    </ResponseField>
+    <ResponseField name="color" type="string">
+      A hex color.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl --request GET \
+  --url 'https://api.example.com/widgets/wdg_123'
+```
+```python Python
+requests.get("https://api.example.com/widgets/wdg_123")
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "id": "wdg_123",
+  "color": "#0D9373"
+}
+```
+</ResponseExample>

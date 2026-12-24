@@ -3,9 +3,13 @@ const util = @import("util.zig");
 const config = @import("config.zig");
 const docs_ref = @import("docs_ref.zig");
 const markdown = @import("markdown.zig");
+const exporter = @import("export.zig");
+const feed = @import("feed.zig");
 const openapi = @import("openapi.zig");
 const document = @import("document.zig");
+const extra_pages = @import("extra_pages.zig");
 const style = @import("style.zig");
+const icons = @import("icons.zig");
 
 pub const Site = struct {
     gpa: std.mem.Allocator,
@@ -135,7 +139,7 @@ pub fn build(io: std.Io, gpa: std.mem.Allocator, root: []const u8, dev: bool) !*
     try loadSpecs(&builder, cfg.nav);
     if (cfg.openapi) |spec| try ensureSpec(&builder, spec);
     for (cfg.nav) |*node| try expand(&builder, node);
-    try walk(&builder, cfg.nav, "", "");
+    try walk(&builder, cfg.nav, "", .{});
     try pullHidden(&builder);
     try linkNeighbors(&builder);
     try checkLinks(&builder);
@@ -145,28 +149,33 @@ pub fn build(io: std.Io, gpa: std.mem.Allocator, root: []const u8, dev: bool) !*
     for (builder.pages.items) |page| {
         const full = try document.render(arena, cfg, page, builder.pages.items, dev);
         try site.files.put(page.out_path, full);
+        if (page.markdown.len > 0) {
+            const text = try exporter.linkPages(arena, page.markdown, MarkdownLinks{ .builder = &builder });
+            try site.files.put((try document.markdownPath(arena, page.href))[1..], text);
+        }
+        if (page.feed.len > 0) {
+            const xml = try feed.write(arena, .{
+                .title = page.title,
+                .description = page.description,
+                .copyright = cfg.name,
+                .base = siteAddress(arena, cfg),
+                .href = page.href,
+            }, page.feed);
+            try site.files.put((try document.feedPath(arena, page.href))[1..], xml);
+        }
     }
     try site.files.put("search.json", try searchIndex(arena, builder.pages.items));
     try site.files.put("llms.txt", try llms(arena, cfg, builder.pages.items));
-    try site.files.put("assets/site.css", style.css);
+    try site.files.put("assets/site.css", try std.mem.concat(arena, u8, &.{ icons.credits, try style.css(arena, cfg.theme, cfg.theme_version) }));
     try site.files.put("assets/site.js", style.js);
     try site.files.put("robots.txt", "User-agent: *\nAllow: /\n");
     if (cfg.favicon_light == null) try site.files.put("favicon.svg", try document.faviconSvg(arena, cfg));
     try writeRedirects(&builder, site);
-    const missing = document.Page{
-        .href = "/404.html",
-        .out_path = "404.html",
-        .title = "Page not found",
-        .sidebar = "Page not found",
-        .description = "That page is not in this site.",
-        .group = "",
-        .html = "<p>That page is not in this site.</p>\n<p><a href=\"/\">Go home</a></p>\n",
-        .headings = &.{},
-        .plain = "Page not found",
-        .in_nav = false,
-        .noindex = true,
-    };
-    try site.files.put("404.html", try document.render(arena, cfg, missing, builder.pages.items, dev));
+    try site.files.put("404.html", try document.render(arena, cfg, try extra_pages.missing(arena, cfg, builder.pages.items), builder.pages.items, dev));
+    // An author's own `search` page wins over the generated one.
+    if (cfg.theme_version != 1 and !site.files.contains("search/index.html")) {
+        try site.files.put("search/index.html", try document.render(arena, cfg, try extra_pages.search(arena), builder.pages.items, dev));
+    }
 
     site.diagnostics = diags.items;
     site.page_count = builder.pages.items.len;
@@ -245,7 +254,7 @@ fn ensureSpec(self: *Builder, spec_path: []const u8) !void {
         try self.diag(.@"error", "could not read OpenAPI spec {s}: {s}", .{ spec_path, @errorName(err) });
         return;
     };
-    const ops = openapi.collect(self.arena, value) catch |err| {
+    const ops = openapi.collect(self.arena, value, self.cfg.theme_version) catch |err| {
         try self.diag(.@"error", "could not read operations from {s}: {s}", .{ spec_path, @errorName(err) });
         return;
     };
@@ -300,30 +309,41 @@ fn crumbOf(arena: std.mem.Allocator, tab: []const u8, group: []const u8) ![]cons
     return group;
 }
 
-fn walk(self: *Builder, nodes: []config.Nav, group: []const u8, tab: []const u8) !void {
+fn walk(self: *Builder, nodes: []config.Nav, group: []const u8, at: document.Place) !void {
     for (nodes) |*node| switch (node.kind) {
-        .page => try addPage(self, node, group, tab, true),
-        .endpoint => try addEndpoint(self, node, group, tab),
+        .page => try addPage(self, node, group, at, true),
+        .endpoint => try addEndpoint(self, node, group, at),
         .group => {
             const label = if (node.label.len > 0) node.label else group;
-            try walk(self, node.children, label, tab);
+            try walk(self, node.children, label, at);
             if (node.page) |path| {
                 if (self.paths.get(path)) |index| {
                     node.href = self.pages.items[index].href;
-                } else try addPagePath(self, node, path, label, tab, true);
+                } else try addPagePath(self, node, path, label, at, true);
             }
         },
-        .tab, .dropdown, .version, .language, .product => try walk(self, node.children, group, node.label),
-        else => try walk(self, node.children, group, tab),
+        .tab, .dropdown, .version, .language, .product => {
+            var inner = at;
+            inner.section = node.label;
+            switch (node.kind) {
+                .tab => inner.tab = node.label,
+                .version => inner.version = node.label,
+                .language => inner.language = node.label,
+                .product => inner.product = node.label,
+                else => {},
+            }
+            try walk(self, node.children, group, inner);
+        },
+        else => try walk(self, node.children, group, at),
     };
 }
 
-fn addPage(self: *Builder, node: *config.Nav, group: []const u8, tab: []const u8, in_nav: bool) !void {
+fn addPage(self: *Builder, node: *config.Nav, group: []const u8, at: document.Place, in_nav: bool) !void {
     const path = node.page orelse return;
-    try addPagePath(self, node, path, group, tab, in_nav);
+    try addPagePath(self, node, path, group, at, in_nav);
 }
 
-fn addPagePath(self: *Builder, node: *config.Nav, path: []const u8, group: []const u8, tab: []const u8, in_nav: bool) !void {
+fn addPagePath(self: *Builder, node: *config.Nav, path: []const u8, group: []const u8, at: document.Place, in_nav: bool) !void {
     if (self.paths.get(path)) |index| {
         node.href = self.pages.items[index].href;
         node.page_index = index;
@@ -343,6 +363,10 @@ fn addPagePath(self: *Builder, node: *config.Nav, path: []const u8, group: []con
     const rendered = try markdown.render(self.arena, split.body, .{
         .snippets = self.snippets,
         .variables = self.cfg.variables,
+        .theme_version = self.cfg.theme_version,
+        .icon_library = self.cfg.icon_library,
+        .updates_per_page = meta.updates_per_page,
+        .filter_match_all = meta.filter_match_all,
     });
     for (rendered.warnings) |warning| try self.diag(.warning, "{s}: {s}", .{ path, warning });
     const title = meta.title orelse if (rendered.headings.len > 0) rendered.headings[0].text else path;
@@ -362,13 +386,25 @@ fn addPagePath(self: *Builder, node: *config.Nav, path: []const u8, group: []con
         .sidebar = sidebar,
         .description = meta.description orelse "",
         .group = group,
-        .crumb = try crumbOf(self.arena, tab, group),
+        .crumb = try crumbOf(self.arena, at.section, group),
         .html = body,
         .headings = rendered.headings,
         .plain = rendered.plain,
         .in_nav = in_nav,
+        .place = at,
         .wide = meta.mode != null and util.eql(meta.mode.?, "wide"),
         .updated = updated,
+        .rail = try rewriteHrefs(self.arena, rendered.rail),
+        .rail_kind = rendered.rail_kind,
+        .markdown = try markdownPage(self.arena, title, meta.description orelse "", split.body, .{ .snippets = self.snippets, .variables = self.cfg.variables }),
+        .feed = rendered.feed,
+        .rss_button = meta.rss,
+    };
+    if (node.tag == null) node.tag = meta.tag orelse if (meta.deprecated) "deprecated" else null;
+    if (node.icon == null) if (meta.icon) |name| if (name.len > 0) {
+        const found = try icons.resolve(self.arena, self.cfg.icon_library, name, meta.icon_type);
+        if (!found.known) try self.diag(.warning, "{s}: no icon named \"{s}\"", .{ path, name });
+        node.icon = found.value;
     };
     const index = self.pages.items.len;
     try self.pages.append(self.arena, page);
@@ -382,7 +418,7 @@ fn addPagePath(self: *Builder, node: *config.Nav, path: []const u8, group: []con
     }
 }
 
-fn addEndpoint(self: *Builder, node: *config.Nav, group: []const u8, tab: []const u8) !void {
+fn addEndpoint(self: *Builder, node: *config.Nav, group: []const u8, at: document.Place) !void {
     const method = node.endpoint_method orelse return;
     const path = node.endpoint_path orelse return;
     const spec_path = node.openapi orelse self.cfg.openapi orelse {
@@ -409,14 +445,17 @@ fn addEndpoint(self: *Builder, node: *config.Nav, group: []const u8, tab: []cons
         .out_path = try outPath(self.arena, href),
         .title = op.summary,
         .sidebar = op.summary,
-        .description = if (op.description.len > 0) op.description else op.summary,
+        .description = if (op.description.len > 0) op.description else if (self.cfg.theme_version == 1) op.summary else "",
         .group = if (group.len > 0) group else op.tag,
-        .crumb = try crumbOf(self.arena, tab, if (group.len > 0) group else op.tag),
+        .crumb = try crumbOf(self.arena, at.section, if (group.len > 0) group else op.tag),
         .html = op.html,
         .headings = &.{},
         .plain = op.plain,
         .in_nav = true,
-        .wide = true,
+        .place = at,
+        .wide = self.cfg.theme_version == 1,
+        .rail = op.rail,
+        .rail_kind = .examples,
     };
     const index = self.pages.items.len;
     try self.pages.append(self.arena, page);
@@ -424,6 +463,36 @@ fn addEndpoint(self: *Builder, node: *config.Nav, group: []const u8, tab: []cons
     node.href = href;
     node.page_index = index;
     node.label = op.summary;
+    if (node.tag == null and op.deprecated) node.tag = "deprecated";
+}
+
+fn markdownPage(arena: std.mem.Allocator, title: []const u8, description: []const u8, body: []const u8, options: exporter.Options) ![]const u8 {
+    var out: std.ArrayList(u8) = .empty;
+    try out.print(arena, "# {s}\n\n", .{title});
+    if (description.len > 0) try out.print(arena, "> {s}\n\n", .{description});
+    try out.appendSlice(arena, try exporter.toMarkdown(arena, body, options));
+    try out.append(arena, '\n');
+    return out.items;
+}
+
+/// Pages in the navigation have a Markdown address; links to them follow it.
+const MarkdownLinks = struct {
+    builder: *Builder,
+
+    pub fn markdownFor(self: MarkdownLinks, path: []const u8) !?[]const u8 {
+        if (isAsset(path)) return null;
+        const index = self.builder.paths.get(pageKey(path)) orelse return null;
+        const page = self.builder.pages.items[index];
+        if (!page.in_nav or page.markdown.len == 0) return null;
+        return try document.markdownPath(self.builder.arena, page.href);
+    }
+};
+
+/// The public address a site sets as its canonical URL, without a final slash.
+fn siteAddress(arena: std.mem.Allocator, cfg: config.Config) []const u8 {
+    const value = cfg.get(arena, "seo.metatags") orelse return "";
+    const url = util.jsonString(value, "canonical") orelse return "";
+    return if (util.starts(url, "http")) std.mem.trimEnd(u8, url, "/") else "";
 }
 
 fn hrefTaken(pages: []const document.Page, href: []const u8) bool {
@@ -441,7 +510,7 @@ fn pullHidden(self: *Builder) !void {
             if (self.paths.contains(path)) continue;
             if (try findSource(self, path) == null) continue;
             var node = config.Nav{ .kind = .page, .page = path };
-            try addPagePath(self, &node, path, "", "", false);
+            try addPagePath(self, &node, path, "", .{}, false);
             if (self.paths.get(path)) |index| self.pages.items[index].in_nav = false;
         }
         if (self.pages.items.len == before) break;
@@ -489,7 +558,7 @@ fn checkLinks(self: *Builder) !void {
                 continue;
             }
             const normalized = try hrefFor(self.arena, pageKey(cut));
-            if (!hrefs.contains(normalized) and !util.eql(normalized, "/404.html")) {
+            if (!hrefs.contains(normalized) and !util.eql(normalized, "/404.html") and !(util.eql(normalized, "/search/") and self.cfg.theme_version != 1)) {
                 try self.diag(.warning, "{s} links to {s}, which is not a page", .{ page.href, href });
             }
         }
@@ -597,18 +666,18 @@ fn searchIndex(arena: std.mem.Allocator, pages: []const document.Page) ![]u8 {
     try buf.append(arena, '[');
     var first = true;
     for (pages) |page| {
-        try writeHit(&buf, arena, &first, page.title, page.href, if (page.description.len > 0) page.description else clip(page.plain, 180), page.crumb, "page");
+        try writeHit(&buf, arena, &first, page.title, page.href, if (page.description.len > 0) page.description else clip(page.plain, 180), page.crumb, "page", page.place);
         for (page.headings) |heading| if (heading.level == 2 or heading.level == 3) {
             const href = try std.fmt.allocPrint(arena, "{s}#{s}", .{ page.href, heading.id });
             const crumb = try std.fmt.allocPrint(arena, "{s} › {s}", .{ page.title, heading.text });
-            try writeHit(&buf, arena, &first, heading.text, href, page.title, crumb, "heading");
+            try writeHit(&buf, arena, &first, heading.text, href, page.title, crumb, "heading", page.place);
         };
     }
     try buf.append(arena, ']');
     return buf.items;
 }
 
-fn writeHit(buf: *std.ArrayList(u8), arena: std.mem.Allocator, first: *bool, title: []const u8, href: []const u8, detail: []const u8, crumb: []const u8, kind: []const u8) !void {
+fn writeHit(buf: *std.ArrayList(u8), arena: std.mem.Allocator, first: *bool, title: []const u8, href: []const u8, detail: []const u8, crumb: []const u8, kind: []const u8, place: document.Place) !void {
     if (!first.*) try buf.append(arena, ',');
     first.* = false;
     try buf.appendSlice(arena, "{\"t\":");
@@ -621,6 +690,11 @@ fn writeHit(buf: *std.ArrayList(u8), arena: std.mem.Allocator, first: *bool, tit
     try jsonString(buf, arena, crumb);
     try buf.appendSlice(arena, ",\"k\":");
     try jsonString(buf, arena, kind);
+    const filters = [_]struct { []const u8, []const u8 }{ .{ "product", place.product }, .{ "version", place.version }, .{ "tab", place.tab }, .{ "language", place.language } };
+    for (filters) |filter| if (filter[1].len > 0) {
+        try buf.print(arena, ",\"{s}\":", .{filter[0]});
+        try jsonString(buf, arena, filter[1]);
+    };
     try buf.append(arena, '}');
 }
 
@@ -755,4 +829,115 @@ test "build a one page site" {
     const first = std.mem.find(u8, home, "href=\"/a.css\"") orelse return error.TestExpectedEqual;
     const second = std.mem.find(u8, home, "href=\"/b.css\"") orelse return error.TestExpectedEqual;
     try std.testing.expect(first < second);
+}
+
+test "layout regions carry their public hooks" {
+    const gpa = std.testing.allocator;
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{ .iterate = true });
+    defer tmp.cleanup();
+    try tmp.dir.writeFile(io, .{ .sub_path = "docs.json", .data =
+        \\{"name":"T","theme":"aspen","version":2,"colors":{"primary":"#D69000"},"background":{"image":"/bg.svg","color":{"light":"#fff","dark":"#102030"}},
+        \\ "errors":{"404":{"redirect":false,"title":"Lost","description":"Go **home**."}},
+        \\ "navbar":{"links":[{"label":"Status","href":"https://example.com"}]},
+        \\ "footer":{"links":[{"header":"Company","items":[{"label":"About","href":"https://example.com"}]}]},
+        \\ "navigation":{"global":{"anchors":[{"anchor":"Forum","href":"https://example.com"}]},"languages":[
+        \\  {"language":"en","products":[{"product":"Core","versions":[{"version":"v2","tabs":[
+        \\     {"tab":"Docs","dropdowns":[{"dropdown":"Use","pages":["index"]},{"dropdown":"Build","pages":["build"]}]},
+        \\     {"tab":"More","menu":[{"item":"Kits","description":"Starters","pages":["kits"]}]}]},
+        \\    {"version":"v1","pages":["v1/index"]}]},{"product":"Edge","pages":["edge"]}]},
+        \\  {"language":"fr","pages":["fr/index"]}]}}
+    });
+    try tmp.dir.writeFile(io, .{ .sub_path = "bg.svg", .data = "<svg/>" });
+    try tmp.dir.createDirPath(io, "v1");
+    try tmp.dir.createDirPath(io, "fr");
+    for ([_][]const u8{ "index.mdx", "build.mdx", "kits.mdx", "edge.mdx", "v1/index.mdx", "fr/index.mdx" }) |path| {
+        try tmp.dir.writeFile(io, .{ .sub_path = path, .data = "---\ntitle: A page\n---\n## Part\n\nText.\n" });
+    }
+    const cwd = try std.process.currentPathAlloc(io, gpa);
+    defer gpa.free(cwd);
+    const root = try std.fs.path.join(gpa, &.{ cwd, ".zig-cache", "tmp", &tmp.sub_path });
+    defer gpa.free(root);
+    var site = try build(io, gpa, root, false);
+    defer site.deinit();
+    try std.testing.expectEqual(@as(usize, 0), site.diagnostics.len);
+    try std.testing.expectEqual(@as(usize, 6), site.page_count);
+    const home = site.files.get("index.html") orelse return error.TestExpectedEqual;
+    for ([_][]const u8{
+        "header",                  "navbar",                "background-image", "context-switcher", "context-switcher-popup",
+        "language-menu",           "language-menu-popup",   "more-menu",        "more-menu-popup",  "tabs",
+        "tabs-item",               "tabs-item-popup",       "tabs-more",        "tabs-more-popup",  "mobile-nav-trigger",
+        "phone-nav-trigger",       "page-bar",              "page-bar-trigger", "page-bar-popup",   "dropdown-switcher",
+        "dropdown-switcher-popup", "sidebar-external-mark", "page-footer",      "footer-column",    "footer-link",
+        "powered-by",
+    }) |hook| {
+        const attribute = try std.fmt.allocPrint(gpa, "data-layout-item=\"{s}\"", .{hook});
+        defer gpa.free(attribute);
+        if (std.mem.find(u8, home, attribute) == null) {
+            std.debug.print("missing {s}\n", .{attribute});
+            return error.TestExpectedEqual;
+        }
+    }
+    // Triplets, for `rgb(var(--primary))`, with grays that lean towards the primary colour.
+    for ([_][]const u8{ "--primary:214 144 0;", "--gray-500:118 116 112;", "--background-dark:16 32 48;", "--bg:rgb(var(--background-light));" }) |part| {
+        try std.testing.expect(std.mem.find(u8, home, part) != null);
+    }
+    // The sidebar holds the active dropdown only, and the version switch keeps the page.
+    try std.testing.expect(std.mem.find(u8, home, "data-layout-item=\"sidebar-item\" href=\"/build/\"") == null);
+    try std.testing.expect(std.mem.find(u8, home, "href=\"/v1/\"") != null);
+    const french = site.files.get("fr/index.html") orelse return error.TestExpectedEqual;
+    try std.testing.expect(std.mem.find(u8, french, "<html lang=\"fr\"") != null);
+    try std.testing.expect(std.mem.find(u8, french, "data-tabs=\"off\"") != null);
+
+    const lost = site.files.get("404.html") orelse return error.TestExpectedEqual;
+    for ([_][]const u8{ "data-layout-item=\"not-found\"", "data-layout-item=\"not-found-suggestions\"", "Lost", "<strong>home</strong>" }) |part| {
+        try std.testing.expect(std.mem.find(u8, lost, part) != null);
+    }
+    try std.testing.expect(std.mem.find(u8, lost, "http-equiv=\"refresh\"") == null);
+    const results = site.files.get("search/index.html") orelse return error.TestExpectedEqual;
+    try std.testing.expect(std.mem.find(u8, results, "data-layout-item=\"search-page\"") != null);
+    try std.testing.expect(std.mem.find(u8, results, "content=\"noindex\"") != null);
+    const index = site.files.get("search.json") orelse return error.TestExpectedEqual;
+    try std.testing.expect(std.mem.find(u8, index, "\"product\":\"Core\",\"version\":\"v2\",\"tab\":\"More\",\"language\":\"en\"") != null);
+}
+
+test "changelog feed and Markdown links" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{ .iterate = true });
+    defer tmp.cleanup();
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    try tmp.dir.writeFile(io, .{ .sub_path = "docs.json", .data =
+        \\{"name":"T","theme":"aspen","version":2,"colors":{"primary":"#0D9373"},"seo":{"metatags":{"canonical":"https://e.test/"}},"navigation":{"pages":["index","log"]}}
+    });
+    try tmp.dir.writeFile(io, .{ .sub_path = "index.mdx", .data = "---\ntitle: Home\n---\n<Card title=\"Log\" href=\"/log#may-2026\" />\n\n[Out](/other)\n" });
+    try tmp.dir.writeFile(io, .{ .sub_path = "other.mdx", .data = "Not in the navigation. [Home](/)" });
+    try tmp.dir.writeFile(io, .{ .sub_path = "log.mdx", .data = "---\ntitle: Log\nrss: true\n---\n<Update label=\"May 2026\">Text.</Update>\n" });
+    const root = try std.fmt.allocPrint(arena, ".zig-cache/tmp/{s}", .{tmp.sub_path});
+    var site = try build(io, std.testing.allocator, root, false);
+    defer site.deinit();
+    try std.testing.expectEqual(@as(usize, 0), site.diagnostics.len);
+    const xml = site.files.get("log/rss.xml") orelse return error.TestExpectedEqual;
+    try std.testing.expect(std.mem.find(u8, xml, "<link>https://e.test/log/#may-2026</link>") != null);
+    const log = site.files.get("log/index.html") orelse return error.TestExpectedEqual;
+    try std.testing.expect(std.mem.find(u8, log, "class=\"rss-button\" href=\"/log/rss.xml\"") != null);
+    try std.testing.expect(std.mem.find(u8, log, "type=\"application/rss+xml\"") != null);
+    try std.testing.expect(!site.files.contains("rss.xml"));
+    try std.testing.expectEqualStrings("# Home\n\n> [card] [Log](/log.md#may-2026)\n\n[Out](/other)\n", site.files.get("index.md").?);
+    try std.testing.expect(std.mem.find(u8, site.files.get("other.md").?, "[Home](/index.md)") != null);
+}
+
+test "a directory with only mint.json is reported, and docs.json wins over it" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const root = try std.fmt.allocPrint(arena, ".zig-cache/tmp/{s}", .{tmp.sub_path});
+    try util.writeAll(io, try std.fmt.allocPrint(arena, "{s}/mint.json", .{root}), "{}");
+    try std.testing.expectError(error.MintJsonOnly, discover(io, arena, root));
+    try util.writeAll(io, try std.fmt.allocPrint(arena, "{s}/docs.json", .{root}), "{}");
+    _ = try discover(io, arena, root);
 }

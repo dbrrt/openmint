@@ -1,8 +1,12 @@
-pub const css =
+const std = @import("std");
+const themes = @import("themes.zig");
+
+/// Stylesheet for theme version 1. Version 2 lives in `site/v2.css`.
+pub const css_v1 =
     \\:root {
-    \\  --primary: #0D9373;
-    \\  --primary-light: #3EE0A0;
-    \\  --accent: var(--primary);
+    \\  --primary: 13 147 115; --primary-light: 62 224 160; --primary-dark: 13 147 115;
+    \\  --brand-base: rgb(var(--primary)); --brand-light: rgb(var(--primary-light)); --brand-dark: rgb(var(--primary-dark));
+    \\  --accent: var(--brand-base);
     \\  --accent-ink: #ffffff;
     \\  --radius: 6px;
     \\  --bg: #ffffff;
@@ -28,7 +32,7 @@ pub const css =
     \\  color-scheme: light;
     \\}
     \\:root[data-theme="dark"], :root.dark {
-    \\  --accent: var(--primary-light);
+    \\  --accent: var(--brand-light);
     \\  --accent-ink: #09090b;
     \\  --bg: #0e0e10;
     \\  --bg-subtle: #161618;
@@ -191,6 +195,8 @@ pub const css =
     \\.content { min-width: 0; padding: 0 32px 0 32px; }
     \\.prose { min-width: 0; max-width: 685px; width: 100%; }
     \\.page.wide .prose { max-width: none; }
+    \\.head-tools { display: flex; align-items: center; gap: 8px; }
+    \\.rss-button { display: grid; place-items: center; width: 32px; height: 32px; }
     \\.page-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
     \\.page-actions { display: flex; flex: none; }
     \\.copy-page {
@@ -359,6 +365,12 @@ pub const css =
     \\.code-line { display: block; }
     \\.code.has-lines .code-line, .code-view.has-lines .code-line { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); }
     \\.ln { color: #71717a; text-align: right; padding-right: 12px; user-select: none; }
+    \\.code-line.is-add { background: rgb(43 154 102 / 24%); }
+    \\.code-line.is-del { background: rgb(229 72 77 / 24%); }
+    \\.has-focus .code-line:not(.is-focus) { opacity: .45; }
+    \\.has-focus:hover .code-line { opacity: 1; }
+    \\.code.is-beside { position: relative; }
+    \\.code.is-beside > .copy { position: absolute; top: 8px; right: 8px; }
     \\.code-line.is-hl { background: rgb(13 147 115 / 28%); }
     \\.code.is-wrap .code-view { white-space: pre-wrap; }
     \\.code.is-expandable .code-view { max-height: 220px; }
@@ -495,6 +507,11 @@ pub const css =
     \\  .page-head h1, .prose h1 { font-size: 30px; line-height: 36px; }
     \\  :root { --inset: 16px; }
     \\}
+    \\/* Parts of the shared markup that only version 2 shows. */
+    \\.cd { color: inherit; }
+    \\.copy > .ico, .log-tools, .link-end { display: none; }
+    \\.list > li > p:only-child, .list > li > p:first-child { margin-top: 0; }
+    \\.quote footer { margin-top: 8px; font-size: 14px; }
     \\/* Almond, theme version 1: chrome surface around a floating content card.
     \\   Measured on a public v1 site at 1376px; layout switches only, shared markup.
     \\   Rules sit behind :where() so author CSS wins with ordinary selectors. */
@@ -519,7 +536,7 @@ pub const css =
     \\    background: var(--bg); color: var(--text); font-weight: 500; white-space: nowrap;
     \\  }
     \\  & .cta {
-    \\    height: 32px; padding: 0 10px; border: 0; background: var(--primary-dark); color: #fff; white-space: nowrap;
+    \\    height: 32px; padding: 0 10px; border: 0; background: var(--brand-dark); color: #fff; white-space: nowrap;
     \\  }
     \\  & .cta::after, & .nav-group .nav-group > summary::after, & .pager .next small::after, & .accordion summary::before {
     \\    content: ""; flex: none; width: 10px; height: 10px; background: currentColor;
@@ -659,216 +676,11 @@ pub const css =
     \\}
 ;
 
-pub const js =
-    \\(function () {
-    \\  var root = document.documentElement;
-    \\  function theme() { return root.getAttribute("data-theme") || "light"; }
-    \\  function setTheme(next) {
-    \\    root.setAttribute("data-theme", next);
-    \\    root.classList.toggle("dark", next === "dark");
-    \\    root.classList.toggle("light", next !== "dark");
-    \\    try { localStorage.setItem("openmint-theme", next); } catch (e) {}
-    \\  }
-    \\  var toggle = document.querySelector("[data-theme-toggle]");
-    \\  if (toggle) toggle.addEventListener("click", function () { setTheme(theme() === "dark" ? "light" : "dark"); });
-    \\  var menu = document.querySelector("[data-nav-toggle]");
-    \\  if (menu) menu.addEventListener("click", function () { document.body.classList.toggle("nav-open"); });
-    \\  document.addEventListener("click", function (event) {
-    \\    var tab = event.target.closest("[data-tab]");
-    \\    if (tab) {
-    \\      var group = tab.closest("[data-tabs]");
-    \\      var id = tab.getAttribute("data-tab");
-    \\      group.querySelectorAll("[data-tab]").forEach(function (button) { button.classList.toggle("is-active", button === tab); });
-    \\      group.querySelectorAll("[data-panel]").forEach(function (panel) { panel.classList.toggle("is-active", panel.getAttribute("data-panel") === id); });
-    \\    }
-    \\    var plain = event.target.closest("[data-copy-text]");
-    \\    if (plain) {
-    \\      navigator.clipboard.writeText(plain.getAttribute("data-copy-text") || "");
-    \\    }
-    \\    var grow = event.target.closest(".code-expand");
-    \\    if (grow) {
-    \\      var figure = grow.closest(".code");
-    \\      var open = figure.classList.toggle("is-expanded");
-    \\      grow.textContent = open ? "Collapse" : "Expand";
-    \\    }
-    \\    var copy = event.target.closest("[data-copy]");
-    \\    if (copy) {
-    \\      var node = document.getElementById(copy.getAttribute("data-copy"));
-    \\      if (!node) return;
-    \\      navigator.clipboard.writeText(node.textContent || "").then(function () {
-    \\        var old = copy.textContent;
-    \\        copy.textContent = "Copied";
-    \\        setTimeout(function () { copy.textContent = old; }, 1200);
-    \\      });
-    \\    }
-    \\    var copyPage = event.target.closest("[data-copy-page]");
-    \\    if (copyPage) {
-    \\      var article = document.querySelector("[data-layout-item='article']");
-    \\      navigator.clipboard.writeText(article ? article.innerText : "").then(function () {
-    \\        var label = copyPage.querySelector("[data-copy-label]") || copyPage;
-    \\        label.textContent = "Copied";
-    \\        setTimeout(function () { label.textContent = "Copy page"; }, 1200);
-    \\      });
-    \\    }
-    \\    var dismiss = event.target.closest("[data-dismiss]");
-    \\    if (dismiss) {
-    \\      var banner = dismiss.closest(".banner");
-    \\      if (banner) banner.remove();
-    \\      root.setAttribute("data-banner-state", "hidden");
-    \\      try { localStorage.setItem("openmint-banner", banner ? banner.getAttribute("data-banner") : ""); } catch (e) {}
-    \\    }
-    \\  });
-    \\  document.querySelectorAll(".banner[data-banner]").forEach(function (banner) {
-    \\    try {
-    \\      if (localStorage.getItem("openmint-banner") === banner.getAttribute("data-banner")) {
-    \\        banner.remove();
-    \\        root.setAttribute("data-banner-state", "hidden");
-    \\      }
-    \\    } catch (e) {}
-    \\  });
-    \\  var backdrop = document.querySelector("[data-search]");
-    \\  var input = backdrop && backdrop.querySelector("input");
-    \\  var results = backdrop && backdrop.querySelector(".search-results");
-    \\  var index = null;
-    \\  var active = 0;
-    \\  var spin = backdrop && backdrop.querySelector(".search-spin");
-    \\  var fileIcon = '<span class="ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></span>';
-    \\  var hashIcon = '<span class="ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg></span>';
-    \\  function escapeHtml(text) {
-    \\    return String(text || "").replace(/[&<>"']/g, function (ch) {
-    \\      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
-    \\    });
-    \\  }
-    \\  function highlight(text, words) {
-    \\    var safe = escapeHtml(text);
-    \\    words.forEach(function (word) {
-    \\      if (!word) return;
-    \\      var re = new RegExp("(" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
-    \\      safe = safe.replace(re, "<mark>$1</mark>");
-    \\    });
-    \\    return safe;
-    \\  }
-    \\  function openSearch() {
-    \\    if (!backdrop) return;
-    \\    backdrop.classList.add("open");
-    \\    input.focus();
-    \\    if (!index) {
-    \\      if (spin) spin.hidden = false;
-    \\      fetch("/search.json").then(function (r) { return r.json(); }).then(function (data) {
-    \\        index = data;
-    \\        if (spin) spin.hidden = true;
-    \\        renderSearch();
-    \\      });
-    \\    } else renderSearch();
-    \\  }
-    \\  function closeSearch() { if (backdrop) backdrop.classList.remove("open"); }
-    \\  function renderSearch() {
-    \\    if (!index || !results) return;
-    \\    var q = input.value.trim().toLowerCase();
-    \\    var words = q.split(/\s+/).filter(Boolean);
-    \\    var hits = index.filter(function (item) {
-    \\      var hay = (item.t + " " + item.d + " " + (item.g || "")).toLowerCase();
-    \\      return words.every(function (word) { return hay.indexOf(word) !== -1; });
-    \\    });
-    \\    hits.sort(function (a, b) {
-    \\      var at = a.t.toLowerCase().indexOf(q) !== -1 ? 0 : 1;
-    \\      var bt = b.t.toLowerCase().indexOf(q) !== -1 ? 0 : 1;
-    \\      return at - bt;
-    \\    });
-    \\    hits = hits.slice(0, 6);
-    \\    if (!q) hits = index.filter(function (item) { return item.k !== "heading"; }).slice(0, 6);
-    \\    active = 0;
-    \\    results.innerHTML = hits.length ? "" : '<div class="search-empty">No matching pages.</div>';
-    \\    hits.forEach(function (hit, i) {
-    \\      var a = document.createElement("a");
-    \\      a.className = "search-hit" + (i === 0 ? " is-active" : "");
-    \\      a.href = hit.h;
-    \\      a.setAttribute("data-layout-item", "search-result");
-    \\      a.setAttribute("data-component-item", "command-item");
-    \\      a.setAttribute("role", "option");
-    \\      a.innerHTML = (hit.k === "heading" ? hashIcon : fileIcon) +
-    \\        '<span><strong data-component-item="command-item-text"></strong><small data-component-item="command-item-path"></small></span>';
-    \\      a.querySelector("strong").innerHTML = highlight(hit.t, words);
-    \\      a.querySelector("small").textContent = hit.g || hit.d;
-    \\      results.appendChild(a);
-    \\    });
-    \\  }
-    \\  if (input) input.addEventListener("input", renderSearch);
-    \\  if (results) results.addEventListener("mousemove", function (event) {
-    \\    var hit = event.target.closest(".search-hit");
-    \\    if (!hit) return;
-    \\    var hits = results.querySelectorAll(".search-hit");
-    \\    hits.forEach(function (node, i) {
-    \\      var on = node === hit;
-    \\      node.classList.toggle("is-active", on);
-    \\      if (on) active = i;
-    \\    });
-    \\  });
-    \\  document.querySelectorAll("[data-search-open]").forEach(function (button) { button.addEventListener("click", openSearch); });
-    \\  if (backdrop) backdrop.addEventListener("click", function (event) { if (event.target === backdrop) closeSearch(); });
-    \\  document.addEventListener("keydown", function (event) {
-    \\    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); openSearch(); }
-    \\    if (event.key === "/" && document.activeElement && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
-    \\      event.preventDefault(); openSearch();
-    \\    }
-    \\    if (!backdrop || !backdrop.classList.contains("open")) return;
-    \\    var hits = results.querySelectorAll(".search-hit");
-    \\    if (event.key === "Escape") closeSearch();
-    \\    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-    \\      event.preventDefault();
-    \\      if (!hits.length) return;
-    \\      active = (active + (event.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
-    \\      hits.forEach(function (hit, i) { hit.classList.toggle("is-active", i === active); });
-    \\      if (hits[active]) hits[active].scrollIntoView({ block: "nearest" });
-    \\    }
-    \\    if (event.key === "Enter" && hits[active]) { location.href = hits[active].href; }
-    \\  });
-    \\  var heads = document.querySelectorAll(".prose h2, .prose h3, .api h2");
-    \\  var tocLinks = document.querySelectorAll(".toc a");
-    \\  if (tocLinks.length) tocLinks[0].classList.add("is-active");
-    \\  if (heads.length && tocLinks.length && "IntersectionObserver" in window) {
-    \\    var spy = new IntersectionObserver(function (entries) {
-    \\      entries.forEach(function (entry) {
-    \\        if (!entry.isIntersecting) return;
-    \\        tocLinks.forEach(function (link) { link.classList.toggle("is-active", link.getAttribute("href") === "#" + entry.target.id); });
-    \\      });
-    \\    }, { rootMargin: "-80px 0px -70% 0px" });
-    \\    heads.forEach(function (head) { if (head.id) spy.observe(head); });
-    \\  }
-    \\  document.querySelectorAll("[data-playground]").forEach(function (form) {
-    \\    form.addEventListener("submit", function (event) {
-    \\      event.preventDefault();
-    \\      var data = new FormData(form);
-    \\      var path = form.getAttribute("data-path") || "/";
-    \\      var qs = new URLSearchParams();
-    \\      var headers = { accept: "application/json" };
-    \\      var body = null;
-    \\      data.forEach(function (value, key) {
-    \\        if (!value) return;
-    \\        if (key.indexOf("path:") === 0) path = path.replace("{" + key.slice(5) + "}", encodeURIComponent(value));
-    \\        else if (key.indexOf("query:") === 0) qs.set(key.slice(6), value);
-    \\        else if (key === "body") body = value;
-    \\        else if (key.indexOf("header:") === 0) headers[key.slice(7)] = value;
-    \\      });
-    \\      var server = form.getAttribute("data-server") || "";
-    \\      var url = server.replace(/\/$/, "") + path + (qs.toString() ? "?" + qs.toString() : "");
-    \\      var out = form.querySelector(".play-out");
-    \\      out.textContent = "Sending…";
-    \\      var method = form.getAttribute("data-method") || "GET";
-    \\      fetch(url, { method: method, headers: headers, body: body && method !== "GET" && method !== "HEAD" ? body : undefined })
-    \\        .then(function (res) { return res.text().then(function (text) { return res.status + " " + res.statusText + "\n\n" + text; }); })
-    \\        .then(function (text) { out.textContent = text; })
-    \\        .catch(function (err) { out.textContent = "The browser could not reach " + url + ".\n" + err; });
-    \\    });
-    \\  });
-    \\  if (window.__OPENMINT_DEV) {
-    \\    var seen = null;
-    \\    setInterval(function () {
-    \\      fetch("/__openmint/version", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
-    \\        if (seen === null) seen = text;
-    \\        else if (seen !== text) location.reload();
-    \\      }).catch(function () {});
-    \\    }, 800);
-    \\  }
-    \\})();
-;
+pub const css_v2 = @embedFile("site/v2.css");
+pub const js = @embedFile("site/site.js");
+
+/// Version 2 sites get the shared stylesheet followed by their theme's own.
+pub fn css(arena: std.mem.Allocator, theme: []const u8, theme_version: i64) ![]const u8 {
+    if (theme_version == 1) return css_v1;
+    return std.mem.concat(arena, u8, &.{ css_v2, "\n", themes.get(theme).css });
+}

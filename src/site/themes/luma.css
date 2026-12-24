@@ -1,0 +1,25 @@
+/* luma: see-through header with centred tabs, no fill behind the current page. */
+:root { --header-line: 0px; --tint: transparent; }
+:root.dark { --tint: transparent; }
+:root[data-tabs] { --tab-row: 0px; }
+.topbar { background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(12px); }
+h1 { font-size: 36px; line-height: 43.2px; letter-spacing: -.025em; }
+.mdx-content > h2 { font-size: 28px; line-height: 37.33px; }
+@media (min-width: 1024px) {
+  :root { --sidebar-width: 270px; --rail-width: 270px; }
+  .navbar-row { grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr); }
+  [data-layout-item="more-menu"] svg { transform: rotate(90deg); }
+  .navbar-end .search-btn { width: 176px; }
+  .navbar-row > .nav-tabs { padding: 4px; }
+  .navbar-row > .nav-tabs .nav-tabs-item.is-active { background: var(--surface); box-shadow: var(--card-shadow); }
+  .toc p { display: none; }
+  .toc a, .toc a.h3 { padding: 4px 4px 4px 44px; border: 0; }
+  .toc a::before, .toc a.is-active::before { content: ""; position: absolute; left: 0; top: 13px; bottom: auto; width: 18px; height: 1px; background: var(--border); transition: width .15s, background .15s; }
+  .toc a.h3::before { width: 10px; }
+  .toc a.is-active::before { width: 24px; background: var(--accent); }
+}
+@media (min-width: 752px) and (max-width: 1023px) {
+  :root[data-tabs="on"] { --tab-row: 40px; }
+  .navbar-row { flex-wrap: wrap; height: auto; padding-top: 12px; row-gap: 8px; }
+  .navbar-row > .nav-tabs { order: 3; flex: 0 0 100%; justify-content: center; }
+}

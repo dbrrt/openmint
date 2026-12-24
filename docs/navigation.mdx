@@ -63,6 +63,31 @@ The method must be uppercase and the path must start with `/`. The spec can also
 
 This site uses tabs. Each tab has the same shape as the top-level navigation: groups, pages, or an OpenAPI spec.
 
+Patterns nest. A version can hold tabs, and a language can hold versions. Each level has its own control:
+
+| Level | Control |
+| --- | --- |
+| `products`, `versions` | A menu beside the logo |
+| `languages` | The globe in the navbar |
+| `tabs` | The row under the navbar |
+| `dropdowns` | A card above the sidebar |
+
+Changing the version or language keeps the reader on the same page when that page exists there.
+
+A tab can open a menu instead of a page. Each `item` has its own pages, or an `href`:
+
+```json
+{
+  "tab": "Resources",
+  "menu": [
+    { "item": "Kits", "icon": "rocket", "description": "Starter projects", "pages": ["kits"] },
+    { "item": "Blog", "href": "https://example.com/blog" }
+  ]
+}
+```
+
+Tabs and navbar links that do not fit the window move into a menu at the end of their row.
+
 Anchors and navbar links can point at another site:
 
 ```json
@@ -79,3 +104,13 @@ Anchors and navbar links can point at another site:
 ```json
 { "redirects": [{ "source": "/old", "destination": "/writing" }] }
 ```
+
+## Missing pages and search results
+
+The 404 page suggests the pages closest to the address and links to a search for its words. `errors.404` changes the title and text, or sends readers to the home page when `redirect` is `true`:
+
+```json
+{ "errors": { "404": { "redirect": false, "title": "Nothing here", "description": "Try the [quickstart](/quickstart)." } } }
+```
+
+`/search?q=webhooks` shows up to 50 results. Readers can filter them by product, version and section.

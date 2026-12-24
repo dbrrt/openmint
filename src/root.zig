@@ -10,6 +10,11 @@ pub const cli_serve = @import("cli_serve.zig");
 pub const version = "0.1.0";
 
 test {
+    _ = @import("export.zig");
+    _ = @import("feed.zig");
+    _ = @import("switchers.zig");
+    _ = @import("themes.zig");
+    _ = @import("extra_pages.zig");
     _ = @import("dashboard/store.zig");
     _ = @import("dashboard/auth.zig");
     _ = @import("dashboard/http.zig");

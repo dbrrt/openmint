@@ -1,5 +1,6 @@
 const std = @import("std");
 const util = @import("util.zig");
+const icons = @import("icons.zig");
 const markdown = @import("markdown.zig");
 const docs_schema = @import("docs_schema.zig");
 
@@ -29,13 +30,16 @@ pub const NavKind = enum {
     link,
 };
 
-pub const Division = enum { none, tabs, dropdowns, versions, languages, products };
+/// How a list of navigation nodes is offered to the reader. `menu` is the
+/// dropdown under a tab.
+pub const Division = enum { none, tabs, dropdowns, versions, languages, products, menu };
 
 pub const Nav = struct {
     kind: NavKind,
     label: []const u8 = "",
     icon: ?[]const u8 = null,
     tag: ?[]const u8 = null,
+    description: ?[]const u8 = null,
     href: ?[]const u8 = null,
     page: ?[]const u8 = null,
     endpoint_method: ?[]const u8 = null,
@@ -46,6 +50,8 @@ pub const Nav = struct {
     is_default: bool = false,
     hidden: bool = false,
     children: []Nav = &.{},
+    /// What `children` are when this node is split further, such as the tabs of a version.
+    division: Division = .none,
     /// Filled while the site is built.
     page_index: ?usize = null,
 };
@@ -98,6 +104,7 @@ pub const Config = struct {
     diagnostics: []Diagnostic,
     /// The assembled docs.json after `$ref` resolution; read values and
     /// documented defaults through `get`.
+    icon_library: icons.Library = .fontawesome,
     raw: ?std.json.Value = null,
 
     /// The value at a dotted key path such as `appearance.default`: the file's
@@ -126,6 +133,8 @@ pub fn parseValue(arena: std.mem.Allocator, root: std.json.Value, diags_in: *std
     }
 
     try docs_schema.validate(arena, root, &diags);
+    const library = icons.Library.parse(if (util.jsonGet(root, "icons")) |v| util.jsonString(v, "library") orelse "" else "") orelse .fontawesome;
+    for ([_][]const u8{ "navigation", "navbar", "footer" }) |key| if (util.jsonGet(root, key)) |value| try resolveIcons(arena, value, library, &diags);
 
     const name = util.jsonString(root, "name") orelse "Docs";
     const theme = util.jsonString(root, "theme") orelse "mint";
@@ -133,7 +142,7 @@ pub fn parseValue(arena: std.mem.Allocator, root: std.json.Value, diags_in: *std
     const colors = util.jsonGet(root, "colors");
     const primary_color = if (colors) |c| util.jsonString(c, "primary") else null;
     const primary_hex = primary_color orelse accent.primary;
-    const light_hex = if (colors) |c| util.jsonString(c, "light") orelse accent.light else accent.light;
+    const light_hex = if (colors) |c| util.jsonString(c, "light") orelse primary_color orelse accent.light else accent.light;
     const dark_hex = if (colors) |c| util.jsonString(c, "dark") else null;
 
     var theme_version: i64 = 2;
@@ -194,6 +203,7 @@ pub fn parseValue(arena: std.mem.Allocator, root: std.json.Value, diags_in: *std
         .font_heading = fonts.heading,
         .diagnostics = diags.items,
         .raw = root,
+        .icon_library = library,
     };
 }
 
@@ -292,6 +302,7 @@ fn parseDivisions(arena: std.mem.Allocator, value: std.json.Value, kind: NavKind
         if (item != .object) continue;
         const spec = parseOpenApiValue(util.jsonGet(item, "openapi")) orelse inherited;
         const href = util.jsonString(item, "href");
+        const parts = try parseSection(arena, item, spec, kind);
         try out.append(arena, .{
             .kind = kind,
             .label = util.jsonString(item, key) orelse "Section",
@@ -301,10 +312,20 @@ fn parseDivisions(arena: std.mem.Allocator, value: std.json.Value, kind: NavKind
             .openapi = spec,
             .is_default = util.jsonBool(item, "default") orelse false,
             .hidden = util.jsonBool(item, "hidden") orelse false,
-            .children = try parseContainer(arena, item, spec),
+            .description = util.jsonString(item, "description"),
+            .children = parts.items,
+            .division = parts.division,
         });
     }
     return out.items;
+}
+
+/// The content of one tab, version and so on, which may be divided again.
+fn parseSection(arena: std.mem.Allocator, item: std.json.Value, spec: ?[]const u8, kind: NavKind) std.mem.Allocator.Error!ParsedNav {
+    var parts = try parseNavigation(arena, item, spec);
+    const own_pages = util.jsonGet(item, "groups") != null or util.jsonGet(item, "pages") != null or util.jsonGet(item, "anchors") != null;
+    if (kind == .tab and parts.division == .none and !own_pages and util.jsonGet(item, "menu") != null) parts.division = .menu;
+    return parts;
 }
 
 fn parseGlobalAnchors(arena: std.mem.Allocator, navigation: std.json.Value) std.mem.Allocator.Error![]Nav {
@@ -411,11 +432,13 @@ fn parseNode(arena: std.mem.Allocator, value: std.json.Value, inherited: ?[]cons
                     .label = label,
                     .href = href,
                     .icon = iconOf(value),
+                    .description = util.jsonString(value, "description"),
                 };
                 return .{
                     .kind = .group,
                     .label = label,
                     .icon = iconOf(value),
+                    .description = util.jsonString(value, "description"),
                     .children = try parseContainer(arena, value, spec),
                 };
             }
@@ -458,6 +481,29 @@ fn pagePath(s: []const u8) []const u8 {
     return path;
 }
 
+/// Replaces every `icon` with what `icons.write` takes. An object names its own style and library.
+fn resolveIcons(arena: std.mem.Allocator, value: std.json.Value, library: icons.Library, diags: *std.ArrayList(Diagnostic)) std.mem.Allocator.Error!void {
+    switch (value) {
+        .array => |list| for (list.items) |item| try resolveIcons(arena, item, library, diags),
+        .object => |object| {
+            var it = object.iterator();
+            while (it.next()) |entry| {
+                const child = entry.value_ptr.*;
+                const name = if (util.eql(entry.key_ptr.*, "icon")) util.jsonIcon(child) else null;
+                if (name == null or name.?.len == 0) {
+                    try resolveIcons(arena, child, library, diags);
+                    continue;
+                }
+                const own = icons.Library.parse(util.jsonString(child, "library") orelse "") orelse library;
+                const found = try icons.resolve(arena, own, name.?, util.jsonString(child, "style") orelse "");
+                if (!found.known) try push(diags, arena, .warning, "docs.json: no icon named \"{s}\"", .{name.?});
+                entry.value_ptr.* = .{ .string = found.value };
+            }
+        },
+        else => {},
+    }
+}
+
 fn iconOf(value: std.json.Value) ?[]const u8 {
     const v = util.jsonGet(value, "icon") orelse return null;
     return util.jsonIcon(v);
@@ -471,7 +517,7 @@ fn parseLinks(arena: std.mem.Allocator, value: ?std.json.Value) ![]Link {
         const href = util.jsonString(item, "href") orelse continue;
         const kind = util.jsonString(item, "type") orelse "";
         const label = util.jsonString(item, "label") orelse (if (util.eql(kind, "github")) "GitHub" else if (util.eql(kind, "discord")) "Discord" else href);
-        try out.append(arena, .{ .label = label, .href = href, .icon = iconOf(item) orelse (if (kind.len > 0) kind else null) });
+        try out.append(arena, .{ .label = label, .href = href, .icon = iconOf(item) orelse try icons.social(arena, kind) });
     }
     return out.items;
 }
@@ -558,6 +604,43 @@ fn push(diags: *std.ArrayList(Diagnostic), arena: std.mem.Allocator, severity: S
         .severity = severity,
         .message = try std.fmt.allocPrint(arena, fmt, args),
     });
+}
+
+test "icons come from the chosen library" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const cfg = try parse(arena,
+        \\{"name":"T","theme":"mint","colors":{"primary":"#0D9373"},"icons":{"library":"lucide"},
+        \\ "navbar":{"links":[{"type":"github","href":"https://e.test"}]},
+        \\ "navigation":{"groups":[
+        \\  {"group":"A","icon":"bell","pages":["a"]},
+        \\  {"group":"B","icon":{"name":"bell","library":"fontawesome","style":"regular"},"pages":["b"]},
+        \\  {"group":"C","icon":"no-such-icon","pages":["c"]}]}}
+    );
+    try std.testing.expect(std.mem.find(u8, cfg.nav[0].icon.?, "stroke=") != null);
+    try std.testing.expectEqualStrings((try icons.find(arena, .fontawesome, "bell", "regular")).?, cfg.nav[1].icon.?);
+    try std.testing.expect(util.starts(cfg.navbar[0].icon.?, "<svg"));
+    try std.testing.expectEqual(@as(usize, 1), cfg.diagnostics.len);
+}
+
+test "divisions nest: versions hold tabs, and a tab can hold a menu" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const cfg = try parse(arena_state.allocator(),
+        \\{"name":"T","theme":"aspen","colors":{"primary":"#0D9373"},"navigation":{"versions":[{"version":"v2","tag":"Latest","tabs":[
+        \\  {"tab":"Guides","pages":["index"]},
+        \\  {"tab":"More","menu":[{"item":"Kits","description":"Starters","pages":["kits"]},{"item":"Blog","href":"https://example.com"}]}]}]}}
+    );
+    try std.testing.expectEqual(Division.versions, cfg.division);
+    const version = cfg.nav[0];
+    try std.testing.expectEqual(Division.tabs, version.division);
+    try std.testing.expectEqual(Division.none, version.children[0].division);
+    const more = version.children[1];
+    try std.testing.expectEqual(Division.menu, more.division);
+    try std.testing.expectEqualStrings("Starters", more.children[0].description.?);
+    try std.testing.expectEqualStrings("kits", more.children[0].children[0].page.?);
+    try std.testing.expectEqual(NavKind.link, more.children[1].kind);
 }
 
 test "parse groups and tabs" {

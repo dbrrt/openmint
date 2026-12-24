@@ -28,15 +28,52 @@ Components use the same tags as Mintlify. Unknown tags are rendered as their chi
 
 `cols` is 1 to 4. A card with `href` is a link. `horizontal` makes the row compact. `cta` adds a text link instead of linking the whole card.
 
-## Steps, tabs, and accordions
+<Columns cols={3} joined>
+  <Card title="Joined" icon="layers">One surface with rules between the cards.</Card>
+  <Card title="Linked" icon="link" href="https://ziglang.org" cta="Zig website">A footer link instead of a linked card.</Card>
+  <Card title="Plain text" icon="file-text">No link at all.</Card>
+</Columns>
+
+<Card title="Horizontal" icon="rocket" href="/quickstart" horizontal>
+  The icon sits beside the text.
+</Card>
+
+<Columns cols={2}>
+  <Column>
+    **Left column.** Any content can go in a `Column`.
+  </Column>
+  <Column>
+    **Right column.** Columns stack on a phone.
+  </Column>
+</Columns>
+
+## Steps
 
 <Steps>
-  <Step title="Write">Add the page as `.mdx`.</Step>
+  <Step title="Write">
+    Add the page as `.mdx`.
+
+    ```bash
+    touch docs/deploy.mdx
+    ```
+  </Step>
   <Step title="Register">Name it in `docs.json`.</Step>
+  <Step title="Publish" icon="rocket">Copy the output folder to any static host.</Step>
 </Steps>
 
+<Steps variant="divided">
+  <Step title="Divided">Rules replace the connecting line.</Step>
+  <Step title="Numbered">Numbers get a leading zero.</Step>
+</Steps>
+
+## Tabs
+
+Tabs with the same title change together, on this page and in code groups.
+
 <Tabs>
-  <Tab title="Zig">
+  <Tab title="Zig" icon="terminal">
+    Build the binary once.
+
     ```bash
     zig build -Doptimize=ReleaseFast
     ```
@@ -48,6 +85,25 @@ Components use the same tags as Mintlify. Unknown tags are rendered as their chi
   </Tab>
 </Tabs>
 
+<Views>
+  <View title="macOS">
+    ```bash
+    zig build -Dtarget=aarch64-macos
+    ```
+  </View>
+  <View title="Linux">
+    ```bash
+    zig build -Dtarget=x86_64-linux
+    ```
+  </View>
+</Views>
+
+## Accordions
+
+<Accordion title="A single accordion" description="With a description" defaultOpen>
+  Its title is part of the page address, so a link can open it.
+</Accordion>
+
 <AccordionGroup>
   <Accordion title="What is skipped" icon="info">
     JavaScript expressions, custom React components, and npm packages.
@@ -57,84 +113,255 @@ Components use the same tags as Mintlify. Unknown tags are rendered as their chi
   </Accordion>
 </AccordionGroup>
 
-<CodeGroup>
-```json docs.json
-{ "theme": "mint", "colors": { "primary": "#0D9373" } }
+## Code
+
+```zig src/main.zig {2-3} lines
+const std = @import("std");
+pub fn main() !void {
+    std.debug.print("hello\n", .{});
+}
 ```
+
 ```bash
 openmint validate
 ```
+
+<CodeGroup>
+```json docs.json
+{
+  "theme": "aspen",
+  "colors": { "primary": "#0D9373" }
+}
+```
+```bash Check the file
+openmint validate --strict docs
+```
 </CodeGroup>
 
-## API fields
-
-<ParamField query="limit" type="integer" default="20">
-  Maximum number of widgets to return.
-</ParamField>
-
-<ResponseField name="id" type="string" required>
-  Unique widget id.
-  <Expandable title="Format">
-    A string such as `wdg_123`.
-  </Expandable>
-</ResponseField>
-
-<RequestExample>
-```bash
-curl https://api.example.com/widgets
+<CodeGroup dropdown>
+```javascript Read the search index
+const pages = await fetch("/search.json").then((r) => r.json());
 ```
-</RequestExample>
+```python Read the search index
+pages = requests.get("https://docs.example.com/search.json").json()
+```
+</CodeGroup>
 
-## Smaller pieces
+Removed lines stay out of the copied text. `focus` dims the other lines, and `inline` puts the copy button beside the code.
 
-<Badge color="green">New</Badge> sits in a sentence. <Tooltip tip="Shown on hover">This term</Tooltip> has a hint.
+```js Update a call
+const site = load("docs");
+site.build(); // [!code --]
+site.build({ out: "public" }); // [!code ++]
+site.close();
+```
 
-<Update label="2026-12" description="First public generator">
-  Tabs, steps, callouts, and OpenAPI pages.
-</Update>
+```ts Read the pages focus={2}
+const site = load("docs");
+const pages = site.pages();
+site.close();
+```
 
-<Frame caption="The mark used in the sidebar">
-  ![OpenMint](/logo.svg)
-</Frame>
+```sh inline
+openmint build docs
+```
+
+## Lists, quotes, and tables
+
+1. Numbered lists
+2. Keep their order
+   - Bulleted lists
+     - Can nest
+
+- [x] Done
+- [ ] Still to do
+
+<List marker="box">
+
+1. Boxed numbers
+2. For short procedures
+
+</List>
+
+> Quotes can name their author.
+> — The style guide
+
+<Quote variant="card" author="A reader">
+  The card variant adds quotation marks.
+</Quote>
+
+| Option | Default | Meaning |
+| - | - | -: |
+| `cols` | `2` | Cards in a row |
+| `variant` | `background` | `plain` \| `separator` |
+
+<Table variant="grid" aria-label="Rate limits">
+  <Table.Header>
+    <Table.Row>
+      <Table.HeaderCell>Region</Table.HeaderCell>
+      <Table.HeaderCell align="end">Limit</Table.HeaderCell>
+    </Table.Row>
+  </Table.Header>
+  <Table.Body>
+    <Table.Row>
+      <Table.RowHeader>US</Table.RowHeader>
+      <Table.Cell align="end" variant="subtle">1,000/min</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table>
+
+## Files
 
 <Tree>
   <Tree.Folder name="docs" defaultOpen>
-    <Tree.File name="docs.json" />
+    <Tree.File name="docs.json" highlight />
     <Tree.File name="index.mdx" />
+    <Tree.Folder name="images">
+      <Tree.File name="logo.svg" />
+    </Tree.Folder>
   </Tree.Folder>
 </Tree>
+
+<FileTree>
+
+- src/
+  - main.zig
+  - pipeline.zig
+- build.zig
+
+</FileTree>
+
+## Colors
 
 <Color variant="compact">
   <Color.Item name="Primary" value="#0D9373" />
   <Color.Item name="Light" value="#3EE0A0" />
+  <Color.Item name="Ink" value="#0B0F0D" />
+  <Color.Item name="Paper" value="#FAFAF9" />
 </Color>
+
+<Color variant="table">
+  <Color.Row title="Brand">
+    <Color.Item name="600" value="#0B7A60" />
+    <Color.Item name="500" value="#0D9373" />
+    <Color.Item name="300" value="#3EE0A0" />
+  </Color.Row>
+  <Color.Row title="Status">
+    <Color.Item name="Warning" value="#F76B15" />
+    <Color.Item name="Danger" value="#E5484D" />
+  </Color.Row>
+</Color>
+
+## Frames and tiles
+
+<Frame hint="A hint sits above the frame." caption="The mark used in the sidebar">
+  ![OpenMint](/logo.svg)
+</Frame>
 
 <Columns cols={2}>
   <Tile href="/writing" title="Pages" description="Frontmatter and Markdown">
-    <Icon icon="pencil" />
+    <Icon icon="pencil" size={32} />
   </Tile>
   <Tile href="/cli" title="CLI" description="init, dev, build, validate">
-    <Icon icon="terminal" />
+    <Icon icon="terminal" size={32} />
   </Tile>
 </Columns>
 
-<Views>
-  <View title="macOS">
-    ```bash
-    zig build -Doptimize=ReleaseFast
-    ```
-  </View>
-  <View title="Linux">
-    ```bash
-    zig build -Doptimize=ReleaseFast
-    ```
-  </View>
-</Views>
+An image alone on its line opens larger on click.
 
-<Update id="components" label="2026-12" tags={"Added,Fixed"} description="Matches the component library">
-  Tiles, views, color items, and callout titles.
-</Update>
+<img src="/logo.svg" alt="OpenMint mark" width={160} actions actionsPlacement="top-right" />
 
-<Prompt description="Ask a coding agent">
+## Prompts
+
+<Prompt description="Ask a coding agent" actions={["copy", "cursor"]}>
   Add a page named deploy.mdx and register it in docs.json.
+
+  Describe how to build the site, how to copy the output folder to a static host, and how to check the result.
+
+  Keep every sentence short.
 </Prompt>
+
+## Inline pieces
+
+<Badge>Gray</Badge> <Badge color="violet" icon="rocket">Violet</Badge> <Badge color="info">Info</Badge> <Badge color="success">Success</Badge> <Badge color="warning">Warning</Badge> <Badge color="destructive">Destructive</Badge>
+
+A <Tooltip headline="Static site" tip="Plain files that any web server can send.">static site</Tooltip> needs no server code. <Icon icon="cloud" /> Icons sit in a sentence, and [external links](https://ziglang.org) carry an arrow.
+
+Text can be <mark>highlighted</mark>, <mark background="blue">in a color</mark>, or <mark color="violet">only colored</mark>. Press <kbd>Ctrl</kbd> and <kbd>K</kbd> to search.
+
+## Math
+
+Inline math such as $E = mc^2$ sits in a sentence. A block gets its own line:
+
+$$
+\int_0^1 x^2 \, dx = \frac{1}{3}
+$$
+
+## Diagrams
+
+```mermaid Build pipeline
+flowchart LR
+  MDX --> OpenMint --> HTML
+```
+
+## Audience
+
+<Visibility for="humans">
+  This sentence is on the web page only.
+</Visibility>
+
+<Visibility for="agents">
+  This sentence is in the page's `.md` address only.
+</Visibility>
+
+## Icons
+
+Every `icon` takes a name from an icon library, a single emoji, a URL, a path to an image of the project, or an `<svg>` in braces.
+
+<Icon icon="flag" size={24} /> <Icon icon="flag" color="#E5484D" size={24} /> <Icon icon="🚀" size={24} /> <Icon src="/logo.svg" size={24} />
+
+`icons.library` in `docs.json` chooses the library: `fontawesome` (the default), `lucide`, or `tabler`. The icons are part of OpenMint, so a build needs no network and a page loads no icon files.
+
+```json docs.json
+{
+  "icons": { "library": "lucide" }
+}
+```
+
+With Font Awesome, `iconType` sets the style. OpenMint has the free icons: `solid`, `brands`, and part of `regular`. A paid style is drawn in the closest free one, and `solid` is used when you set nothing. A name that the library does not have, such as a paid icon, comes from another library. OpenMint prints a warning when no library has it.
+
+In `docs.json` an icon can also be an object, to set its style or to take it from another library:
+
+```json
+{ "group": "Alerts", "icon": { "name": "bell", "style": "regular", "library": "fontawesome" } }
+```
+
+## Changelogs
+
+Updates that follow each other form one changelog. See the [changelog](/changelog) for a full one.
+
+```mdx
+<Update label="October 21, 2026" description="v2.0.0" tags={["API"]} rss={{ title: "Version 2", description: "A new API." }}>
+  What changed.
+</Update>
+```
+
+When every label is a date, the updates are grouped by month. The page has an RSS feed at its own address plus `/rss.xml`. `rss` replaces the text of the feed entry, and `rss.date` sets its date. Without it the date comes from the label.
+
+These frontmatter keys apply to the whole page:
+
+| Key | Default | Meaning |
+| - | - | - |
+| `rss` | `false` | Show a button that links to the feed |
+| `updatesPerPage` | `50` | Updates on each page of the list |
+| `filterTagMatch` | `any` | `all` shows only updates that have every chosen tag |
+
+Links in the feed need the public address of the site. Set it as `seo.metatags.canonical` in `docs.json`.
+
+## Markdown pages
+
+Every page is also served as Markdown at its address plus `.md`, for tools that read text. Components become quotes, lists, and tables there: a card starts with `[card]`, a tab with `[tab]`, and a step with its number.
+
+## Components from version 1
+
+`SnippetGroup` works as `CodeGroup`, and `Param` as `ParamField`. `GitHub` shows its content only, and `ApiPlayground` and `Popup` show nothing. OpenMint prints a warning for those three.

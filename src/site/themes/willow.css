@@ -1,0 +1,37 @@
+/* willow: serif titles, monospace labels, content on a light column. */
+:root { --font: "Geist", ui-sans-serif, system-ui, sans-serif; --font-heading: "Playfair Display", Georgia, serif; --label-font: "Geist Mono", var(--mono); --label: var(--strong); --label-weight: 500; --label-size: 12px;
+  --navbar-height: 48px; --logo: 16px; --header-line: 0px; }
+:root[data-tabs] { --tab-row: 0px; }
+h1, .mdx-content > :is(h2, h3, h4), .card h3 { font-weight: 400; letter-spacing: -.01em; }
+.page-actions, .dark .page-actions { background: var(--fill); box-shadow: none; }
+.page-actions summary { border-left-color: var(--border); }
+.icon-btn, .topbar .icon-btn { background: none; color: var(--muted); }
+.navbar-row { display: flex; }
+.navbar-row > .nav-tabs { margin-left: 0; }
+.nav-tabs .menu > .nav-tabs-item, .side-foot a, .side-scroll .nav-group > .group-label { font-family: var(--label-font); text-transform: uppercase; }
+.navbar-row > .nav-tabs .nav-tabs-item { height: 28px; padding: 4px 8px; color: var(--muted); }
+.navbar-end { margin-left: auto; gap: 4px; }
+.navbar-end > [data-theme-toggle] { order: 1; }
+.search-icon { display: inline-grid; }
+.card-title { font-family: var(--font-heading); font-weight: 400; }
+@supports (color: oklch(from red l c h)) {
+  :root { --sunken: oklch(from var(--brand-base) .963 calc(min(c, .1) * .045) h); }
+  :root.dark { --sunken: oklch(from var(--brand-base) .21 calc(min(c, .1) * .05) h); }
+}
+@media (min-width: 1024px) {
+  :root { --rail-width: 272px; }
+  body { background: var(--sunken); }
+  .topbar { background: color-mix(in srgb, var(--sunken) 85%, transparent); backdrop-filter: blur(12px); }
+  .navbar-row { padding: 0 12px 0 16px; }
+  .side-scroll { padding: 8px 16px 24px 8px; }
+  .side-foot { display: flex; flex-direction: column-reverse; padding: 8px 16px 16px 8px; }
+  .side-foot .nav-links { gap: 0; }
+  .side-foot :is(.cta, .nav-links a) { display: flex; justify-content: flex-start; gap: 4px; height: 32px; padding: 6px 8px; background: none; box-shadow: none; color: var(--muted); font-size: 13px; }
+  .side-foot :is(.cta, .nav-links a):hover { color: var(--strong); }
+  .side-foot .cta .external { display: inline-flex; color: var(--faint); }
+  .page { gap: 32px; padding: 0 16px 0 32px; }
+  .page.wide { padding-right: 32px; }
+  .content { min-height: calc(100vh - var(--top) - var(--header-height)); padding-top: 48px; background: var(--surface); }
+  .toc { padding-top: 64px; }
+}
+@media (min-width: 1024px) and (max-width: 1323px) { .page { padding-right: 32px; } }

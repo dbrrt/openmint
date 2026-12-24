@@ -1,0 +1,51 @@
+/* sequoia: ruled like a drawing sheet, with small squares where the lines meet. */
+:root { --r-sm: 0px; --r: 0px; --r-lg: 0px; --r-xl: 0px; --frame: 1600px; --navbar-height: 48px; --caps-font: "Geist Mono", var(--mono); --tint: transparent; }
+:root.dark { --tint: transparent; }
+.topbar { position: relative; }
+.navbar-row, .tabs-row, .frame-app { border-inline: 1px solid var(--border); }
+.tabs-row { position: relative; height: 49px; padding: 1px 0 0; }
+/* The rule between the rows runs across the whole window. */
+.tabs-row::before, .tabs-row::after { content: ""; position: absolute; z-index: 1; top: -3px; width: 7px; height: 7px; border: 1px solid var(--faint); background: var(--bg); }
+.tabs-row::before { left: -4px; }
+.tabs-row::after { right: -4px; }
+.tabs-row > .nav-tabs { gap: 0; height: 48px; padding: 0; overflow: visible; }
+.nav-tabs > .nav-tabs-item, .nav-tabs > .menu > .nav-tabs-item { height: 48px; padding: 0 24px; border-right: 1px solid var(--border); }
+.nav-tabs-item.is-active::after { left: -4px; right: -4px; bottom: -4px; height: 7px; background: linear-gradient(var(--accent) 0 0) left / 7px 7px no-repeat, linear-gradient(var(--accent) 0 0) right / 7px 7px no-repeat; }
+.nav-tabs .menu > .menu-popup { top: 100%; }
+.tabs-row .nav-links { align-self: stretch; }
+.tabs-row .nav-links a { display: flex; align-items: center; height: 48px; padding: 0 24px; border-left: 1px solid var(--border); }
+.eyebrow, .toc p { font: 500 11px/16px var(--caps-font); letter-spacing: .08em; text-transform: uppercase; }
+h1 { font-weight: 500; }
+.page-actions, .dark .page-actions { background: var(--fill); box-shadow: none; }
+.page-actions summary { border-left-color: var(--border); }
+.mdx-content > h2 { display: flex; align-items: center; }
+.mdx-content > h2 > .anchor { width: 14px; }
+.mdx-content > h2::after { content: ""; flex: 1; height: 1px; margin-top: 8px; background: var(--border); }
+@media (min-width: 752px) {
+  [data-tabs="on"] .topbar::before { content: ""; position: absolute; left: 0; right: 0; top: 48px; height: 1px; background: var(--border); }
+  :root[data-tabs="on"] { --tab-row: 49px; }
+  .prose { padding-top: 20px; }
+  .content { position: relative; z-index: 2; margin-inline: -4px; padding-inline: calc(var(--spacing-gutter) + 4px); overflow-x: clip; }
+  .page-head { display: flow-root; margin-bottom: 40px; padding-bottom: 36px; }
+  .page-head .eyebrow { margin: 8px 0 27px; }
+  .page-head:not(:has(.eyebrow)) { padding-top: 52px; }
+  .page-head::after { content: ""; position: absolute; left: 0; right: 0; height: 7px; margin-top: 32px;
+    background: linear-gradient(var(--bg) 0 0) 1px 1px / 5px 5px no-repeat, linear-gradient(var(--bg) 0 0) calc(100% - 1px) 1px / 5px 5px no-repeat, linear-gradient(var(--faint) 0 0) left / 7px 7px no-repeat, linear-gradient(var(--faint) 0 0) right / 7px 7px no-repeat, linear-gradient(var(--border) 0 0) center / calc(100% - 8px) 1px no-repeat; }
+  .page-head-row { position: relative; justify-content: flex-start; align-items: flex-end; gap: 20px; }
+  .page-head-row::after { content: ""; flex: none; order: 2; width: 100vw; height: 1px; margin: 0 -100vw 6px 0; background: var(--border); }
+  .page-head-row { position: static; }
+  .page-head-row::before { content: ""; position: absolute; right: 1px; width: 7px; height: 7px; margin-bottom: 3px; background: var(--accent); }
+  .page-head .page-actions { position: absolute; z-index: 2; top: 20px; right: 20px; margin: 0; }
+  .lede { margin-top: 20px; }
+}
+@media (min-width: 1024px) {
+  :root { --rail-width: 256px; }
+  .sidebar { border-right: 1px solid var(--border); }
+  .side-scroll { padding: 20px 9px 24px 10px; }
+  .toc { z-index: 1; min-height: calc(100vh - var(--top) - var(--header-height)); padding: 24px 6px 24px 23px; border-left: 1px solid var(--border); counter-reset: part; }
+  .toc p { margin-bottom: 14px; color: var(--muted); }
+  .toc a, .toc a.h3 { padding: 4px 4px 4px 30px; border: 0; counter-increment: part; }
+  .toc a::before, .toc a.is-active::before { content: counter(part, decimal-leading-zero) / ""; position: absolute; left: 2px; top: 4px; bottom: auto; width: auto; background: none; color: var(--muted); font: 400 11px/20px var(--caps-font); }
+  .toc a.is-active { color: var(--brand); }
+}
+@media (min-width: 1024px) and (max-width: 1323px) { .content { margin-right: 0; } }

@@ -1,0 +1,4 @@
+/* mint: one plain header row, open sidebar without rules. */
+.search-btn { background: var(--raised); box-shadow: var(--card-shadow); }
+.global-anchors { border-bottom-style: dashed; }
+@media (min-width: 1024px) { :root { --sidebar-width: 270px; --rail-width: 270px; } }

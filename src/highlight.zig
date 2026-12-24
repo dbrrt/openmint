@@ -6,7 +6,7 @@ const Family = enum { c_like, hash, html, css, json, sql, plain };
 fn family(lang: []const u8) Family {
     if (lang.len == 0) return .plain;
     if (util.eqlIgnore(lang, "py") or util.eqlIgnore(lang, "python") or util.eqlIgnore(lang, "sh") or
-        util.eqlIgnore(lang, "bash") or util.eqlIgnore(lang, "zsh") or util.eqlIgnore(lang, "shell") or
+        util.eqlIgnore(lang, "bash") or util.eqlIgnore(lang, "curl") or util.eqlIgnore(lang, "console") or util.eqlIgnore(lang, "zsh") or util.eqlIgnore(lang, "shell") or
         util.eqlIgnore(lang, "yaml") or util.eqlIgnore(lang, "yml") or util.eqlIgnore(lang, "toml") or
         util.eqlIgnore(lang, "rb") or util.eqlIgnore(lang, "ruby"))
         return .hash;
@@ -45,6 +45,11 @@ fn keyword(lang: []const u8, word: []const u8) bool {
 pub fn highlight(gpa: std.mem.Allocator, code: []const u8, lang: []const u8) std.mem.Allocator.Error![]u8 {
     var buf: std.ArrayList(u8) = .empty;
     const fam = family(lang);
+    const shell = isShell(lang);
+    const yaml = util.eqlIgnore(lang, "yaml") or util.eqlIgnore(lang, "yml");
+    var in_tag = false;
+    // The first word of a shell line is the command.
+    var command = shell;
     var i: usize = 0;
     while (i < code.len) {
         if (fam == .html and util.starts(code[i..], "<!--")) {
@@ -77,6 +82,49 @@ pub fn highlight(gpa: std.mem.Allocator, code: []const u8, lang: []const u8) std
             i = stop;
             continue;
         }
+        if (yaml or util.eqlIgnore(lang, "mdx")) if (i == 0 or code[i - 1] == '\n') if (yamlKey(code[i..])) |len| {
+            const end = i + len;
+            try span(&buf, gpa, "ky", code[i..end]);
+            i = end;
+            continue;
+        };
+        if (fam == .html and code[i] == '<') {
+            const slash: usize = if (i + 1 < code.len and code[i + 1] == '/') 2 else 1;
+            var j = i + slash;
+            while (j < code.len and (std.ascii.isAlphanumeric(code[j]) or code[j] == '.' or code[j] == '-')) j += 1;
+            if (j > i + slash) {
+                try util.appendEscaped(&buf, gpa, code[i .. i + slash]);
+                try span(&buf, gpa, "tg", code[i + slash .. j]);
+                in_tag = true;
+                i = j;
+                continue;
+            }
+        }
+        if (fam == .html and code[i] == '>') in_tag = false;
+        if (fam == .html and !in_tag and code[i] != '<') {
+            // Prose between tags is not code.
+            try util.appendEscaped(&buf, gpa, code[i .. i + 1]);
+            i += 1;
+            continue;
+        }
+        // A new line starts a new command unless a backslash joins the two.
+        if (shell and code[i] == '\n') command = !util.ends(std.mem.trimEnd(u8, code[0..i], " "), "\\");
+        if (shell and code[i] != '"' and code[i] != '\'' and !std.ascii.isWhitespace(code[i])) {
+            var j = i;
+            while (j < code.len and !std.ascii.isWhitespace(code[j]) and code[j] != '"' and code[j] != '\'') j += 1;
+            const word = code[i..j];
+            const joins = util.eql(word, "|") or util.eql(word, "&&") or util.eql(word, "||") or util.eql(word, ";");
+            if (joins or util.eql(word, "\\")) {
+                try util.appendEscaped(&buf, gpa, word);
+            } else if (word[0] == '-') {
+                try span(&buf, gpa, "at", word);
+            } else if (command and keyword(lang, word)) {
+                try span(&buf, gpa, "kw", word);
+            } else try span(&buf, gpa, if (command) "cd" else "st", word);
+            command = joins;
+            i = j;
+            continue;
+        }
         if (code[i] == '"' or code[i] == '\'' or (code[i] == '`' and fam != .plain)) {
             const q = code[i];
             var j = i + 1;
@@ -89,9 +137,12 @@ pub fn highlight(gpa: std.mem.Allocator, code: []const u8, lang: []const u8) std
                     j += 1;
                     break;
                 }
-                if (q != '`' and code[j] == '\n' and fam != .json) break;
+                if (q != '`' and code[j] == '\n' and fam != .json and !shell and fam != .html) break;
             }
-            try span(&buf, gpa, "st", code[i..j]);
+            var after = j;
+            while (after < code.len and code[after] == ' ') after += 1;
+            const key = fam == .json and after < code.len and code[after] == ':';
+            try span(&buf, gpa, if (key) "st ky" else "st", code[i..j]);
             i = j;
             continue;
         }
@@ -106,7 +157,9 @@ pub fn highlight(gpa: std.mem.Allocator, code: []const u8, lang: []const u8) std
             var j = i + 1;
             while (j < code.len and (std.ascii.isAlphanumeric(code[j]) or code[j] == '_')) j += 1;
             const word = code[i..j];
-            if (keyword(lang, word) or (fam == .sql and keyword("sql", word))) {
+            if (fam == .html) {
+                try span(&buf, gpa, "at", word);
+            } else if (keyword(lang, word) or (fam == .sql and keyword("sql", word))) {
                 try span(&buf, gpa, "kw", word);
             } else if (j < code.len and code[j] == '(') {
                 try span(&buf, gpa, "fn", word);
@@ -120,6 +173,21 @@ pub fn highlight(gpa: std.mem.Allocator, code: []const u8, lang: []const u8) std
         i += 1;
     }
     return buf.toOwnedSlice(gpa);
+}
+
+fn isShell(lang: []const u8) bool {
+    for ([_][]const u8{ "sh", "bash", "zsh", "shell", "curl", "console" }) |name| if (util.eqlIgnore(name, lang)) return true;
+    return false;
+}
+
+/// End of a `key` that opens a YAML line, before its colon.
+fn yamlKey(line: []const u8) ?usize {
+    var i: usize = 0;
+    while (i < line.len and (line[i] == ' ' or line[i] == '-')) i += 1;
+    const start = i;
+    while (i < line.len and (std.ascii.isAlphanumeric(line[i]) or line[i] == '_' or line[i] == '-' or line[i] == '.')) i += 1;
+    if (i == start or i >= line.len or line[i] != ':') return null;
+    return if (i + 1 == line.len or line[i + 1] == ' ') i else null;
 }
 
 fn span(buf: *std.ArrayList(u8), gpa: std.mem.Allocator, class: []const u8, text: []const u8) !void {

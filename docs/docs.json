@@ -8,6 +8,7 @@
     "primary": "#0D9373",
     "light": "#3EE0A0"
   },
+  "icons": { "library": "lucide" },
   "logo": "/logo.svg",
   "favicon": "/logo.svg",
   "banner": {
@@ -33,7 +34,7 @@
           {
             "group": "Publish",
             "icon": "cloud",
-            "pages": ["cli", "deploy"]
+            "pages": ["cli", "deploy", "changelog"]
           }
         ]
       },
@@ -43,7 +44,7 @@
         "groups": [
           {
             "group": "Overview",
-            "pages": ["api/overview"]
+            "pages": ["api/overview", "api/fields"]
           },
           {
             "group": "Widgets",
@@ -52,6 +53,9 @@
         ]
       }
     ]
+  },
+  "contextual": {
+    "options": ["copy", "view", "chatgpt", "claude", "perplexity"]
   },
   "api": {
     "openapi": "openapi.json"

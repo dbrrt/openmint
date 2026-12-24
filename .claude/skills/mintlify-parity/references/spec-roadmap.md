@@ -36,28 +36,30 @@ Everything here must work from `openmint build` alone, with no server.
 - References: `navigation.md` (all), `docs-json.md` section 13.
 - Seed: `Support every navigation container (groups, pages, tabs, anchors, dropdowns, products, versions, languages, menu, global) with the documented nesting rules, defaults, hidden and searchable handling, path to URL mapping, active-element resolution, breadcrumbs and previous/next links.`
 - Checks: one fixture per row of the nesting matrix in section 4; a forbidden nesting is a validation error; a page listed in two places resolves as section 7 describes; switching version or language keeps the equivalent page when it exists.
-- Baseline: tabs, anchors, dropdowns, versions, languages, products, groups, `menu`, `expanded` and `root` are read by the config parser; `global`, `directory`, `basePath` and `align` are not mentioned anywhere. Whether the parsed ones follow the nesting and resolution rules is untested.
+- Baseline: tabs, anchors, dropdowns, versions, languages, products, groups, `menu`, `expanded` and `root` are read by the config parser; divisions nest (`languages` > `products` > `versions` > `tabs` > `dropdowns` or `menu`) and the active one is resolved at each level (`src/switchers.zig`). Only `global.anchors` is read from `global`; `directory`, `basePath` and `align` are not used, nor are the `banner`, `footer` and `navbar` of a language. A product `menu` is listed in the sidebar. Previous/next links cross divisions.
 
 ### A03 Pages and frontmatter
 
 - References: `pages.md` (all).
 - Seed: `Implement every page frontmatter key, the page modes, hidden/noindex/searchable visibility rules, .mintignore, snippets and imports, global variables, static files, redirects with wildcards, the custom 404 page and last-modified timestamps.`
 - Checks: one fixture page per frontmatter key in section 2; `parity_check.py --category frontmatter_keys`; redirect fixtures for exact, wildcard and loop cases.
-- Baseline: 14 of 27 keys. Missing: `iconType`, `noindex`, `searchable`, `boost`, `hideFooterPagination`, `related`, `hideApiMarker`, `contextual`, `keywords`, changelog keys.
+- Baseline: 20 of 27 keys. Missing: `noindex`, `searchable`, `boost`, `hideFooterPagination`, `related`, `hideApiMarker`, `keywords`.
 
 ### A04 Markdown and code blocks
 
 - References: `markdown-and-code.md` (all), `docs-json.md` section 11.
 - Seed: `Render the full content syntax: heading anchors and custom ids, GFM tables and task lists, links, images with zoom and dark/light variants, video and iframes, LaTeX, and fenced code with every meta option (title, icon, lines, highlight, focus, expandable, wrap, nocopy, inline, diff markers) plus the configurable highlighter themes.`
 - Checks: slug rules of section 1 on a table of headings; each fence option alone and combined; copying a diff block omits removed lines; `parity_check.py --category code_fence_options`.
-- Baseline: 7 of 12 fence options. Missing: `focus`, `nocopy`, `twoslash`, diff markers.
+- Baseline: 12 of 12 fence options are read, with tests. Math (KaTeX from a CDN, only on pages that use it), `<mark>`, image zoom and actions, video, silent loops and click-to-load embeds work. Deviations: `twoslash` is accepted but shows no type information; `<video>` keeps the browser's own controls. Missing: configurable highlighter themes, image optimisation and intrinsic dimensions.
 
 ### A05 Components
 
 - References: `components.md` (all), `markdown-and-code.md` sections 4, 7, 8, 14.
 - Seed: `Implement the complete built-in component set with every documented prop, default and interaction (tab and code-group sync, accordion deep links, step anchors, tooltips, tree, update, visibility, color, table, list, quote), emitting the public data-component-item hooks.`
 - Checks: one fixture per component covering each prop row; keyboard operation of tabs, accordions and tree; `parity_check.py --category components --category component_items`.
-- Baseline: 34 of 47 components; none of the 83 `data-component-item` hooks. Missing components: `Column`, `CodeBlock`, `MDX`, `FileTree`, `Visibility`, `List`, `Quote`, `Table` and its parts.
+- Baseline: 47 of 47 components with their `data-component-item` hooks, measured against the aspen v2 demo; `docs/components.mdx` and `docs/api/fields.mdx` are the visual fixtures. Missing hooks: `command-link-item` and `command-item-description` in search. `parity_check.py` also reports `changelog-*`, `docs-table-row-header` and `command-item`, which are emitted but not in the form it searches for. The version 1 names are handled too: `SnippetGroup` and `Param` are aliases, `GitHub` keeps its children, `ApiPlayground` and `Popup*` render nothing (all three warn).
+- Icons: Font Awesome Free, Lucide and Tabler are packed by `tools/icons.py` into `src/icons/` and embedded. `icons.library`, `iconType` (props and frontmatter) and the object form in `docs.json` work. Deviations: paid Font Awesome styles are drawn in the closest free one; a name the library lacks (paid icons) comes from another library; the default Font Awesome style is `solid`, while the demo sites load `regular`, which is mostly paid; an unknown name prints a warning.
+- Left: titles of typed callouts are English only; custom React components are not run.
 - Split if large: content components, API field components (`ParamField`, `ResponseField`, `Expandable`), layout components (`Panel`, `Columns`, `Frame`).
 
 ### A06 Theme engine and the public DOM contract
@@ -65,7 +67,10 @@ Everything here must work from `openmint build` alone, with no server.
 - References: `theming.md` sections 3 to 20 and 21.1.
 - Seed: `Build the theme engine: one page DOM carrying every data-layout-item hook and the html root state attributes, the colour model with generated gray scale and RGB-triplet variables, appearance modes, fonts, background, styling options, logo and favicon variants, and user custom CSS and JS loading.`
 - Checks: a golden test asserts each `data-layout-item` value appears where section 16 says; root attributes change with page state (TOC present, tabs present, banner dismissed); a user stylesheet written against Mintlify's selectors restyles the same regions; `parity_check.py --category layout_items --category html_root_state --category css_variables`.
-- Baseline: 0 of 91 layout hooks, 1 of 10 root attributes, 2 of 21 variables. This is the largest gap and the one custom CSS compatibility depends on.
+- Baseline: 67 of 91 layout hooks, 10 of 10 root attributes, 21 of 21 variables on version 2 (`src/document.zig`, `src/switchers.zig`, `src/extra_pages.zig`, tested in `src/pipeline.zig`). Colour variables are RGB triplets and the grays are computed from `colors.primary`. `background.color` and `background.image` work; `background.decoration` does not.
+- Not emitted: the 18 `assistant*` hooks and `text-selection` (hosted assistant), `narration-player` (paid narration), `login` and `logout` (need authentication), `page-feedback` and `feedback-form` (need a server to store votes). OpenMint leaves them out until an operator can configure the service behind them.
+- Deviations: `/search` is always built and the search dialog links to it when there are more than six results (upstream it is a dashboard switch, off by default); the search filters are always on; the 404 suggestions match words in titles, paths and descriptions, not meaning.
+- Left: user JS loading, `background.decoration`, the hooks on version 1 pages.
 
 ### A07 The nine themes
 
@@ -73,7 +78,8 @@ Everything here must work from `openmint build` alone, with no server.
 - Depends on: A06.
 - Seed: `Provide the nine themes (mint, maple, palm, willow, linden, almond, aspen, sequoia, luma) as token presets and layout switches over the shared DOM, matching the measured header height, tab placement, search placement, sidebar style, content width and corner radius of each.`
 - Checks: per theme, measure the rendered values in the section 21.2 table (header height, sidebar width, content column) within 2px at the 1376px viewport width they were measured at, in light and dark; switching `theme` changes no markup except root attributes.
-- Baseline: the nine names are accepted; `almond` version 1 follows the measured anatomy (`examples/almond`); the other presets do not.
+- Baseline: all nine follow the measured anatomy on theme version 2. `src/themes.zig` holds the placement of tabs, search, links, CTA, theme button, logo and switchers plus the default fonts; `src/site/themes/<name>.css` holds sizes and colours and is appended to `v2.css`, so a site ships only its own theme. Header height, sidebar width and content column were compared with the public demos at 1376px and are within 2px. On version 1 only `almond` follows its measured layout (`examples/almond`).
+- Deviations: switching `theme` also moves parts of the markup between the navbar, tab row and sidebar (the demos do the same), so the "root attributes only" check does not hold; the hooks stay the same. Dark `sequoia` and `luma` are derived from the other themes, because their demos stay light. Tabs on `mint` (row under the navbar) and `almond` (pills in the header) are our choice, as neither demo has any. Geist Mono replaces Paper Mono, which is not on Google Fonts. Not done: the breadcrumb bar of `linden` on tablets, the full-width footer of `sequoia`, the sidebar toggle of `almond`.
 
 ### A08 API reference and playground
 
@@ -95,7 +101,9 @@ Everything here must work from `openmint build` alone, with no server.
 - References: `ai-search-seo.md` sections 1 and 3, `docs-json.md` sections 18 and 25.
 - Seed: `Emit llms.txt and llms-full.txt in the documented format, a Markdown version of every page at its .md URL, the .well-known aliases, skill.md, and the contextual menu with every built-in option and custom options.`
 - Checks: `llms.txt` structure matches section 1 line by line for a fixture site; `<page>.md` returns the source with components resolved as documented; `parity_check.py --category served_paths --category contextual_options`.
-- Baseline: 7 of 16 served paths, 1 of 17 contextual options.
+- Baseline: 7 of 16 served paths, 6 of 17 contextual options work. Components and HTML in the `.md` pages are converted as section 1.7 describes (`src/export.zig`), and links to navigation pages point at their `.md` address, root-relative as upstream does for self-hosted sites.
+- Deviations: `Tree.Folder` and `Tree.File` become a nested list instead of a flat run of bold names, so the hierarchy survives; `iframe`, `video` and `audio` become a link.
+- Left: `llms-full.txt`, `.well-known` aliases, `skill.md`, `markdown.instructions`, the spec at the end of API pages, the attribution line.
 
 ### A11 SEO and social previews
 
@@ -108,6 +116,9 @@ Everything here must work from `openmint build` alone, with no server.
 - References: `pages.md` section 11, `components.md` section 27.
 - Seed: `Support changelog pages: Update entries with labels, tags and anchors, tag filters with any/all matching, pagination, and an RSS feed at the page URL plus /rss.xml.`
 - Checks: feed validates as RSS 2.0; filter and pagination behaviour of section 11.
+- Baseline: labels in the table of contents, month grouping, the toolbar (search, tag, version, month, jump list), `?tags=` and `?month=`, `updatesPerPage`, `filterTagMatch`, the feed (`src/feed.zig`), the `rss` prop and the `rss: true` button work.
+- Deviations: an entry is dated by `rss.date`, then by its label, and has no `pubDate` otherwise (upstream reads Git history). Feed links are absolute only when `seo.metatags.canonical` is set. Paging needs JavaScript; without it every update shows.
+- Left: labels with month names in other languages.
 
 ### A13 Localisation
 

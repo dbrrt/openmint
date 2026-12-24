@@ -2,7 +2,8 @@
 #   process-compose up          (TUI)     process-compose up -t=false   (plain logs)
 # Site:       http://127.0.0.1:3100   (docs/ rebuilt when sources change)
 # Dashboard:  http://127.0.0.1:4100
-# Control API defaults to :8080; pick another with `process-compose up -p 18181`.
+# Control API: `just` uses :18181 (override with PC_PORT_NUM). Running process-compose
+# directly defaults to :8080; pick another with `process-compose up -p 18181`.
 version: "0.5"
 
 processes:

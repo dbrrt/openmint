@@ -1,0 +1,10 @@
+/* aspen: wide frame, header search, brand line under the current tab. */
+:root { --frame: 1472px; --search: 384px; --eyebrow: var(--brand); --label: var(--strong); --label-size: 14px; --label-weight: 500; --group-gap: 12px; }
+@media (min-width: 1024px) {
+  :root { --edge: 36px; }
+  .frame-app { padding-left: 20px; }
+  .sidebar { border-right: 1px solid var(--border); }
+  .side-scroll { padding: 20px 20px 24px 8px; }
+  [data-sidebar-section="items"] > .nav-children > * + .nav-group { padding-top: 12px; border-top: 1px solid var(--border); }
+  .toc { padding: 40px 36px 24px 20px; }
+}

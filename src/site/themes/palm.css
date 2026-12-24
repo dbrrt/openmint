@@ -1,0 +1,18 @@
+/* palm: gray header above a ruled sidebar that ends in the theme button. */
+:root { --logo: 24px; --eyebrow: var(--brand); --label: var(--strong); --label-weight: 500; --label-height: 32px; --group-gap: 16px; }
+.topbar { background: var(--sunken); }
+.dark .topbar { background: var(--raised); }
+.search-btn { background: var(--raised); box-shadow: var(--card-shadow); }
+@supports (color: oklch(from red l c h)) {
+  :root { --tint: oklch(from var(--brand-base) .955 calc(min(c, .12) * .5) h); }
+  :root.dark { --tint: oklch(from var(--brand-base) .29 calc(min(c, .12) * .6) h); }
+}
+@media (min-width: 1024px) {
+  :root { --edge: 24px; }
+  .tabs-row { padding: 0 12px; }
+  .tabs-row > .nav-tabs { padding: 0; }
+  .sidebar { border-right: 1px solid var(--border); }
+  .side-scroll { padding: 14px 12px 24px; }
+  .side-foot { display: flex; justify-content: flex-end; padding: 8px 11px 10px; border-top: 1px solid var(--border); }
+  .toc { padding-right: 36px; }
+}

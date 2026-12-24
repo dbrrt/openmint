@@ -22,6 +22,6 @@
 - [x] T012 CLI checks: `$ref` split builds; `mint.json` only stops with the message; a broken config reports path and accepted values for every mistake
 - [x] T013 Reconcile key paths with `schema_keys.py --paths` (see plan)
 - [x] T014 `parity_check.py`: docs_json_keys 84 to 135 of 139, required total 226 to 295 of 507
-- [ ] T015 Add a `mint.json` test in `pipeline.zig` using a temp directory (PC-134 is only checked by hand)
+- [x] T015 Add a `mint.json` test in `pipeline.zig` using a temp directory (PC-134)
 - [ ] T016 Fixture files under a `tests/` directory for the invalid-config families (the tests are currently inline)
 - [x] T017 Update the "Baseline" line of A01 in `references/spec-roadmap.md`

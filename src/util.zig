@@ -106,6 +106,7 @@ pub fn contentType(path: []const u8) []const u8 {
     if (eql(ext, ".ico")) return "image/x-icon";
     if (eql(ext, ".pdf")) return "application/pdf";
     if (eql(ext, ".txt") or eql(ext, ".md")) return "text/plain; charset=utf-8";
+    if (eql(ext, ".xml")) return "application/xml; charset=utf-8";
     if (eql(ext, ".woff2")) return "font/woff2";
     if (eql(ext, ".woff")) return "font/woff";
     if (eql(ext, ".ttf")) return "font/ttf";
@@ -118,9 +119,9 @@ pub fn contentType(path: []const u8) []const u8 {
 pub fn isAssetExt(path: []const u8) bool {
     const ext = std.fs.path.extension(path);
     const known = [_][]const u8{
-        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".pdf",
-        ".txt", ".mp4",  ".webm", ".woff", ".woff2", ".ttf", ".otf", ".css",
-        ".js",  ".map",  ".json", ".yml",  ".yaml", ".xml", ".csv",
+        ".png", ".jpg", ".jpeg", ".gif",  ".webp",  ".svg", ".ico", ".pdf",
+        ".txt", ".mp4", ".webm", ".woff", ".woff2", ".ttf", ".otf", ".css",
+        ".js",  ".map", ".json", ".yml",  ".yaml",  ".xml", ".csv",
     };
     for (known) |k| if (eqlIgnore(ext, k)) return true;
     return false;
@@ -218,6 +219,20 @@ pub fn stripExt(path: []const u8) []const u8 {
     if (ends(path, ".mdx")) return path[0 .. path.len - 4];
     if (ends(path, ".md")) return path[0 .. path.len - 3];
     return path;
+}
+
+/// `#rgb` or `#rrggbb` as three bytes.
+pub fn hexRgb(text: []const u8) ?[3]u8 {
+    if (text.len == 0 or text[0] != '#') return null;
+    const digits = text[1..];
+    if (digits.len != 3 and digits.len != 6) return null;
+    var out: [3]u8 = undefined;
+    const step = digits.len / 3;
+    for (&out, 0..) |*channel, i| {
+        const value = std.fmt.parseInt(u8, digits[i * step ..][0..step], 16) catch return null;
+        channel.* = if (step == 1) value * 17 else value;
+    }
+    return out;
 }
 
 pub fn themeAccent(theme: []const u8) struct { primary: []const u8, light: []const u8, radius: []const u8, serif: bool } {

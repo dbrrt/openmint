@@ -1,0 +1,53 @@
+/* maple: sidebar, navbar and contents are separate cards floating over the page. */
+:root { --logo: 24px; --r-sm: 6px; --r: 8px; --r-lg: 10px; --r-xl: 12px; --container-column: 44rem; --header-line: 0px;
+  --eyebrow: var(--brand); --label: var(--strong); --label-weight: 500; --label-height: 32px; --group-gap: 16px; }
+:root[data-tabs] { --tab-row: 0px; }
+@supports (color: oklch(from red l c h)) {
+  :root { --tint: oklch(from var(--brand-base) .96 calc(min(c, .15) * .15) h); }
+  :root.dark { --tint: oklch(from var(--brand-base) .27 calc(min(c, .15) * .5) h); }
+}
+.cta { background: var(--strong); color: var(--bg); }
+.cta:hover { background: color-mix(in srgb, var(--strong) 88%, var(--bg)); }
+.eyebrow { margin-bottom: 12px; font: 500 14px/20px var(--font); }
+.lede { margin-top: 12px; }
+.topbar { background: var(--bg); }
+.navbar-row { border-radius: 14px; background: var(--surface); box-shadow: var(--card-shadow); }
+@media (min-width: 1024px) {
+  :root { --navbar-height: 64px; --sidebar-width: 272px; --rail-width: 252px; }
+  .prose { padding-top: 32px; }
+  .site-header { pointer-events: none; }
+  .site-header > * { pointer-events: auto; }
+  .topbar { margin: 0 276px 0 284px; padding: 20px 0 0 24px; }
+  .navbar-row { display: flex; gap: 8px; width: fit-content; min-width: min(100%, 777px); max-width: 100%; height: 44px; padding: 0 6px; }
+  .navbar-row .search-btn { flex: 0 1000 240px; min-width: 140px; }
+  .navbar-row > .nav-tabs { flex: 0 1 auto; padding: 0 4px; }
+  /* Links claim no room of their own, so they fold before the tabs do. */
+  .navbar-end { flex: 1 1 0; min-width: min-content; }
+  .navbar-end > .nav-links { flex: 1; width: 0; justify-content: flex-end; }
+  [data-layout-item="more-menu"] svg { transform: rotate(90deg); }
+  body:not(.solo-page) .navbar-start { display: none; }
+  .solo-page .topbar { margin: 0; padding-inline: 12px; }
+  .solo-page .navbar-row { width: auto; }
+  .sidebar { z-index: 31; top: calc(var(--top) + 12px); height: calc(100vh - var(--top) - 24px); margin: calc(12px - var(--header-height)) 0 12px 12px; border-radius: 10px; background: var(--surface); box-shadow: var(--card-shadow); }
+  .side-top { padding: 10px 10px 8px 20px; }
+  .side-scroll { padding: 2px 12px 16px; }
+  .toc { z-index: 31; top: calc(var(--top) + 12px); max-height: calc(100vh - var(--top) - 24px); margin: calc(12px - var(--header-height)) 12px 0 0; padding: 16px; border-radius: 10px; background: var(--surface); box-shadow: var(--card-shadow); }
+  .toc p { margin: 0 0 8px; padding-left: 22px; color: var(--text); font-size: 13px; }
+  .toc a { padding: 4px 4px 4px 22px; border: 0; font-size: 13px; }
+  .toc a.h3 { padding-left: 34px; }
+  .toc a::before, .toc a.is-active::before { content: ""; position: absolute; z-index: 1; left: 3px; top: 11px; bottom: auto; width: 7px; height: 7px; border: 1px solid var(--faint); border-radius: 50%; background: var(--surface); }
+  .toc a.is-active::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .toc a + a::after { content: ""; position: absolute; left: 6px; top: -10px; width: 1px; height: 21px; background: var(--border); }
+  .rail { padding-top: 32px; }
+}
+@media (max-width: 1023px) {
+  :root { --navbar-height: 64px; }
+  .topbar { padding: 8px; }
+  .navbar-row > .nav-tabs { display: none; }
+  .navbar-row { height: 48px; padding: 0 8px 0 12px; }
+}
+@media (min-width: 1600px) { .navbar-row { min-width: min(100%, 914px); } }
+@media (min-width: 1024px) and (max-width: 1160px) {
+  .navbar-row .search-btn { min-width: 92px; }
+  .navbar-row .search-btn kbd { display: none; }
+}

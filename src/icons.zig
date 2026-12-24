@@ -7,6 +7,7 @@ fn wrap(comptime body: []const u8) []const u8 {
 
 const table = std.StaticStringMap([]const u8).initComptime(.{
     .{ "rocket", wrap("<path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z\"/><path d=\"m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0\"/><path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/>") },
+    .{ "pause", wrap("<rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/>") },
     .{ "book", wrap("<path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/>") },
     .{ "book-open", wrap("<path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>") },
     .{ "pencil", wrap("<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z\"/>") },
@@ -20,6 +21,7 @@ const table = std.StaticStringMap([]const u8).initComptime(.{
     .{ "sun", wrap("<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>") },
     .{ "moon", wrap("<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>") },
     .{ "menu", wrap("<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>") },
+    .{ "ellipsis", wrap("<circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/>") },
     .{ "x", wrap("<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>") },
     .{ "check", wrap("<path d=\"M20 6 9 17l-5-5\"/>") },
     .{ "info", wrap("<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>") },
@@ -82,6 +84,27 @@ const table = std.StaticStringMap([]const u8).initComptime(.{
     .{ "microchip", wrap("<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/><rect x=\"10\" y=\"10\" width=\"4\" height=\"4\"/><path d=\"M9 3v3\"/><path d=\"M15 3v3\"/><path d=\"M9 18v3\"/><path d=\"M15 18v3\"/><path d=\"M3 9h3\"/><path d=\"M3 15h3\"/><path d=\"M18 9h3\"/><path d=\"M18 15h3\"/>") },
     .{ "linkedin", wrap("<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M8 11v6\"/><path d=\"M8 7.500v.01\"/><path d=\"M12 17v-6\"/><path d=\"M12 13.500a2.500 2.500 0 0 1 5 0V17\"/>") },
     .{ "x-twitter", wrap("<path d=\"M4 4l12 16h4L8 4Z\"/><path d=\"M4 20l6.500-7\"/><path d=\"M20 4l-6.500 7\"/>") },
+    .{ "clipboard", wrap("<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/>") },
+    .{ "chevrons-up-down", wrap("<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>") },
+    .{ "arrow-up-right", wrap("<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>") },
+    .{ "arrow-left", wrap("<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>") },
+    .{ "folder-open", wrap("<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>") },
+    .{ "plus", wrap("<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>") },
+    .{ "zoom-in", wrap("<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.35-4.35\"/><path d=\"M11 8v6\"/><path d=\"M8 11h6\"/>") },
+    .{ "zoom-out", wrap("<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.35-4.35\"/><path d=\"M8 11h6\"/>") },
+    .{ "maximize", wrap("<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"M9 21H3v-6\"/><path d=\"m3 21 7-7\"/>") },
+    .{ "rss", wrap("<path d=\"M4 11a9 9 0 0 1 9 9\"/><path d=\"M4 4a16 16 0 0 1 16 16\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/>") },
+    .{ "filter", wrap("<path d=\"M3 6h18\"/><path d=\"M7 12h10\"/><path d=\"M10 18h4\"/>") },
+    .{ "circle-check", wrap("<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>") },
+    .{ "ban", wrap("<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.9 4.9 14.2 14.2\"/>") },
+    .{ "file-text", wrap("<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M8 13h8\"/><path d=\"M8 17h8\"/>") },
+    .{ "credit-card", wrap("<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><path d=\"M2 10h20\"/>") },
+    .{ "bell", wrap("<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>") },
+    .{ "contrast", wrap("<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3a9 9 0 0 1 0 18Z\" fill=\"currentColor\"/>") },
+    .{ "alert-info-fill", wrap("<rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"3\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 7h.01M12 11.5v5.5\" stroke=\"var(--glyph, #fff)\" stroke-width=\"2.5\"/>") },
+    .{ "alert-warning-fill", wrap("<rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"3\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M8 12h8\" stroke=\"var(--glyph, #fff)\" stroke-width=\"2.5\"/>") },
+    .{ "alert-check-fill", wrap("<rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"3\" fill=\"currentColor\" stroke=\"none\"/><path d=\"m7.500 12.500 3 3 6-6\" stroke=\"var(--glyph, #fff)\" stroke-width=\"2.5\"/>") },
+    .{ "alert-danger-fill", wrap("<rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"3\" fill=\"currentColor\" stroke=\"none\"/><path d=\"m8.500 8.500 7 7M15.500 8.500l-7 7\" stroke=\"var(--glyph, #fff)\" stroke-width=\"2.5\"/>") },
 });
 
 pub fn markup(name: []const u8) ?[]const u8 {
@@ -104,3 +127,225 @@ pub fn isIconName(name: []const u8) bool {
 }
 
 pub const fallback = wrap("<circle cx=\"12\" cy=\"12\" r=\"8\"/>");
+
+pub const Library = enum {
+    fontawesome,
+    lucide,
+    tabler,
+
+    pub fn parse(name: []const u8) ?Library {
+        return std.meta.stringToEnum(Library, name);
+    }
+};
+
+/// Packed by `tools/icons.py`, which describes the format.
+const packs = struct {
+    const fontawesome: []const u8 = @embedFile("icons/fontawesome.txt");
+    const lucide: []const u8 = @embedFile("icons/lucide.txt");
+    const tabler: []const u8 = @embedFile("icons/tabler.txt");
+};
+
+/// Goes into the stylesheet of every site, as the icon licenses ask for it.
+pub const credits = "/*! Icons: Font Awesome Free by Fonticons, Inc. (https://fontawesome.com/license/free, CC BY 4.0), Lucide (https://lucide.dev/license, ISC), Tabler Icons (https://tabler.io/icons, MIT) */\n";
+
+/// Finds the line of `key` in a pack, which is sorted in byte order.
+fn lookup(pack: []const u8, key: []const u8) ?[]const u8 {
+    var low: usize = 0;
+    var high: usize = pack.len;
+    while (low < high) {
+        const middle = low + (high - low) / 2;
+        const start = if (std.mem.findScalarLast(u8, pack[low..middle], '\n')) |n| low + n + 1 else low;
+        const end = std.mem.findScalarPos(u8, pack, start, '\n') orelse pack.len;
+        const line = pack[start..end];
+        const tab = std.mem.findScalar(u8, line, '\t') orelse return null;
+        switch (std.mem.order(u8, line[0..tab], key)) {
+            .eq => {
+                const value = line[tab + 1 ..];
+                // Another name of a picture; those never point at each other.
+                return if (value.len > 0 and value[0] == '=') lookup(pack, value[1..]) else value;
+            },
+            .lt => low = end + 1,
+            .gt => high = start,
+        }
+    }
+    return null;
+}
+
+const Error = std.mem.Allocator.Error;
+
+fn awesome(alloc: std.mem.Allocator, style: u8, name: []const u8) Error!?[]const u8 {
+    var buffer: [64]u8 = undefined;
+    const key = std.fmt.bufPrint(&buffer, "{c}/{s}", .{ style, name }) catch return null;
+    const found = lookup(packs.fontawesome, key) orelse return null;
+    const tab = std.mem.findScalar(u8, found, '\t') orelse return null;
+    // Some pictures reach a little past their view box.
+    return try std.fmt.allocPrint(alloc, "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {s}\" width=\"1em\" height=\"1em\" fill=\"currentColor\" overflow=\"visible\" aria-hidden=\"true\">{s}</svg>", .{ found[0..tab], found[tab + 1 ..] });
+}
+
+fn stroked(alloc: std.mem.Allocator, pack: []const u8, name: []const u8, filled: bool) Error!?[]const u8 {
+    const body = lookup(pack, name) orelse return null;
+    return try std.fmt.allocPrint(alloc, "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" {s} aria-hidden=\"true\">{s}</svg>", .{
+        if (filled) "fill=\"currentColor\"" else "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"",
+        body,
+    });
+}
+
+/// Font Awesome Free has the solid and brand styles and a part of the regular
+/// one. The paid styles become the free one that is closest.
+fn fromAwesome(alloc: std.mem.Allocator, name: []const u8, style: []const u8) Error!?[]const u8 {
+    const thin = util.ends(style, "regular") or util.ends(style, "light") or util.ends(style, "thin");
+    const order: []const u8 = if (util.eql(style, "brands")) "bsr" else if (thin) "rsb" else "srb";
+    for (order) |letter| if (try awesome(alloc, letter, name)) |svg| return svg;
+    return null;
+}
+
+fn fromLibrary(alloc: std.mem.Allocator, library: Library, name: []const u8, style: []const u8) Error!?[]const u8 {
+    return switch (library) {
+        .fontawesome => fromAwesome(alloc, name, style),
+        .lucide => stroked(alloc, packs.lucide, name, false),
+        .tabler => stroked(alloc, packs.tabler, name, util.ends(name, "-filled")),
+    };
+}
+
+/// The `<svg>` for an icon name. A name the chosen library lacks, such as a
+/// paid Font Awesome icon, is looked up in the other ones.
+pub fn find(alloc: std.mem.Allocator, library: Library, name: []const u8, style: []const u8) Error!?[]const u8 {
+    if (!isIconName(name)) return null;
+    if (try fromLibrary(alloc, library, name, style)) |svg| return svg;
+    for ([_]Library{ .lucide, .tabler, .fontawesome }) |other| {
+        if (other == library) continue;
+        if (try fromLibrary(alloc, other, name, style)) |svg| return svg;
+    }
+    return markup(name);
+}
+
+/// The icon of a `footer.socials` key or a `type` of a navbar link.
+pub fn social(alloc: std.mem.Allocator, key: []const u8) Error!?[]const u8 {
+    const name = if (util.eql(key, "x")) "x-twitter" else if (util.eql(key, "website")) "globe" else key;
+    return fromAwesome(alloc, name, "brands");
+}
+
+pub const Resolved = struct {
+    /// Something `write` accepts.
+    value: []const u8,
+    /// False for a name that no library has.
+    known: bool = true,
+};
+
+/// Reads the `icon` value an author wrote: a name, an emoji, a URL, a path, or an `<svg>`.
+pub fn resolve(alloc: std.mem.Allocator, library: Library, value: []const u8, style: []const u8) Error!Resolved {
+    if (util.starts(value, "<svg")) return .{ .value = try htmlSvg(alloc, value) };
+    if (isIconName(value)) {
+        if (try find(alloc, library, value, style)) |svg| return .{ .value = svg };
+        return .{ .value = value, .known = false };
+    }
+    // A path without the leading slash is still a file of the project.
+    if (util.isAssetExt(value) and value[0] != '/' and std.mem.find(u8, value, "://") == null) {
+        const path = if (util.starts(value, "./")) value[2..] else value;
+        return .{ .value = try std.fmt.allocPrint(alloc, "/{s}", .{path}) };
+    }
+    return .{ .value = value };
+}
+
+/// JSX spells SVG attributes in camel case and may put values in braces; HTML does neither.
+fn htmlSvg(alloc: std.mem.Allocator, svg: []const u8) Error![]const u8 {
+    const names = [_][2][]const u8{
+        .{ "className", "class" },                    .{ "strokeWidth", "stroke-width" },           .{ "strokeLinecap", "stroke-linecap" },
+        .{ "strokeLinejoin", "stroke-linejoin" },     .{ "strokeMiterlimit", "stroke-miterlimit" }, .{ "strokeDasharray", "stroke-dasharray" },
+        .{ "strokeDashoffset", "stroke-dashoffset" }, .{ "strokeOpacity", "stroke-opacity" },       .{ "fillRule", "fill-rule" },
+        .{ "fillOpacity", "fill-opacity" },           .{ "clipRule", "clip-rule" },                 .{ "clipPath", "clip-path" },
+        .{ "stopColor", "stop-color" },               .{ "stopOpacity", "stop-opacity" },
+    };
+    var out: std.ArrayList(u8) = .empty;
+    var i: usize = 0;
+    next: while (i < svg.len) {
+        if (i > 0 and std.ascii.isWhitespace(svg[i - 1])) for (names) |name| {
+            if (util.starts(svg[i..], name[0]) and util.starts(svg[i + name[0].len ..], "=")) {
+                try out.appendSlice(alloc, name[1]);
+                i += name[0].len;
+                continue :next;
+            }
+        };
+        if (util.starts(svg[i..], "={") and !util.starts(svg[i..], "={{")) if (std.mem.findScalarPos(u8, svg, i, '}')) |end| {
+            try out.print(alloc, "=\"{s}\"", .{std.mem.trim(u8, svg[i + 2 .. end], " \"'")});
+            i = end + 1;
+            continue;
+        };
+        try out.append(alloc, svg[i]);
+        i += 1;
+    }
+    return out.items;
+}
+
+/// Writes an icon from any of the forms the `icon` prop takes: a library name,
+/// an emoji, a URL, a project path, or an inline `<svg>` element.
+pub fn write(out: *std.ArrayList(u8), alloc: std.mem.Allocator, name: []const u8) std.mem.Allocator.Error!void {
+    if (markup(name)) |svg| return out.appendSlice(alloc, svg);
+    if (util.starts(name, "<svg")) return out.appendSlice(alloc, name);
+    if (util.starts(name, "/") or util.starts(name, "http://") or util.starts(name, "https://")) {
+        try out.appendSlice(alloc, "<img alt=\"\" src=\"");
+        try util.appendEscaped(out, alloc, name);
+        return out.appendSlice(alloc, "\">");
+    }
+    if (isIconName(name)) return out.appendSlice(alloc, fallback);
+    try util.appendEscaped(out, alloc, name);
+}
+
+/// The same, inside the box that sizes an icon.
+pub fn appendSpan(out: *std.ArrayList(u8), alloc: std.mem.Allocator, name: []const u8) std.mem.Allocator.Error!void {
+    try out.appendSlice(alloc, "<span class=\"ico\" aria-hidden=\"true\">");
+    try write(out, alloc, name);
+    try out.appendSlice(alloc, "</span>");
+}
+
+test "icon packs" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    // Every line can be found, so the packs are sorted the way the search expects.
+    for ([_][]const u8{ packs.fontawesome, packs.lucide, packs.tabler }) |pack| {
+        var lines = std.mem.tokenizeScalar(u8, pack, '\n');
+        while (lines.next()) |line| {
+            const key = line[0..std.mem.findScalar(u8, line, '\t').?];
+            const value = lookup(pack, key) orelse {
+                std.debug.print("not found: {s}\n", .{key});
+                return error.TestExpectedEqual;
+            };
+            try std.testing.expect(value.len > 0 and value[0] != '=');
+        }
+        for ([_][]const u8{ "", "0", "zzzz", "s/zzzz", "no-such-icon" }) |key| try std.testing.expect(lookup(pack, key) == null);
+    }
+    const Case = struct { Library, []const u8, []const u8 };
+    const solid = (try fromAwesome(arena, "bell", "")).?;
+    const regular = (try fromAwesome(arena, "bell", "regular")).?;
+    try std.testing.expect(!util.eql(solid, regular));
+    for ([_][]const u8{ "solid", "duotone", "sharp-solid", "sharp-duotone-solid" }) |style| try std.testing.expectEqualStrings(solid, (try find(arena, .fontawesome, "bell", style)).?);
+    for ([_][]const u8{ "light", "thin", "sharp-regular", "sharp-light" }) |style| try std.testing.expectEqualStrings(regular, (try find(arena, .fontawesome, "bell", style)).?);
+    // Regular rocket is a paid icon; github exists as a brand only; webhook is not free at all.
+    for ([_]Case{ .{ .fontawesome, "rocket", "regular" }, .{ .fontawesome, "github", "" }, .{ .fontawesome, "home", "" } }) |case| {
+        try std.testing.expect(std.mem.find(u8, (try find(arena, case[0], case[1], case[2])).?, "overflow") != null);
+    }
+    for ([_]Case{ .{ .fontawesome, "webhook", "" }, .{ .lucide, "rocket", "solid" }, .{ .tabler, "rocket", "" } }) |case| {
+        try std.testing.expect(std.mem.find(u8, (try find(arena, case[0], case[1], case[2])).?, "stroke=") != null);
+    }
+    try std.testing.expect(std.mem.find(u8, (try find(arena, .tabler, "star-filled", "")).?, "stroke=") == null);
+    try std.testing.expect(!util.eql((try find(arena, .lucide, "rocket", "")).?, (try find(arena, .tabler, "rocket", "")).?));
+    for ([_][]const u8{ "x", "website", "facebook", "youtube", "discord", "slack", "github", "linkedin", "instagram", "hacker-news", "medium", "telegram", "twitter", "x-twitter", "earth-americas", "bluesky", "threads", "reddit", "podcast" }) |key| {
+        try std.testing.expect(try social(arena, key) != null);
+    }
+}
+
+test "icon values" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    try std.testing.expect(!(try resolve(arena, .fontawesome, "no-such-icon", "")).known);
+    for ([_][2][]const u8{
+        .{ "images/a.svg", "/images/a.svg" },
+        .{ "./a.png", "/a.png" },
+        .{ "/a.svg", "/a.svg" },
+        .{ "https://e.test/a.svg", "https://e.test/a.svg" },
+        .{ "🚀", "🚀" },
+        .{ "<svg strokeWidth={2} fillRule=\"evenodd\"><path d=\"M0 0\" strokeLinecap=\"round\"/></svg>", "<svg stroke-width=\"2\" fill-rule=\"evenodd\"><path d=\"M0 0\" stroke-linecap=\"round\"/></svg>" },
+    }) |case| try std.testing.expectEqualStrings(case[1], (try resolve(arena, .fontawesome, case[0], "")).value);
+}
