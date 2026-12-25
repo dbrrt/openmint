@@ -15,7 +15,7 @@ Each operation and webhook becomes a page with its parameters, body and response
 
 ## Add a spec
 
-Set `openapi` on a tab or a group, or `api.openapi` for the whole site. The file is OpenAPI 3, in JSON or YAML, inside the docs folder:
+Set `openapi` on a tab or a group, or `api.openapi` for the whole site. The file is OpenAPI 3 or Swagger 2.0, in JSON or YAML. It is in the docs folder or at a public `https://` address:
 
 ```json
 { "tab": "API", "openapi": "openapi.yaml" }
@@ -71,5 +71,5 @@ Without a server in the spec, there is nowhere to send a request, so the page ha
 | `x-group` | Tag | Name of the group in the sidebar |
 
 <Note>
-  OpenMint does not read Swagger 2.0, specs at a web address, overlays, AsyncAPI or GraphQL.
+  OpenMint does not read overlays, AsyncAPI or GraphQL. A spec at a web address is downloaded on every build, so a change there shows up after the next one. `openmint dev` keeps it for five minutes.
 </Note>
