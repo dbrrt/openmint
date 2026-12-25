@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/dbrrt/openmint/actions/workflows/ci.yml?query=branch%3Amain"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/dbrrt/openmint/ci.yml?branch=main&amp;label=tests" /></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" /></a>
   <a href="https://ziglang.org/download/"><img alt="Zig 0.16" src="https://img.shields.io/badge/zig-0.16-f7a41d.svg" /></a>
 </p>
