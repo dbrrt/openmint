@@ -3,7 +3,59 @@ const util = @import("../util.zig");
 const http = @import("http.zig");
 const projects = @import("projects.zig");
 
+/// Sites share the dashboard's address, and the scripts of a project must not
+/// act as the person signed in. The sandbox gives every page an origin of its
+/// own; the second header lets that origin read the site's own files.
+const isolation = [_]http.Header{
+    .{ .name = "content-security-policy", .value = "sandbox allow-scripts allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox" },
+    .{ .name = "access-control-allow-origin", .value = "*" },
+};
+
 pub fn serve(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, catalog: *projects.Catalog, path: []const u8) !http.Outgoing {
+    var out = try find(io, gpa, arena, catalog, path);
+    const rest = path["/sites/".len..];
+    const slug = rest[0 .. std.mem.findScalar(u8, rest, '/') orelse rest.len];
+    if (projects.validSlug(slug)) {
+        const base = try std.fmt.allocPrint(arena, "/sites/{s}", .{slug});
+        if (util.starts(out.content_type, "text/html")) out.body = try moveHtml(arena, out.body, base);
+        if (util.starts(out.content_type, "text/css")) out.body = try prefix(arena, out.body, &.{ "url(/", "url(\"/", "url('/" }, base);
+    }
+    out.headers = &isolation;
+    return out;
+}
+
+/// Sites are built for the root of a host. Here they are in a folder, so
+/// addresses that start with `/` get it in front, and the site's script is told.
+fn moveHtml(arena: std.mem.Allocator, html: []const u8, base: []const u8) ![]const u8 {
+    const moved = try prefix(arena, html, &.{ " href=\"/", " src=\"/", " srcset=\"/", " poster=\"/", " data-markdown=\"/", " content=\"0;url=/", " content=\"0; url=/" }, base);
+    const at = std.mem.find(u8, moved, "<html ") orelse return moved;
+    const cut = at + "<html ".len;
+    return std.fmt.allocPrint(arena, "{s}data-base=\"{s}\" {s}", .{ moved[0..cut], base, moved[cut..] });
+}
+
+/// Puts `base` before the slash that ends each marker. `//host` stays as it is.
+fn prefix(arena: std.mem.Allocator, text: []const u8, markers: []const []const u8, base: []const u8) ![]const u8 {
+    var out: std.ArrayList(u8) = .empty;
+    var from: usize = 0;
+    var i: usize = 0;
+    while (i < text.len) : (i += 1) {
+        if (text[i] != ' ' and text[i] != 'u') continue;
+        for (markers) |marker| {
+            if (!util.starts(text[i..], marker)) continue;
+            const slash = i + marker.len - 1;
+            if (slash + 1 < text.len and text[slash + 1] == '/') break;
+            try out.appendSlice(arena, text[from..slash]);
+            try out.appendSlice(arena, base);
+            from = slash;
+            i = slash;
+            break;
+        }
+    }
+    try out.appendSlice(arena, text[from..]);
+    return out.items;
+}
+
+fn find(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, catalog: *projects.Catalog, path: []const u8) !http.Outgoing {
     const rest = path["/sites/".len..];
     const slash = std.mem.indexOfScalar(u8, rest, '/') orelse rest.len;
     const slug = rest[0..slash];
@@ -68,6 +120,16 @@ fn tmpPath(gpa: std.mem.Allocator, io: std.Io, tmp: *std.testing.TmpDir) ![]u8 {
     return std.fs.path.join(gpa, &.{ cwd, ".zig-cache", "tmp", &tmp.sub_path });
 }
 
+test "root addresses move into the folder of the site" {
+    var arena_impl = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_impl.deinit();
+    const arena = arena_impl.allocator();
+    try std.testing.expectEqualStrings(
+        "<html data-base=\"/sites/a\" lang=\"en\"><a href=\"/sites/a/x/\"><a href=\"//cdn.test/x\"><a href=\"#top\"><img src=\"/sites/a/i.png\"><code>href=&quot;/x</code>",
+        try moveHtml(arena, "<html lang=\"en\"><a href=\"/x/\"><a href=\"//cdn.test/x\"><a href=\"#top\"><img src=\"/i.png\"><code>href=&quot;/x</code>", "/sites/a"),
+    );
+}
+
 test "live site serves index, redirect, markdown and 404" {
     const gpa = std.testing.allocator;
     const io = std.testing.io;
@@ -110,10 +172,13 @@ test "live site serves index, redirect, markdown and 404" {
     const home = try serve(io, gpa, arena, &catalog, "/sites/sample/");
     try std.testing.expectEqual(std.http.Status.ok, home.status);
     try std.testing.expect(std.mem.find(u8, home.body, "Hello") != null);
+    try std.testing.expectEqualStrings("content-security-policy", home.headers[0].name);
+    try std.testing.expect(std.mem.find(u8, home.headers[0].value, "allow-same-origin") == null);
 
     const redirect = try serve(io, gpa, arena, &catalog, "/sites/sample/old");
     try std.testing.expectEqual(std.http.Status.ok, redirect.status);
     try std.testing.expect(std.mem.find(u8, redirect.body, "Redirect") != null);
+    try std.testing.expect(std.mem.find(u8, redirect.body, "url=/sites/sample/") != null);
 
     const markdown = try serve(io, gpa, arena, &catalog, "/sites/sample/index.md");
     try std.testing.expectEqual(std.http.Status.ok, markdown.status);

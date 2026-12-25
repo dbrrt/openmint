@@ -117,6 +117,8 @@ pub const Config = struct {
     font_heading: ?[]const u8 = null,
     /// Site-relative paths of the author's `.css` files, in load order.
     stylesheets: []const []const u8 = &.{},
+    /// The author's `.js` files, likewise.
+    scripts: []const []const u8 = &.{},
     diagnostics: []Diagnostic,
     /// The assembled docs.json after `$ref` resolution; read values and
     /// documented defaults through `get`.

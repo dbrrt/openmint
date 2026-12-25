@@ -22,6 +22,8 @@ test {
     _ = @import("glob.zig");
     _ = @import("frontmatter.zig");
     _ = @import("yaml.zig");
+    _ = @import("swagger.zig");
+    _ = @import("remote.zig");
     _ = @import("visibility_test.zig");
     _ = @import("api_test.zig");
     _ = @import("search_index.zig");

@@ -168,7 +168,13 @@ pub fn render(arena: std.mem.Allocator, cfg: config.Config, current: Page, pages
         );
     }
     try mathScript(&html, arena, cfg, current);
-    try html.appendSlice(arena, "<script src=\"/assets/site.js\"></script>\n</body>\n</html>\n");
+    try html.appendSlice(arena, "<script src=\"/assets/site.js\"></script>\n");
+    for (cfg.scripts) |script| {
+        try html.appendSlice(arena, "<script src=\"/");
+        try util.appendEscaped(&html, arena, script);
+        try html.appendSlice(arena, "\"></script>\n");
+    }
+    try html.appendSlice(arena, "</body>\n</html>\n");
     return html.items;
 }
 

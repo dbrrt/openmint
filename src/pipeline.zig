@@ -6,6 +6,7 @@ const markdown = @import("markdown.zig");
 const exporter = @import("export.zig");
 const feed = @import("feed.zig");
 const openapi = @import("openapi.zig");
+const remote = @import("remote.zig");
 const document = @import("document.zig");
 const extra_pages = @import("extra_pages.zig");
 const discovery = @import("discovery.zig");
@@ -96,6 +97,11 @@ pub fn sourceStamp(io: std.Io, gpa: std.mem.Allocator, root: []const u8) !u64 {
 }
 
 pub fn build(io: std.Io, gpa: std.mem.Allocator, root: []const u8, dev: bool) !*Site {
+    return buildCached(io, gpa, root, dev, null);
+}
+
+/// `build` for a server that builds often: `downloads` keeps remote files.
+pub fn buildCached(io: std.Io, gpa: std.mem.Allocator, root: []const u8, dev: bool, downloads: ?*remote.Cache) !*Site {
     const site = try gpa.create(Site);
     errdefer gpa.destroy(site);
     const arena_impl = try gpa.create(std.heap.ArenaAllocator);
@@ -148,6 +154,7 @@ pub fn build(io: std.Io, gpa: std.mem.Allocator, root: []const u8, dev: bool) !*
         .paths = std.StringHashMap(usize).init(arena),
         .ignore = try glob.Ignore.load(io, arena, root),
         .dev = dev,
+        .downloads = downloads,
     };
     builder.snippets = try loadSnippets(&builder);
     try loadSpecs(&builder, cfg.nav);
@@ -160,7 +167,8 @@ pub fn build(io: std.Io, gpa: std.mem.Allocator, root: []const u8, dev: bool) !*
     try linkNeighbors(&builder);
     try checkLinks(&builder);
     try copyAssets(&builder, site);
-    cfg.stylesheets = try stylesheets(arena, site);
+    cfg.stylesheets = try filesEnding(arena, site, ".css");
+    cfg.scripts = try filesEnding(arena, site, ".js");
 
     const instructions = try discovery.instructions(arena, cfg);
     for (builder.pages.items) |*page| {
@@ -235,6 +243,7 @@ const Builder = struct {
     /// Found when a page first asks for them.
     spec_files: ?[]const []const u8 = null,
     dev: bool,
+    downloads: ?*remote.Cache,
 
     fn diag(self: *Builder, severity: config.Severity, rule: []const u8, file: []const u8, comptime fmt: []const u8, args: anytype) !void {
         try self.diags.append(self.arena, .{
@@ -322,7 +331,7 @@ const Loaded = struct { value: std.json.Value, ops: []const openapi.Operation };
 fn ensureSpec(self: *Builder, path: []const u8) !void {
     if (self.specs.contains(path)) return;
     var failure: openapi.Failure = .{};
-    if (openapi.load(self.arena, self.io, self.root, path, &failure)) |value| {
+    if (openapi.load(self.arena, self.io, self.root, path, self.downloads, &failure)) |value| {
         try self.specs.put(path, .{ .value = value, .ops = try openapi.collect(self.arena, value) });
     } else |err| {
         if (err == error.OutOfMemory) return err;
@@ -563,7 +572,8 @@ fn operationFor(self: *Builder, reference: []const u8, file: []const u8) !?Bound
         return null;
     };
     const wanted = std.mem.trimStart(u8, ref.file, "/");
-    for (try specFiles(self)) |source| {
+    const sources: []const []const u8 = if (remote.isAddress(wanted)) &.{wanted} else try specFiles(self);
+    for (sources) |source| {
         // A file may be named by its path or by its name alone.
         if (wanted.len > 0 and !util.eql(wanted, source) and !util.eql(wanted, std.fs.path.stem(source)) and !util.eql(wanted, std.fs.path.basename(source))) continue;
         try ensureSpec(self, source);
@@ -587,15 +597,25 @@ fn specFiles(self: *Builder) ![]const []const u8 {
         const json = util.ends(entry.path, ".json");
         if (!json and !util.ends(entry.path, ".yaml") and !util.ends(entry.path, ".yml")) continue;
         const text = util.readAll(self.io, self.arena, try util.join(self.arena, &.{ self.root, entry.path })) catch continue;
-        const key = if (json) "\"openapi\"" else "openapi:";
-        const at = std.mem.find(u8, text, key) orelse continue;
-        if (!json and at > 0 and text[at - 1] != '\n') continue;
+        if (!hasKey(text, "openapi", json) and !(hasKey(text, "swagger", json) and std.mem.find(u8, text, "2.0") != null)) continue;
         if (util.eql(entry.path, "docs.json")) continue;
         try out.append(self.arena, try self.arena.dupe(u8, entry.path));
     }
     std.mem.sort([]const u8, out.items, {}, lessThan);
+    // Then the downloaded ones that the navigation names.
+    const local = out.items.len;
+    var known = self.specs.keyIterator();
+    while (known.next()) |key| if (remote.isAddress(key.*)) try out.append(self.arena, key.*);
+    std.mem.sort([]const u8, out.items[local..], {}, lessThan);
     self.spec_files = out.items;
     return out.items;
+}
+
+/// Whether the file seems to have this key at its top level.
+fn hasKey(text: []const u8, comptime key: []const u8, json: bool) bool {
+    if (json) return std.mem.find(u8, text, "\"" ++ key ++ "\"") != null;
+    const at = std.mem.find(u8, text, key ++ ":") orelse return false;
+    return at == 0 or text[at - 1] == '\n';
 }
 
 /// Puts the reference below the text of the page.
@@ -1039,12 +1059,12 @@ fn copyAssets(self: *Builder, site: *Site) !void {
     }
 }
 
-/// Every `.css` file in the project loads on every page, after the theme.
+/// Every `.css` and `.js` file in the project loads on every page, after ours.
 /// Mintlify does not document an order, so paths are sorted to keep builds stable.
-fn stylesheets(arena: std.mem.Allocator, site: *Site) ![]const []const u8 {
+fn filesEnding(arena: std.mem.Allocator, site: *Site, extension: []const u8) ![]const []const u8 {
     var out: std.ArrayList([]const u8) = .empty;
     var it = site.files.keyIterator();
-    while (it.next()) |key| if (util.ends(key.*, ".css")) try out.append(arena, key.*);
+    while (it.next()) |key| if (util.ends(key.*, extension)) try out.append(arena, key.*);
     std.mem.sort([]const u8, out.items, {}, lessThan);
     return out.items;
 }
