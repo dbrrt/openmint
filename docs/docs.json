@@ -9,7 +9,7 @@
     "light": "#3EE0A0"
   },
   "icons": { "library": "lucide" },
-  "logo": "/logo.svg",
+  "logo": { "light": "/logo/light.svg", "dark": "/logo/dark.svg" },
   "favicon": "/logo.svg",
   "banner": {
     "content": "OpenMint reads a Mintlify-style `docs.json` and MDX, then writes a static site.",

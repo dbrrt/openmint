@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" alt="" width="90" height="90" /></p>
+
 <h1 align="center">OpenMint</h1>
 
 <p align="center">
