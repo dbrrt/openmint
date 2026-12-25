@@ -95,9 +95,8 @@ openmint dev path/to/docs
 
 OpenMint is at version 0.1.0 and does not cover everything yet. The main gaps:
 
-- OpenAPI specs must be files in the docs folder. Swagger 2.0, web addresses, overlays, AsyncAPI and GraphQL are not supported.
+- API pages come from OpenAPI 3 and Swagger 2.0. Overlays, AsyncAPI and GraphQL are not supported.
 - Custom React components are not run.
-- Custom JavaScript files are not loaded.
 - Paid Font Awesome styles are drawn in the closest free style.
 - With theme version 1, only `almond` has its own layout.
 

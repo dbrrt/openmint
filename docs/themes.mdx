@@ -47,6 +47,8 @@ A string logo is used in both themes. `fonts.heading` and `fonts.body` can name 
 
 Every `.css` file in the docs folder loads on every page, after the theme. Target the `data-layout-item` attributes, such as `[data-layout-item="sidebar"]`.
 
+Every `.js` file in the docs folder loads on every page too, after OpenMint's own script. Use `window.mintlify.navigate("/quickstart")` to open another page. Files in a folder named `src`, `dist` or `node_modules` are left out, and so is everything in `.mintignore`.
+
 Colours are variables that hold three numbers, so they work with opacity: `rgb(var(--primary) / 20%)`. Use `--primary`, `--primary-light`, `--primary-dark`, `--gray-50` to `--gray-950`, `--background-light` and `--background-dark`.
 
 The site in `examples/almond` sets `"theme": "almond"` with `"version": 1` and adds a small `styles.css`.

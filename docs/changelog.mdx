@@ -9,6 +9,12 @@ rss: true
 
   `omint` checks pages, links and contrast, fixes simple mistakes, and exports the site as a zip archive. Without a command it opens a [terminal UI](/cli#terminal-ui).
 
+  ## Swagger 2.0, remote specs and your own scripts
+
+  - `openapi` takes Swagger 2.0 files and `https://` addresses. See [API reference](/api/overview).
+  - `.js` files in the docs folder [load on every page](/themes).
+  - Sites published by the dashboard load their styles, scripts and links under `/sites/<slug>/`. They run in a browser sandbox, so their scripts cannot act as the person signed in to the dashboard.
+
   ## API pages from YAML
 
   OpenAPI files can be YAML, and the `x-` extensions, `openapi` frontmatter and `api` settings work. See [API reference](/api/overview).

@@ -58,12 +58,14 @@ A reader copies a sample in their language. It has the right address, headers an
 | PC-016 | `api.params.post` | labels from spec fields | 12 | by reading |
 | PC-017 | `api: "METHOD url"` | endpoint line above hand-written content | 8 | `api_test` |
 | PC-018 | Markdown of an endpoint | endpoint, text, and the part of the spec it needs; `markdown.schema: false` leaves the spec out | `ai-search-seo.md` 1.7 | `api_test` |
+| PC-019 | spec at an `https` address | in `docs.json` and in frontmatter; no credentials; downloaded on every build, kept for five minutes by the preview server | 2 | `remote.zig`, `api_test` (refusal of `http`) |
 
 ## Deviations
 
 | ID | What differs | Why |
 | - | - | - |
-| DV-001 | A spec at a web address is an error | builds do not use the network |
+| DV-001 | Swagger 2.0 files work; upstream leaves their pages blank. They are rewritten as OpenAPI 3.0 (`src/swagger.zig`) | asked for by the maintainer |
+| DV-010 | No `--local-schema`: `http://` addresses are always refused. A redirect from `https` to `http` is followed | later spec |
 | DV-002 | No overlays, AsyncAPI, GraphQL, SDK pages, `openapi-schema` | later specs |
 | DV-003 | `x-mint.groups` is ignored and `auth` shows no playground | static sites have no signed-in readers |
 | DV-004 | The 3.2 tag fields `parent` and `kind` are ignored | later spec |
