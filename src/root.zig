@@ -49,6 +49,8 @@ test {
     _ = @import("dashboard/shell.zig");
     _ = @import("dashboard/routes.zig");
     _ = @import("dashboard/projects.zig");
+    _ = @import("dashboard/vault.zig");
+    _ = dashboard;
     _ = @import("dashboard/sites.zig");
     _ = @import("dashboard/publishes.zig");
     _ = @import("dashboard/hooks.zig");

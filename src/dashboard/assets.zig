@@ -198,6 +198,8 @@ pub const css =
     \\  }
     \\  body.sidebar-collapsed .sidebar { display: none; }
     \\}
+    \\.project-nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
+    \\.project-nav a[aria-current] { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
     \\@media (prefers-reduced-motion: reduce) {
     \\  * { transition: none !important; animation: none !important; }
     \\}

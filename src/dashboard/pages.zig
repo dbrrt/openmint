@@ -72,20 +72,31 @@ pub fn projectForm(arena: std.mem.Allocator, csrf: []const u8, errors: []const F
     return buf.toOwnedSlice(arena);
 }
 
-pub fn gitSettingsForm(arena: std.mem.Allocator, csrf: []const u8, git_url: []const u8, branch: []const u8, content_dir: []const u8, webhook_url: []const u8, secret: []const u8) ![]const u8 {
+pub const GitSettings = struct {
+    project: []const u8 = "",
+    git_url: []const u8 = "",
+    branch: []const u8 = "main",
+    content_dir: []const u8 = "",
+    webhook_url: []const u8 = "",
+    secret: []const u8 = "",
+};
+
+pub fn gitSettingsForm(arena: std.mem.Allocator, csrf: []const u8, values: GitSettings) ![]const u8 {
     var buf: std.ArrayList(u8) = .empty;
     try buf.appendSlice(arena, "<section class=\"card\"><h1>Git settings</h1><form method=\"post\" action=\"/settings/project/git-settings\"><input type=\"hidden\" name=\"csrf\" value=\"");
     try http.appendEscaped(&buf, arena, csrf);
+    try buf.appendSlice(arena, "\"><input type=\"hidden\" name=\"project\" value=\"");
+    try http.appendEscaped(&buf, arena, values.project);
     try buf.appendSlice(arena, "\"><label for=\"git_url\">Repository</label><input id=\"git_url\" name=\"git_url\" type=\"text\" value=\"");
-    try http.appendEscaped(&buf, arena, git_url);
+    try http.appendEscaped(&buf, arena, values.git_url);
     try buf.appendSlice(arena, "\"><label for=\"branch\">Deployment branch</label><input id=\"branch\" name=\"branch\" type=\"text\" value=\"");
-    try http.appendEscaped(&buf, arena, branch);
+    try http.appendEscaped(&buf, arena, values.branch);
     try buf.appendSlice(arena, "\"><label for=\"content_dir\">docs.json is in a subdirectory</label><input id=\"content_dir\" name=\"content_dir\" type=\"text\" value=\"");
-    try http.appendEscaped(&buf, arena, content_dir);
+    try http.appendEscaped(&buf, arena, values.content_dir);
     try buf.appendSlice(arena, "\"><label for=\"token\">Access token</label><input id=\"token\" name=\"token\" type=\"password\" value=\"\"><p><button type=\"submit\">Save Git settings</button></p></form><p>Webhook URL</p><p><code>");
-    try http.appendEscaped(&buf, arena, webhook_url);
+    try http.appendEscaped(&buf, arena, values.webhook_url);
     try buf.appendSlice(arena, "</code></p><p>Webhook secret</p><p><code>");
-    try http.appendEscaped(&buf, arena, secret);
+    try http.appendEscaped(&buf, arena, values.secret);
     try buf.appendSlice(arena, "</code></p></section>");
     return buf.toOwnedSlice(arena);
 }

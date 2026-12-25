@@ -180,7 +180,7 @@ Everything here must work from `openmint build` alone, with no server.
 
 - References: `deploy.md` sections 2 to 4; `dashboard.md` section 6 (Git settings).
 - Seed: `Deploy on push: per-project webhook endpoint with secret verification, deployment branch and content directory settings, deploy key or token credentials, and the rule that one build runs per project and branch while later triggers queue.`
-- Baseline: Git settings stores the repository, deployment branch, content directory, token, webhook URL, and secret. A signed push to the deployment branch starts or queues a build. Provider apps, preview builds, and status checks stay in later specs.
+- Baseline: Git settings stores the repository, deployment branch, content directory, token, webhook URL, and secret. A signed push to the deployment branch starts or queues a build, also across a restart. Builds run beside requests, and secrets are encrypted at rest. Provider apps, preview builds, and status checks stay in later specs.
 
 ### D05 Members and roles
 

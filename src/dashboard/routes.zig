@@ -24,6 +24,8 @@ pub const App = struct {
     pub fn handle(self: *App, arena: std.mem.Allocator, incoming: http.Incoming) !http.Outgoing {
         try self.mutex.lock(self.io);
         defer self.mutex.unlock(self.io);
+        try self.catalog.mutex.lock(self.io);
+        defer self.catalog.mutex.unlock(self.io);
         return self.handleLocked(arena, incoming);
     }
 
@@ -135,16 +137,16 @@ pub const App = struct {
 
         if (std.mem.eql(u8, route.path, "/settings/project/git-settings")) {
             const csrf = try self.sessionCsrf(arena, incoming);
-            const content = try self.gitSettingsContent(arena, csrf, incoming.host);
-            return self.shellPage(arena, incoming, user, route, content, .ok);
+            const content = try self.gitSettingsContent(arena, csrf, incoming);
+            return self.remember(arena, incoming, try self.shellPage(arena, incoming, user, route, content, .ok));
         }
 
         if (std.mem.eql(u8, route.path, "/publishes")) {
             const csrf = try self.sessionCsrf(arena, incoming);
             const page_text = (try http.queryValue(arena, incoming.query, "page")) orelse "1";
             const page = std.fmt.parseInt(usize, page_text, 10) catch 1;
-            const content = try publishes.overview(arena, self.catalog, csrf, page);
-            return self.shellPage(arena, incoming, user, route, content, .ok);
+            const content = try publishes.overview(arena, self.catalog, try self.currentProject(arena, incoming), csrf, page, now);
+            return self.remember(arena, incoming, try self.shellPage(arena, incoming, user, route, content, .ok));
         }
 
         const content = try shell.emptyState(arena, crumb_pageOrTitle(route), emptyMessage(route.path));
@@ -165,19 +167,48 @@ pub const App = struct {
         if (!hooks.shouldDeploy(project.*, branch)) {
             return .{ .status = .ok, .content_type = "text/plain; charset=utf-8", .body = "Ignored\n", .headers = &.{} };
         }
-        self.catalog.startBuild(slug) catch {};
+        // The Git host shows this answer, so a push that starts nothing must not look accepted.
+        self.catalog.startBuild(slug, projects.git_push) catch {
+            return .{ .status = .internal_server_error, .content_type = "text/plain; charset=utf-8", .body = "The build could not start\n", .headers = &.{} };
+        };
         return .{ .status = .ok, .content_type = "text/plain; charset=utf-8", .body = "Accepted\n", .headers = &.{} };
     }
 
-    fn gitSettingsContent(self: *App, arena: std.mem.Allocator, csrf: []const u8, host: []const u8) ![]const u8 {
-        if (self.catalog.projects.len == 0) return pages.gitSettingsForm(arena, csrf, "", "main", "", "", "");
-        var project = self.catalog.projects[0];
+    /// The project named in the address, else the one looked at last, else the first.
+    fn currentProject(self: *App, arena: std.mem.Allocator, incoming: http.Incoming) !?projects.Project {
+        if (try http.queryValue(arena, incoming.query, "project")) |slug| if (self.catalog.findBySlug(slug)) |project| return project.*;
+        if (http.cookieValue(incoming.cookie, "omproject")) |slug| if (self.catalog.findBySlug(slug)) |project| return project.*;
+        return if (self.catalog.projects.len == 0) null else self.catalog.projects[0];
+    }
+
+    /// Keeps the project of the address for pages that do not name one.
+    fn remember(self: *App, arena: std.mem.Allocator, incoming: http.Incoming, out: http.Outgoing) !http.Outgoing {
+        const slug = (try http.queryValue(arena, incoming.query, "project")) orelse return out;
+        const project = self.catalog.findBySlug(slug) orelse return out;
+        const headers = try arena.alloc(http.Header, out.headers.len + 1);
+        @memcpy(headers[1..], out.headers);
+        headers[0] = .{ .name = "set-cookie", .value = try std.fmt.allocPrint(arena, "omproject={s}; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000{s}", .{ project.slug, if (self.secure_cookies) "; Secure" else "" }) };
+        var with = out;
+        with.headers = headers;
+        return with;
+    }
+
+    fn gitSettingsContent(self: *App, arena: std.mem.Allocator, csrf: []const u8, incoming: http.Incoming) ![]const u8 {
+        var project = (try self.currentProject(arena, incoming)) orelse return pages.gitSettingsForm(arena, csrf, .{});
         if (project.webhook_secret.len < 32) {
             try projects.saveGitSettings(self.catalog, project.slug, project.git_url, project.branch, project.content_dir, "");
             project = self.catalog.findBySlug(project.slug).?.*;
         }
-        const webhook = try std.fmt.allocPrint(arena, "http://{s}/hooks/{s}", .{ host, project.slug });
-        return pages.gitSettingsForm(arena, csrf, project.git_url, project.branch, project.content_dir, webhook, project.webhook_secret);
+        const nav = try publishes.projectNav(arena, self.catalog, project.slug, "/settings/project/git-settings");
+        const form = try pages.gitSettingsForm(arena, csrf, .{
+            .project = project.slug,
+            .git_url = project.git_url,
+            .branch = project.branch,
+            .content_dir = project.content_dir,
+            .webhook_url = try std.fmt.allocPrint(arena, "{s}://{s}/hooks/{s}", .{ if (self.secure_cookies) "https" else "http", incoming.host, project.slug }),
+            .secret = project.webhook_secret,
+        });
+        return std.mem.concat(arena, u8, &.{ nav, form });
     }
 
     fn submitGitSettings(self: *App, arena: std.mem.Allocator, incoming: http.Incoming) !http.Outgoing {
@@ -185,14 +216,15 @@ pub const App = struct {
             return http.html(arena, .forbidden, try pages.messagePage(arena, "Forbidden", "The form token was missing or invalid."), &.{});
         }
         if (self.catalog.projects.len == 0) return http.redirect(arena, "/projects/new", &.{});
-        const slug = self.catalog.projects[0].slug;
+        const slug = (try http.formValue(arena, incoming.body, "project")) orelse self.catalog.projects[0].slug;
+        if (self.catalog.findBySlug(slug) == null) return http.html(arena, .not_found, try pages.messagePage(arena, "Not found", "That project does not exist."), &.{});
         const git_url = std.mem.trim(u8, (try http.formValue(arena, incoming.body, "git_url")) orelse "", " \t\r\n");
         const branch = std.mem.trim(u8, (try http.formValue(arena, incoming.body, "branch")) orelse "main", " \t\r\n");
         const content_dir = (try http.formValue(arena, incoming.body, "content_dir")) orelse "";
         const token = (try http.formValue(arena, incoming.body, "token")) orelse "";
         try projects.saveGitSettings(self.catalog, slug, git_url, branch, content_dir, token);
-        self.catalog.startBuild(slug) catch {};
-        return http.redirect(arena, "/settings/project/git-settings", &.{});
+        self.catalog.startBuild(slug, "Git settings changed") catch {};
+        return http.redirect(arena, try std.fmt.allocPrint(arena, "/settings/project/git-settings?project={s}", .{slug}), &.{});
     }
 
     fn deploymentPage(self: *App, arena: std.mem.Allocator, incoming: http.Incoming) !http.Outgoing {
@@ -253,13 +285,14 @@ pub const App = struct {
         const git_url = std.mem.trim(u8, (try http.formValue(arena, incoming.body, "git_url")) orelse "", " \t\r\n");
         const branch = std.mem.trim(u8, (try http.formValue(arena, incoming.body, "branch")) orelse "main", " \t\r\n");
         const content_dir = std.mem.trim(u8, (try http.formValue(arena, incoming.body, "content_dir")) orelse "", " \t\r\n");
-        self.catalog.createAndBuild(name, slug, source, local_path, git_url, branch, content_dir) catch |err| {
+        self.catalog.create(name, slug, source, local_path, git_url, branch, content_dir) catch |err| {
             const csrf = try self.sessionCsrf(arena, incoming);
             const errors = [_]pages.FieldError{.{ .field = "slug", .message = @errorName(err) }};
             const content = try pages.projectForm(arena, csrf, &errors);
             return self.shellPage(arena, incoming, user, shell.findRoute("/publishes").?, content, .ok);
         };
-        return http.redirect(arena, "/publishes", &.{});
+        self.catalog.startBuild(slug, projects.manual_update) catch {};
+        return http.redirect(arena, try std.fmt.allocPrint(arena, "/publishes?project={s}", .{slug}), &.{});
     }
 
     fn submitRebuild(self: *App, arena: std.mem.Allocator, incoming: http.Incoming) !http.Outgoing {
@@ -267,8 +300,9 @@ pub const App = struct {
             return http.html(arena, .forbidden, try pages.messagePage(arena, "Forbidden", "The form token was missing or invalid."), &.{});
         }
         const slug = incoming.path["/projects/".len .. incoming.path.len - "/rebuild".len];
-        self.catalog.startBuild(slug) catch {};
-        return http.redirect(arena, "/publishes", &.{});
+        if (self.catalog.findBySlug(slug) == null) return http.redirect(arena, "/publishes", &.{});
+        self.catalog.startBuild(slug, projects.manual_update) catch {};
+        return http.redirect(arena, try std.fmt.allocPrint(arena, "/publishes?project={s}", .{slug}), &.{});
     }
 
     fn setupForm(self: *App, arena: std.mem.Allocator, incoming: http.Incoming, values: pages.SetupValues, errors: []const pages.FieldError) !http.Outgoing {
@@ -784,7 +818,8 @@ test "webhook rejects a bad secret and accepts a deployment-branch push" {
     defer gpa.free(cwd);
     const src_path = try std.fs.path.join(gpa, &.{ cwd, ".zig-cache", "tmp", &src.sub_path });
     defer gpa.free(src_path);
-    try harness.catalog.createAndBuild("Sample", "sample", "local", src_path, "", "main", "");
+    try harness.catalog.create("Sample", "sample", "local", src_path, "", "main", "");
+    try harness.catalog.buildSlug("sample");
     const secret = harness.catalog.findBySlug("sample").?.webhook_secret;
     try std.testing.expect(secret.len >= 32);
 
@@ -836,9 +871,46 @@ test "webhook rejects a bad secret and accepts a deployment-branch push" {
     });
     try std.testing.expectEqual(std.http.Status.ok, ok.status);
     try std.testing.expectEqualStrings("Accepted\n", ok.body);
-    var spins: usize = 0;
-    while (harness.catalog.building and spins < 200) : (spins += 1) {
-        std.Io.sleep(io, .{ .nanoseconds = 10 * std.time.ns_per_ms }, .awake) catch {};
-    }
-    try std.testing.expect(harness.catalog.deployments.len > before);
+    harness.catalog.wait();
+    try std.testing.expectEqual(before + 1, harness.catalog.deployments.len);
+    try std.testing.expectEqualStrings(projects.git_push, harness.catalog.deployments[before].update);
+}
+
+test "each project has its own publishes and Git settings" {
+    const gpa = std.testing.allocator;
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var harness = try TestApp.init(gpa, io, &tmp);
+    harness.bind();
+    defer harness.deinit(gpa);
+    var arena = std.heap.ArenaAllocator.init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const hash = try seedHash(gpa, io);
+    defer gpa.free(hash);
+    const user = try harness.store.createOwner("Ada", "ada@example.com", hash, "Org", "0.1.0", store_mod.nowSecs(io));
+    const token = "session-token-value-for-tests-0003";
+    const hashed = auth.hashToken(token);
+    try harness.store.createSession(user.id, &hashed, store_mod.nowSecs(io));
+    const cookie = try std.fmt.allocPrint(a, "omsid={s}", .{token});
+    // Nothing answers at this address, so the builds fail at once.
+    try harness.catalog.create("First", "first", "git", "", "file:///nowhere", "main", "");
+    try harness.catalog.create("Second", "second", "git", "", "file:///nowhere", "main", "");
+
+    const chosen = try request(&harness.app, a, .get, "/publishes?project=second", cookie, "");
+    try std.testing.expect(std.mem.find(u8, chosen.body, "<h1>Second</h1>") != null);
+    try std.testing.expectEqualStrings("second", cookieFrom(chosen, "omproject").?);
+    const kept = try std.fmt.allocPrint(a, "{s}; omproject=second", .{cookie});
+    const settings = try request(&harness.app, a, .get, "/settings/project/git-settings", kept, "");
+    try std.testing.expect(std.mem.find(u8, settings.body, "name=\"project\" value=\"second\"") != null);
+    try std.testing.expect(std.mem.find(u8, settings.body, "/hooks/second") != null);
+
+    const csrf = auth.csrfForSession(harness.store.instance.?.secret, token);
+    const body = try std.fmt.allocPrint(a, "csrf={s}&project=second&git_url=file:///elsewhere&branch=docs", .{csrf});
+    const saved = try request(&harness.app, a, .post, "/settings/project/git-settings", cookie, body);
+    try std.testing.expectEqual(std.http.Status.see_other, saved.status);
+    harness.catalog.wait();
+    try std.testing.expectEqualStrings("main", harness.catalog.findBySlug("first").?.branch);
+    try std.testing.expectEqualStrings("docs", harness.catalog.findBySlug("second").?.branch);
 }

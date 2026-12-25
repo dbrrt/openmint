@@ -5,13 +5,13 @@ const store_mod = @import("store.zig");
 
 pub const page_size = 10;
 
-pub fn overview(arena: std.mem.Allocator, catalog: *projects.Catalog, csrf: []const u8, page: usize) ![]const u8 {
+pub fn overview(arena: std.mem.Allocator, catalog: *projects.Catalog, selected: ?projects.Project, csrf: []const u8, page: usize, now: i64) ![]const u8 {
     var buf: std.ArrayList(u8) = .empty;
-    if (catalog.projects.len == 0) {
+    const project = selected orelse {
         try buf.appendSlice(arena, "<section class=\"card\"><h1>Publishes</h1><p class=\"muted\">No project is set up yet.</p><p><a href=\"/projects/new\">New project</a></p></section>");
         return buf.toOwnedSlice(arena);
-    }
-    const project = catalog.projects[0];
+    };
+    try buf.appendSlice(arena, try projectNav(arena, catalog, project.slug, "/publishes"));
     const latest = catalog.latestDeployment(project.id);
     const live = catalog.liveArtifact(&project) != null;
     try buf.appendSlice(arena, "<section class=\"project-card card\"><div class=\"preview\"><div class=\"wire\"><span></span><span></span><span></span></div>");
@@ -40,7 +40,7 @@ pub fn overview(arena: std.mem.Allocator, catalog: *projects.Catalog, csrf: []co
         try buf.appendSlice(arena, "<p class=\"muted\">");
         try http.appendEscaped(&buf, arena, deployment.update);
         try buf.appendSlice(arena, " · ");
-        try http.appendEscaped(&buf, arena, relativeTime(deployment.created_at));
+        try http.appendEscaped(&buf, arena, try relativeTime(arena, deployment.created_at, now));
         try buf.appendSlice(arena, "</p>");
     }
     try buf.appendSlice(arena, "<p>Site address <a href=\"/sites/");
@@ -49,7 +49,7 @@ pub fn overview(arena: std.mem.Allocator, catalog: *projects.Catalog, csrf: []co
     try buf.appendSlice(arena, project.slug);
     try buf.appendSlice(arena, "/</a></p>");
     if (std.mem.eql(u8, project.source, "local")) {
-        try buf.appendSlice(arena, "<p><a href=\"/projects/new\">Set up Git repository</a></p>");
+        try buf.appendSlice(arena, "<p><a href=\"/settings/project/git-settings\">Set up Git repository</a></p>");
     }
     try buf.appendSlice(arena, "</div></section>");
 
@@ -84,7 +84,7 @@ pub fn overview(arena: std.mem.Allocator, catalog: *projects.Catalog, csrf: []co
         try buf.appendSlice(arena, "</td><td>");
         try buf.appendSlice(arena, projects.statusLabel(deployment.status));
         try buf.appendSlice(arena, "</td><td>");
-        try http.appendEscaped(&buf, arena, relativeTime(deployment.created_at));
+        try http.appendEscaped(&buf, arena, try relativeTime(arena, deployment.created_at, now));
         try buf.appendSlice(arena, "</td><td><a href=\"/publishes/deployments/");
         try buf.appendSlice(arena, deployment.id);
         try buf.appendSlice(arena, "\" aria-label=\"Open publish\">›</a></td></tr>");
@@ -95,17 +95,30 @@ pub fn overview(arena: std.mem.Allocator, catalog: *projects.Catalog, csrf: []co
     try buf.print(arena, "{d}", .{total});
     try buf.appendSlice(arena, " items</span><span>");
     if (current > 1) {
-        try buf.appendSlice(arena, "<a href=\"/publishes?page=");
+        try buf.print(arena, "<a href=\"/publishes?project={s}&amp;page=", .{project.slug});
         try buf.print(arena, "{d}", .{current - 1});
         try buf.appendSlice(arena, "\">Previous</a> ");
     }
     try buf.print(arena, "{d} / {d}", .{ current, pages });
     if (current < pages) {
-        try buf.appendSlice(arena, " <a href=\"/publishes?page=");
+        try buf.print(arena, " <a href=\"/publishes?project={s}&amp;page=", .{project.slug});
         try buf.print(arena, "{d}", .{current + 1});
         try buf.appendSlice(arena, "\">Next</a>");
     }
     try buf.appendSlice(arena, "</span></div></section>");
+    return buf.toOwnedSlice(arena);
+}
+
+/// Links to the same page for each project, and to a new one.
+pub fn projectNav(arena: std.mem.Allocator, catalog: *const projects.Catalog, current: []const u8, path: []const u8) ![]const u8 {
+    var buf: std.ArrayList(u8) = .empty;
+    try buf.appendSlice(arena, "<nav class=\"project-nav\" aria-label=\"Projects\">");
+    for (catalog.projects) |project| {
+        try buf.print(arena, "<a href=\"{s}?project={s}\"{s}>", .{ path, project.slug, if (std.mem.eql(u8, project.slug, current)) " aria-current=\"true\"" else "" });
+        try http.appendEscaped(&buf, arena, project.name);
+        try buf.appendSlice(arena, "</a>");
+    }
+    try buf.appendSlice(arena, "<a href=\"/projects/new\">New project</a></nav>");
     return buf.toOwnedSlice(arena);
 }
 
@@ -153,10 +166,31 @@ fn writeList(buf: *std.ArrayList(u8), arena: std.mem.Allocator, text: []const u8
     try buf.appendSlice(arena, "</ul>");
 }
 
-fn relativeTime(created_at: []const u8) []const u8 {
-    _ = created_at;
-    _ = store_mod.nowSecs;
-    return "just now";
+fn relativeTime(arena: std.mem.Allocator, created_at: []const u8, now: i64) ![]const u8 {
+    const then = store_mod.parseTime(created_at) orelse return created_at;
+    const minutes = @divFloor(now - then, 60);
+    if (minutes < 1) return "just now";
+    const amount, const unit = if (minutes < 60)
+        .{ minutes, "minute" }
+    else if (minutes < 24 * 60)
+        .{ @divFloor(minutes, 60), "hour" }
+    else if (minutes < 30 * 24 * 60)
+        .{ @divFloor(minutes, 24 * 60), "day" }
+    else
+        return created_at[0.."2026-12-25".len];
+    return std.fmt.allocPrint(arena, "{d} {s}{s} ago", .{ amount, unit, if (amount == 1) "" else "s" });
+}
+
+test "relative times" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const at = "2026-12-25T12:00:00Z";
+    const then = store_mod.parseTime(at).?;
+    for ([_]struct { i64, []const u8 }{
+        .{ -5, "just now" },            .{ 59, "just now" },                .{ 60, "1 minute ago" },
+        .{ 59 * 60, "59 minutes ago" }, .{ 3600, "1 hour ago" },            .{ 23 * 3600, "23 hours ago" },
+        .{ 24 * 3600, "1 day ago" },    .{ 29 * 24 * 3600, "29 days ago" }, .{ 31 * 24 * 3600, "2026-12-25" },
+    }) |case| try std.testing.expectEqualStrings(case[1], try relativeTime(arena.allocator(), at, then + case[0]));
 }
 
 test "overview shows card, columns, and first publish text" {
@@ -181,10 +215,11 @@ test "overview shows card, columns, and first publish text" {
     defer gpa.free(data_path);
     var catalog = try projects.Catalog.open(io, gpa, data_path);
     defer catalog.deinit();
-    try catalog.createAndBuild("Sample", "sample", "local", src_path, "", "main", "");
+    try catalog.create("Sample", "sample", "local", src_path, "", "main", "");
+    try catalog.buildSlug("sample");
     var arena = std.heap.ArenaAllocator.init(gpa);
     defer arena.deinit();
-    const html = try overview(arena.allocator(), &catalog, "csrf", 1);
+    const html = try overview(arena.allocator(), &catalog, catalog.projects[0], "csrf", 1, store_mod.nowSecs(io));
     try std.testing.expect(std.mem.find(u8, html, "Visit site") != null);
     try std.testing.expect(std.mem.find(u8, html, "Set up Git repository") != null);
     try std.testing.expect(std.mem.find(u8, html, ">Update<") != null);
