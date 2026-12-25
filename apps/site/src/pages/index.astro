@@ -11,7 +11,7 @@ import apiShot from '../assets/product/api.webp';
 import dashboardShot from '../assets/product/dashboard.webp';
 import docsShot from '../assets/product/docs.webp';
 import { at, box, plane } from '../iso';
-import { docs, repo } from '../links';
+import { home, docs, repo } from '../links';
 import { themes } from '../themes.mjs';
 import tabler from '../../../../src/icons/tabler.txt?raw';
 
@@ -136,13 +136,13 @@ const [, floorTop] = at(0, 0, 30);
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#d3efe3" />
     {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
-    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href={`${home}logo.svg`} type="image/svg+xml" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <div class="hero">
       <header class="wrap nav">
-        <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="30" />OpenMint</a>
+        <a class="brand" href={home}><img src={`${home}logo.svg`} alt="" width="30" height="30" />OpenMint</a>
         <nav aria-label="Main">
           <a class="wide" href="#features">Features</a>
           <a class="wide" href="#themes">Themes</a>
@@ -306,7 +306,7 @@ const [, floorTop] = at(0, 0, 30);
 
     <footer>
       <div class="wrap cols">
-        <div><img src="/logo.svg" alt="" width="36" height="36" /><p>Open-source documentation generator, written in Zig.</p></div>
+        <div><img src={`${home}logo.svg`} alt="" width="36" height="36" /><p>Open-source documentation generator, written in Zig.</p></div>
         {footer.map((col) => <nav aria-label={col.title}><h3>{col.title}</h3><ul>{col.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul></nav>)}
       </div>
       <p class="wrap legal"><span>MIT License</span><span>OpenMint is an independent project. It is not affiliated with Mintlify.</span></p>

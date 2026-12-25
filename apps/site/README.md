@@ -14,7 +14,14 @@ Or use moon from the repository root: `moon run site:dev`, `site:build`, `site:c
 | Variable | What it sets |
 | --- | --- |
 | `SITE_URL` | The public address, for the canonical link |
+| `BASE_PATH` | The folder the site is served from, such as `/openmint`. Without it, the root |
 | `PUBLIC_DOCS_URL` | Where `docs/` is published. Without it, docs links go to the files on GitHub |
+
+## Deployment
+
+`.github/workflows/site.yml` publishes the site to GitHub Pages when a push to `main` changes it. You can also start it by hand from the Actions tab. In the settings of the repository, **Pages** must have **GitHub Actions** as its source.
+
+The workflow takes `SITE_URL` and `BASE_PATH` from the Pages settings. To set `PUBLIC_DOCS_URL`, add a repository variable with that name.
 
 ## Screenshots
 

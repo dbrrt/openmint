@@ -1,5 +1,8 @@
 export const repo = 'https://github.com/dbrrt/openmint';
 
+/** The address of the home page, with a slash at the end. */
+export const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
 const docsUrl = import.meta.env.PUBLIC_DOCS_URL?.replace(/\/$/, '');
 
 /**
