@@ -13,6 +13,7 @@ pub const lint = @import("lint.zig");
 pub const links = @import("links.zig");
 pub const a11y = @import("a11y.zig");
 pub const archive = @import("archive.zig");
+pub const base_path = @import("base_path.zig");
 pub const themes = @import("themes.zig");
 pub const document = @import("document.zig");
 pub const cli_serve = @import("cli_serve.zig");
@@ -34,6 +35,7 @@ test {
     _ = links;
     _ = a11y;
     _ = archive;
+    _ = base_path;
     _ = server;
     _ = @import("export.zig");
     _ = @import("feed.zig");

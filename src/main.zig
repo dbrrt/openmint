@@ -43,12 +43,18 @@ pub fn main(init: std.process.Init) !void {
             try server.serve(init.io, init.gpa, root, port);
             return;
         }
+        const base_text = flag(args, "--base-path") orelse "";
+        const base = try openmint.base_path.parse(arena, base_text) orelse {
+            std.debug.print("openmint: {s}, not {s}\n", .{ openmint.base_path.rule, base_text });
+            std.process.exit(1);
+        };
         var site = try pipeline.build(init.io, init.gpa, root, false);
         defer site.deinit();
         printDiagnostics(site);
         if (std.mem.eql(u8, command, "build") and !site.hasErrors()) {
             const out = flag(args, "--out") orelse "dist";
             const out_dir = if (std.fs.path.isAbsolute(out)) try arena.dupe(u8, out) else try std.fs.path.join(arena, &.{ root, out });
+            try openmint.base_path.move(site, base);
             try pipeline.emit(site, init.io, out_dir);
             std.debug.print("Built {d} pages into {s}\n", .{ site.page_count, out_dir });
         }
@@ -68,7 +74,7 @@ fn usage() void {
         \\Usage:
         \\  openmint init [directory]
         \\  openmint dev [directory] [--port 3000]
-        \\  openmint build [directory] [--out dist]
+        \\  openmint build [directory] [--out dist] [--base-path /docs]
         \\  openmint validate [directory]
         \\  openmint serve [--data .openmint/data] [--port 4100] [--host 127.0.0.1]
         \\
@@ -96,7 +102,7 @@ fn positional(args: []const []const u8, start: usize) ?[]const u8 {
 }
 
 fn needsValue(arg: []const u8) bool {
-    return std.mem.eql(u8, arg, "--port") or std.mem.eql(u8, arg, "--out");
+    return std.mem.eql(u8, arg, "--port") or std.mem.eql(u8, arg, "--out") or std.mem.eql(u8, arg, "--base-path");
 }
 
 fn flag(args: []const []const u8, name: []const u8) ?[]const u8 {

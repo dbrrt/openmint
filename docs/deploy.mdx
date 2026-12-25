@@ -26,6 +26,18 @@ Also in the folder:
 
 Copy `dist` to any host that serves files. GitHub Pages, GitLab Pages, Cloudflare Workers and Pages, Vercel, S3, and nginx work. The host should serve a directory's `index.html` for a path that ends in `/`.
 
+## A site in a folder
+
+A build expects to be at the root of its address. When the site is under a folder, such as `example.com/docs`, name the folder:
+
+```bash
+openmint build docs --out dist --base-path /docs
+```
+
+Links, styles, scripts and search then use `/docs`. Copy the content of `dist` to the place your host serves at that address. `omint export` takes the flag too. Keep writing links in your pages without the folder: `/writing`, not `/docs/writing`.
+
+Most hosts read `404.html` and `robots.txt` only at the root of the address, so copy them there if nothing else provides them.
+
 ## Files you write yourself
 
 A `robots.txt`, `sitemap.xml`, `llms.txt` or `llms-full.txt` next to `docs.json` replaces the generated one.
@@ -36,7 +48,7 @@ A `robots.txt`, `sitemap.xml`, `llms.txt` or `llms-full.txt` next to `docs.json`
 
 ## The address of the site
 
-Set the public address, and OpenMint writes the sitemap, canonical links, structured data and links between translations:
+Set the public address, with the folder if there is one, and OpenMint writes the sitemap, canonical links, structured data and links between translations:
 
 ```json
 { "seo": { "metatags": { "canonical": "https://docs.example.com" } } }
@@ -58,5 +70,5 @@ drafts/
 </Warning>
 
 <Info>
-  OpenMint does not configure a custom domain, authentication, or a preview deployment. Put the folder wherever you already publish static files.
+  OpenMint does not configure a custom domain, authentication, or a preview deployment. Put the folder wherever you already publish static files, or serve it from the [dashboard](/dashboard).
 </Info>

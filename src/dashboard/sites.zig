@@ -1,4 +1,5 @@
 const std = @import("std");
+const base_path = @import("../base_path.zig");
 const util = @import("../util.zig");
 const http = @import("http.zig");
 const projects = @import("projects.zig");
@@ -17,42 +18,11 @@ pub fn serve(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, catal
     const slug = rest[0 .. std.mem.findScalar(u8, rest, '/') orelse rest.len];
     if (projects.validSlug(slug)) {
         const base = try std.fmt.allocPrint(arena, "/sites/{s}", .{slug});
-        if (util.starts(out.content_type, "text/html")) out.body = try moveHtml(arena, out.body, base);
-        if (util.starts(out.content_type, "text/css")) out.body = try prefix(arena, out.body, &.{ "url(/", "url(\"/", "url('/" }, base);
+        if (util.starts(out.content_type, "text/html")) out.body = try base_path.moveHtml(arena, out.body, base);
+        if (util.starts(out.content_type, "text/css")) out.body = try base_path.moveCss(arena, out.body, base);
     }
     out.headers = &isolation;
     return out;
-}
-
-/// Sites are built for the root of a host. Here they are in a folder, so
-/// addresses that start with `/` get it in front, and the site's script is told.
-fn moveHtml(arena: std.mem.Allocator, html: []const u8, base: []const u8) ![]const u8 {
-    const moved = try prefix(arena, html, &.{ " href=\"/", " src=\"/", " srcset=\"/", " poster=\"/", " data-markdown=\"/", " content=\"0;url=/", " content=\"0; url=/" }, base);
-    const at = std.mem.find(u8, moved, "<html ") orelse return moved;
-    const cut = at + "<html ".len;
-    return std.fmt.allocPrint(arena, "{s}data-base=\"{s}\" {s}", .{ moved[0..cut], base, moved[cut..] });
-}
-
-/// Puts `base` before the slash that ends each marker. `//host` stays as it is.
-fn prefix(arena: std.mem.Allocator, text: []const u8, markers: []const []const u8, base: []const u8) ![]const u8 {
-    var out: std.ArrayList(u8) = .empty;
-    var from: usize = 0;
-    var i: usize = 0;
-    while (i < text.len) : (i += 1) {
-        if (text[i] != ' ' and text[i] != 'u') continue;
-        for (markers) |marker| {
-            if (!util.starts(text[i..], marker)) continue;
-            const slash = i + marker.len - 1;
-            if (slash + 1 < text.len and text[slash + 1] == '/') break;
-            try out.appendSlice(arena, text[from..slash]);
-            try out.appendSlice(arena, base);
-            from = slash;
-            i = slash;
-            break;
-        }
-    }
-    try out.appendSlice(arena, text[from..]);
-    return out.items;
 }
 
 fn find(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, catalog: *projects.Catalog, path: []const u8) !http.Outgoing {
@@ -126,7 +96,7 @@ test "root addresses move into the folder of the site" {
     const arena = arena_impl.allocator();
     try std.testing.expectEqualStrings(
         "<html data-base=\"/sites/a\" lang=\"en\"><a href=\"/sites/a/x/\"><a href=\"//cdn.test/x\"><a href=\"#top\"><img src=\"/sites/a/i.png\"><code>href=&quot;/x</code>",
-        try moveHtml(arena, "<html lang=\"en\"><a href=\"/x/\"><a href=\"//cdn.test/x\"><a href=\"#top\"><img src=\"/i.png\"><code>href=&quot;/x</code>", "/sites/a"),
+        try base_path.moveHtml(arena, "<html lang=\"en\"><a href=\"/x/\"><a href=\"//cdn.test/x\"><a href=\"#top\"><img src=\"/i.png\"><code>href=&quot;/x</code>", "/sites/a"),
     );
 }
 

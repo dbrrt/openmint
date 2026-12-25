@@ -1,0 +1,48 @@
+---
+title: Dashboard
+description: Publish sites from your own server, and rebuild them on push.
+icon: layout-dashboard
+---
+
+The dashboard is optional. It builds projects with the same generator and serves the result.
+
+```bash
+omint serve
+```
+
+Open <http://127.0.0.1:4100> and create the owner account. Projects, builds and accounts are stored in `.openmint/data`.
+
+| Flag | Default | What it sets |
+| --- | --- | --- |
+| `--data` | `.openmint/data` | The data folder |
+| `--port` | `4100` | The port |
+| `--host` | `127.0.0.1` | The address to listen on |
+| `--secure-cookies` | off | Use it when the dashboard is behind HTTPS |
+
+## Add a project
+
+A project comes from a folder on the server (`local`) or a Git repository (`git`). When it is built, the site is at `/sites/<slug>/`, where the slug is the **Site address** you chose.
+
+**Publishes** lists every build with its status and log. **Manual update** builds again.
+
+## Deploy on push
+
+<Steps>
+  <Step title="Connect the repository">
+    In **Settings**, open **Git settings**. Enter the repository, the deployment branch and, for a private repository, an access token.
+  </Step>
+  <Step title="Add the webhook">
+    Copy the webhook URL and secret from the same page into the push webhook of your Git host. GitHub signatures and GitLab tokens both work.
+  </Step>
+</Steps>
+
+A push to the deployment branch builds the site. Pushes to other branches are ignored.
+
+## Limits
+
+<Warning>
+  The data folder holds the access token and webhook secret as plain text. Keep it readable only by the user that runs the dashboard, and use a token that can only read the repository.
+</Warning>
+
+- There is one account. Team members, preview deployments, custom domains and a web editor are not available.
+- **Git settings** changes the first project only.

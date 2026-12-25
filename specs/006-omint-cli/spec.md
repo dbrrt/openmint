@@ -95,7 +95,7 @@ A maintainer tags a version and gets static archives for x86_64 and aarch64 with
 | DV-001 | `format`, `og`, `migrate`, `upgrade`, `openapi-check` | implemented | explained as not available, exit 2 | deferred |
 | DV-002 | hosted commands (`login`, `score`, `update`, ...) | need an account | explained, exit 2 | self-hosting |
 | DV-003 | `--groups`, `--signed-in`, `--classic`, `--client-version` | mock readers, pick a client | not supported | no reader groups and one client |
-| DV-004 | `--check-external`, `--local-schema`, `--disable-openapi`, `--base-path`, `--template` | supported | not supported | deferred |
+| DV-004 | `--check-external`, `--local-schema`, `--disable-openapi`, `--template`, and `--base-path` on `dev` | supported | not supported | deferred |
 | DV-005 | `dev` without `docs.json` | generates one from the folders | stops with a message | deferred |
 | DV-006 | `export` and hidden pages | excluded | included | deferred; the export is the build output |
 | DV-007 | rules `katex`, `import-error`, `package-import`, `url-collision` and the component property checks | reported | not reported | deferred |
@@ -105,7 +105,7 @@ A maintainer tags a version and gets static archives for x86_64 and aarch64 with
 | DV-011 | `new --force` | may delete files | overwrites the starter files only | no data loss |
 | DV-012 | exit code of `broken-links` and `a11y` with findings | not stated upstream | 1 | upstream ambiguity |
 | DV-013 | relative and `#` links inside snippets | checked where rendered | not checked | deferred |
-| DV-014 | `ui`, `build`, `serve` | do not exist | exist | OpenMint additions |
+| DV-014 | `ui`, `build`, `serve`, and `--base-path` on `build` and `export` | do not exist | exist | OpenMint additions; a hosted site gets its folder from the host |
 
 ## Success Criteria
 

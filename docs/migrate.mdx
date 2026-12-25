@@ -1,0 +1,36 @@
+---
+title: Coming from Mintlify
+description: Build an existing Mintlify project with OpenMint, and what to check first.
+icon: arrow-right-left
+---
+
+OpenMint reads the same `docs.json` and MDX. Point it at the folder you have:
+
+```bash
+omint validate path/to/docs
+omint broken-links path/to/docs
+omint dev path/to/docs
+```
+
+`validate` names the file and line of each problem. Start with the errors, because a build with errors writes nothing.
+
+<Note>
+  A project with only a `mint.json` needs a `docs.json` first. The Mintlify CLI generates one: run `mint dev` in the project, then review the result.
+</Note>
+
+## What is different
+
+| Feature | In OpenMint |
+| --- | --- |
+| Custom React components | Not run. Their text is kept, and the build warns |
+| AsyncAPI, GraphQL and OpenAPI overlays | Not read |
+| Paid Font Awesome styles | Drawn in the closest free style |
+| Theme version 1 | Only `almond` has its own layout |
+| Assistant, page feedback and reader sign-in | Not available |
+| Generated social preview images | Not made. Set `og:image` yourself |
+
+## Before you publish
+
+- Set the [public address](/deploy#the-address-of-the-site), which the sitemap and canonical links need.
+- Read what the generated [`robots.txt`](/deploy#files-you-write-yourself) allows.
+- If the site is under a folder such as `/docs`, build it with [`--base-path`](/deploy#a-site-in-a-folder).
