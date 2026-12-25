@@ -37,6 +37,7 @@ test {
     _ = archive;
     _ = base_path;
     _ = server;
+    _ = starter;
     _ = @import("export.zig");
     _ = @import("feed.zig");
     _ = @import("switchers.zig");
