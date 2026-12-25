@@ -129,7 +129,8 @@ test "live site serves index, redirect, markdown and 404" {
 
     var catalog = try projects.Catalog.open(io, gpa, data_path);
     defer catalog.deinit();
-    try catalog.createAndBuild("Sample", "sample", "local", src_path, "", "main", "");
+    try catalog.create("Sample", "sample", "local", src_path, "", "main", "");
+    try catalog.buildSlug("sample");
     const artifact = catalog.liveArtifact(catalog.findBySlug("sample").?).?;
     const md_path = try std.fs.path.join(gpa, &.{ artifact, "index.md" });
     defer gpa.free(md_path);

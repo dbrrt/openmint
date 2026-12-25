@@ -23,7 +23,9 @@ Open <http://127.0.0.1:4100> and create the owner account. Projects, builds and 
 
 A project comes from a folder on the server (`local`) or a Git repository (`git`). When it is built, the site is at `/sites/<slug>/`, where the slug is the **Site address** you chose.
 
-**Publishes** lists every build with its status and log. **Manual update** builds again.
+**Publishes** lists every build of a project with its status, commit and log. **Manual update** builds again. The links at the top switch between projects and add new ones.
+
+A build with errors on some pages is published without those pages, as **Partially failed**. When nothing can be built, the previous version stays online.
 
 ## Deploy on push
 
@@ -36,13 +38,18 @@ A project comes from a folder on the server (`local`) or a Git repository (`git`
   </Step>
 </Steps>
 
-A push to the deployment branch builds the site. Pushes to other branches are ignored.
+A push to the deployment branch builds the site. Pushes to other branches are ignored. One build runs at a time, and a push that arrives meanwhile is built next.
+
+The access token is only sent to `https://` addresses.
+
+## Back up the data
+
+Copy the whole data folder. Access tokens and webhook secrets are encrypted with the file `key` in it, and the dashboard does not start when that file is missing.
+
+<Warning>
+  Whoever has the whole folder can read the tokens. Keep backups private, and use a token that can only read the repository.
+</Warning>
 
 ## Limits
 
-<Warning>
-  The data folder holds the access token and webhook secret as plain text. Keep it readable only by the user that runs the dashboard, and use a token that can only read the repository.
-</Warning>
-
-- There is one account. Team members, preview deployments, custom domains and a web editor are not available.
-- **Git settings** changes the first project only.
+There is one account. Team members, preview deployments, custom domains and a web editor are not available.

@@ -20,6 +20,7 @@ pub fn run(io: std.Io, gpa: std.mem.Allocator, args: []const []const u8, version
             error.Locked => std.debug.print("openmint: another server is using {s}\n", .{data}),
             error.Corrupt => std.debug.print("openmint: data directory is corrupted: {s}\n", .{data}),
             error.NewerFormat => std.debug.print("openmint: data directory format is newer than this server: {s}\n", .{data}),
+            error.SecretsUnreadable => std.debug.print("openmint: cannot read the stored tokens: {s}/key is missing or does not match projects.json. Restore the file from the same backup\n", .{data}),
             error.AddressInUse => std.debug.print("openmint: port {d} is already in use\n", .{port}),
             else => std.debug.print("openmint: serve failed: {s}\n", .{@errorName(err)}),
         }

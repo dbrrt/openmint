@@ -421,8 +421,11 @@ fn takeLock(io: std.Io, dir: std.Io.Dir) !std.Io.File {
     return file;
 }
 
-fn atomicWrite(io: std.Io, dir: std.Io.Dir, name: []const u8, data: []const u8) !void {
-    var atomic = try dir.createFileAtomic(io, name, .{ .replace = true });
+/// Only the user that runs the server may read the data files.
+pub const private: std.Io.File.Permissions = if (@hasDecl(std.Io.File.Permissions, "fromMode")) .fromMode(0o600) else .default_file;
+
+pub fn atomicWrite(io: std.Io, dir: std.Io.Dir, name: []const u8, data: []const u8) !void {
+    var atomic = try dir.createFileAtomic(io, name, .{ .replace = true, .permissions = private });
     defer atomic.deinit(io);
     try atomic.file.writeStreamingAll(io, data);
     try atomic.file.sync(io);

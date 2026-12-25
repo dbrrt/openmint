@@ -5,6 +5,13 @@ rss: true
 ---
 
 <Update label="December 25, 2026" tags={["Added"]} description="omint">
+  ## A sturdier dashboard
+
+  - A site stays online when a build has errors on some pages.
+  - A slow or idle connection no longer holds up other visitors.
+  - Access tokens and webhook secrets are encrypted in the data folder. Earlier versions stored them as plain text, so replace a token that others could have read.
+  - Every project has its own publishes and [Git settings](/dashboard#deploy-on-push), and publishes show their commit.
+
   ## Sites in a folder
 
   `--base-path` on `build` and `export`, and `base-path` in the GitHub action, build a site for an address such as `example.com/docs`. See [Deploy](/deploy#a-site-in-a-folder).
