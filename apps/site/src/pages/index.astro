@@ -73,12 +73,12 @@ const grids = [
   },
 ];
 
-// The output below each command is what the 0.1.0 programs print.
+// The output below each command is what the 0.1.1 programs print.
 const starts = [
   {
     id: 'build', label: 'Install omint', file: '~',
-    commands: ['curl -fsSL https://github.com/dbrrt/openmint/releases/download/v0.1.0/omint-0.1.0-x86_64-linux.tar.gz | tar -xz', 'install -Dm755 omint-0.1.0-x86_64-linux/omint ~/.local/bin/omint'],
-    lines: [['$', 'curl -fsSL https://…/omint-0.1.0-x86_64-linux.tar.gz | tar -xz'], ['$', 'install -Dm755 omint-0.1.0-x86_64-linux/omint ~/.local/bin/omint'], ['$', 'omint version'], ['ok', 'omint 0.1.0']],
+    commands: ['curl -fsSL https://github.com/dbrrt/openmint/releases/download/v0.1.1/omint-0.1.1-x86_64-linux.tar.gz | tar -xz', 'install -Dm755 omint-0.1.1-x86_64-linux/omint ~/.local/bin/omint'],
+    lines: [['$', 'curl -fsSL https://…/omint-0.1.1-x86_64-linux.tar.gz | tar -xz'], ['$', 'install -Dm755 omint-0.1.1-x86_64-linux/omint ~/.local/bin/omint'], ['$', 'omint version'], ['ok', 'omint 0.1.1']],
   },
   {
     id: 'new', label: 'Start a new site', file: 'my-docs/',
@@ -179,7 +179,7 @@ const [, floorTop] = at(0, 0, 30);
               ))}
             </svg>
             <div class="buttons"><a class="button" href="#start">Get started</a><a class="button line" href={docs('quickstart')}>Read the quickstart</a></div>
-            <p class="note">MIT licensed. Version 0.1.0.</p>
+            <p class="note">MIT licensed. Version 0.1.1.</p>
           </div>
         </section>
 
@@ -258,7 +258,7 @@ const [, floorTop] = at(0, 0, 30);
     <section class="band" id="limits">
       <div class="wrap">
         <h2>Before you switch</h2>
-        <p class="lead">What carries over from a Mintlify project, and what version 0.1.0 leaves out.</p>
+        <p class="lead">What carries over from a Mintlify project, and what version 0.1.1 leaves out.</p>
         <div class="frame bento">
           <div class="cell big">
             <h3>Keep your files as they are</h3>

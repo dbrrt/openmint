@@ -17,6 +17,16 @@ if [ "$version" != "$manifest" ]; then
     exit 1
 fi
 
+# The install instructions name the version, so they have to move with it.
+stale=$(grep -rnE '(omint-|openmint@v|download/v|[Vv]ersion )[0-9]+\.[0-9]+\.[0-9]+' \
+    README.md docs/index.mdx docs/quickstart.mdx docs/github-actions.mdx apps/site/src/pages/index.astro |
+    grep -vF "$version" || true)
+if [ -n "$stale" ]; then
+    echo "release: these lines name another version than $version:" >&2
+    echo "$stale" >&2
+    exit 1
+fi
+
 dest=dist/release
 rm -rf "$dest"
 mkdir -p "$dest/work"

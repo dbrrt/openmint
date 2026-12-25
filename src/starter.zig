@@ -36,7 +36,7 @@ const index_mdx =
     \\  <Card title="Quickstart" icon="rocket" href="/quickstart">
     \\    Install OpenMint and preview this site.
     \\  </Card>
-    \\  <Card title="API reference" icon="square-terminal" href="/reference/widgets/list-widgets">
+    \\  <Card title="API reference" icon="square-terminal" href="/api-reference/widgets/list-widgets">
     \\    Pages generated from `openapi.json`.
     \\  </Card>
     \\</Columns>
@@ -151,4 +151,19 @@ fn writeFile(io: std.Io, gpa: std.mem.Allocator, dir: []const u8, name: []const 
         return;
     }
     try util.writeAll(io, path, contents);
+}
+
+test "a new site has no problems and no broken links" {
+    const t = std.testing;
+    const pipeline = @import("pipeline.zig");
+    var tmp = t.tmpDir(.{});
+    defer tmp.cleanup();
+    var buf: [128]u8 = undefined;
+    const dir = try std.fmt.bufPrint(&buf, ".zig-cache/tmp/{s}/site", .{tmp.sub_path});
+    try init(t.io, t.allocator, dir);
+    var site = try pipeline.build(t.io, t.allocator, dir, false);
+    defer site.deinit();
+    for (site.diagnostics) |item| std.debug.print("{s}\n", .{item.message});
+    try t.expectEqual(0, site.diagnostics.len);
+    try t.expectEqual(3, site.page_count);
 }

@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dbrrt/openmint@v0.1.0
+      - uses: dbrrt/openmint@v0.1.1
         with:
           directory: docs
 ```
@@ -37,14 +37,14 @@ The job fails when a check finds an error. Warnings are shown and do not fail it
 | `checks` | `validate` and `broken-links` | The checks to run, one per line, with their flags |
 | `out` | | Builds the site into this folder. Without it, nothing is built |
 | `base-path` | | The [folder the site is served from](/deploy#a-site-in-a-folder), such as `/docs` |
-| `version` | the version of the action | The [release of `omint`](#versions) to run, such as `0.1.0` or `latest` |
+| `version` | the version of the action | The [release of `omint`](#versions) to run, such as `0.1.1` or `latest` |
 
 The output `out` is the absolute path of the built site.
 
 `checks` takes `validate`, `broken-links` and `a11y`. Separate flags with spaces; quotes have no meaning.
 
 ```yaml
-- uses: dbrrt/openmint@v0.1.0
+- uses: dbrrt/openmint@v0.1.1
   with:
     directory: docs
     checks: |
@@ -83,7 +83,7 @@ jobs:
       - id: settings
         uses: actions/configure-pages@v6
       - id: docs
-        uses: dbrrt/openmint@v0.1.0
+        uses: dbrrt/openmint@v0.1.1
         with:
           directory: docs
           out: site
@@ -101,4 +101,4 @@ This site is published by [a workflow like this one](https://github.com/dbrrt/op
 
 ## Versions
 
-With a release tag, such as `dbrrt/openmint@v0.1.0`, the action downloads the Linux program of that release and checks its checksum. With a branch or a commit, or when the tag has no release, it compiles OpenMint first, which takes about a minute. Set `version` to download a release there too.
+With a release tag, such as `dbrrt/openmint@v0.1.1`, the action downloads the Linux program of that release and checks its checksum. With a branch or a commit, or when the tag has no release, it compiles OpenMint first, which takes about a minute. Set `version` to download a release there too.

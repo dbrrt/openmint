@@ -26,9 +26,9 @@ OpenMint reads a `docs.json` file and a folder of MDX pages, the same format Min
 On Linux, download `omint`. It is one program with nothing else to install. For ARM, write `aarch64` in place of `x86_64`.
 
 ```bash
-curl -fsSLO https://github.com/dbrrt/openmint/releases/download/v0.1.0/omint-0.1.0-x86_64-linux.tar.gz
-tar -xzf omint-0.1.0-x86_64-linux.tar.gz
-install -Dm755 omint-0.1.0-x86_64-linux/omint ~/.local/bin/omint
+curl -fsSLO https://github.com/dbrrt/openmint/releases/download/v0.1.1/omint-0.1.1-x86_64-linux.tar.gz
+tar -xzf omint-0.1.1-x86_64-linux.tar.gz
+install -Dm755 omint-0.1.1-x86_64-linux/omint ~/.local/bin/omint
 ```
 
 On other systems, [build it from source](#development).
@@ -75,7 +75,7 @@ The checks exit with 0 when they pass, 1 when they find problems and 2 when they
 To run the checks on pull requests, add the GitHub action after `actions/checkout`. [Its page](docs/github-actions.mdx) lists the settings and has a workflow for GitHub Pages. This repository uses it to publish `docs/` at <https://dbrrt.github.io/openmint/docs/>.
 
 ```yaml
-- uses: dbrrt/openmint@v0.1.0
+- uses: dbrrt/openmint@v0.1.1
   with:
     directory: docs
 ```
@@ -105,7 +105,7 @@ omint validate path/to/docs
 omint dev path/to/docs
 ```
 
-OpenMint is at version 0.1.0 and does not cover everything yet. The main gaps:
+OpenMint is at version 0.1.1 and does not cover everything yet. The main gaps:
 
 - API pages come from OpenAPI 3 and Swagger 2.0. Overlays, AsyncAPI and GraphQL are not supported.
 - Custom React components are not run.
@@ -161,7 +161,7 @@ The repository also has [moon](https://moonrepo.dev) tasks:
 | `moon run stack` | Start the docs site on port 3100 and the dashboard on port 4100. Needs `process-compose` |
 | `moon run icons` | Download the icon libraries and repack `src/icons`. Needs Python and npm |
 
-`packaging/release.sh` writes static `omint` archives for Linux (x86_64 and aarch64) to `dist/release`. Pushing a tag such as `v0.1.0` runs the same script on GitHub and publishes a release.
+`packaging/release.sh` writes static `omint` archives for Linux (x86_64 and aarch64) to `dist/release`. Pushing a tag such as `v0.1.1` runs the same script on GitHub and publishes a release.
 
 | Folder | What is in it |
 | --- | --- |
