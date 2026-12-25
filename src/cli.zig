@@ -7,6 +7,7 @@ const cli_args = @import("cli_args.zig");
 const tui = @import("tui.zig");
 
 const a11y = openmint.a11y;
+const base_path = openmint.base_path;
 const links = openmint.links;
 const lint = openmint.lint;
 const pipeline = openmint.pipeline;
@@ -63,9 +64,11 @@ const commands = [_]Entry{
     } } },
     .{ .run = runBuild, .command = .{ .name = "build", .summary = "Write the static site", .flags = &.{
         .{ .name = "out", .kind = .value, .arg = "<folder>", .help = "Output folder (default dist). A relative one is inside the docs folder" },
+        .{ .name = "base-path", .kind = .value, .arg = "<path>", .help = "The folder the site is served from, such as /docs (default the root)" },
     } } },
     .{ .run = runExport, .command = .{ .name = "export", .summary = "Write the static site as a zip archive", .flags = &.{
         .{ .name = "output", .kind = .value, .arg = "<path>", .help = "Archive path (default export.zip)" },
+        .{ .name = "base-path", .kind = .value, .arg = "<path>", .help = "The folder the site is served from, such as /docs (default the root)" },
     } } },
     .{ .run = runValidate, .command = .{ .name = "validate", .summary = "Check pages, navigation and OpenAPI files", .flags = &.{
         files_flag,
@@ -357,10 +360,12 @@ fn printDiagnostics(site: *const pipeline.Site) void {
 
 fn runBuild(ctx: Context, args: Parsed) !u8 {
     const root = try docsRoot(ctx, args) orelse return cannot_run;
+    const base = try basePath(ctx, args) orelse return cannot_run;
     var site = try pipeline.build(ctx.io, ctx.gpa, root, false);
     defer site.deinit();
     printDiagnostics(site);
     if (site.hasErrors()) return failed;
+    try base_path.move(site, base);
     const out = args.value("out") orelse "dist";
     const dest = if (std.fs.path.isAbsolute(out)) out else try util.join(ctx.arena, &.{ root, out });
     try pipeline.emit(site, ctx.io, dest);
@@ -370,10 +375,12 @@ fn runBuild(ctx: Context, args: Parsed) !u8 {
 
 fn runExport(ctx: Context, args: Parsed) !u8 {
     const root = try docsRoot(ctx, args) orelse return cannot_run;
+    const base = try basePath(ctx, args) orelse return cannot_run;
     var site = try pipeline.build(ctx.io, ctx.gpa, root, false);
     defer site.deinit();
     printDiagnostics(site);
     if (site.hasErrors()) return failed;
+    try base_path.move(site, base);
     const path = args.value("output") orelse "export.zip";
     // An earlier archive inside the docs folder counts as an asset; leave it out.
     const target = try std.fs.path.resolve(ctx.arena, &.{path});
@@ -393,6 +400,15 @@ fn runExport(ctx: Context, args: Parsed) !u8 {
     try util.writeAll(ctx.io, path, bytes);
     try ctx.out.print("Exported {d} pages into {s}\n", .{ site.page_count, path });
     return passed;
+}
+
+/// The folder in `--base-path`, or null after explaining.
+fn basePath(ctx: Context, args: Parsed) !?[]const u8 {
+    const text = args.value("base-path") orelse return "";
+    return try base_path.parse(ctx.arena, text) orelse {
+        complain("{s}, not {s}", .{ base_path.rule, text });
+        return null;
+    };
 }
 
 /// Whether `--files` matches at least one page.
@@ -695,6 +711,10 @@ test "exit codes and reports" {
     const zip_path = try util.join(arena, &.{ root, "out.zip" });
     try t.expectEqual(0, (try invoke(arena, &.{ "export", root, "--output", zip_path })).code);
     try t.expect(util.exists(t.io, zip_path));
+    try t.expectEqual(0, (try invoke(arena, &.{ "build", root, "--out", "moved", "--base-path", "docs" })).code);
+    const page = try util.readAll(t.io, arena, try util.join(arena, &.{ root, "moved", "index.html" }));
+    try t.expect(std.mem.find(u8, page, "data-base=\"/docs\"") != null);
+    try t.expectEqual(2, (try invoke(arena, &.{ "build", root, "--base-path", "../docs" })).code);
     try t.expectEqual(0, (try invoke(arena, &.{"version"})).code);
     try t.expectEqual(0, (try invoke(arena, &.{ "help", "validate" })).code);
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "name": "OpenMint",
-  "description": "A Zig documentation generator in the Mintlify style.",
+  "description": "Documentation sites from docs.json and MDX, built and hosted by you.",
   "theme": "aspen",
   "version": 2,
   "colors": {
@@ -15,6 +15,18 @@
     "content": "OpenMint reads a Mintlify-style `docs.json` and MDX, then writes a static site.",
     "dismissible": true
   },
+  "seo": {
+    "metatags": { "canonical": "https://dbrrt.github.io/openmint/docs" }
+  },
+  "navbar": {
+    "links": [
+      { "label": "Home", "href": "https://dbrrt.github.io/openmint/" },
+      { "type": "github", "href": "https://github.com/dbrrt/openmint" }
+    ]
+  },
+  "footer": {
+    "socials": { "github": "https://github.com/dbrrt/openmint" }
+  },
   "navigation": {
     "tabs": [
       {
@@ -24,7 +36,7 @@
           {
             "group": "Getting started",
             "icon": "rocket",
-            "pages": ["index", "quickstart"]
+            "pages": ["index", "quickstart", "migrate"]
           },
           {
             "group": "Writing",
@@ -34,7 +46,7 @@
           {
             "group": "Publish",
             "icon": "cloud",
-            "pages": ["cli", "deploy", "github-actions", "changelog"]
+            "pages": ["cli", "deploy", "github-actions", "dashboard", "changelog"]
           }
         ]
       },

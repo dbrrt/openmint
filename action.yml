@@ -17,6 +17,9 @@ inputs:
   out:
     description: Build the site into this folder, relative to the workspace. Empty builds nothing.
     default: ""
+  base-path:
+    description: The folder the site is served from, such as /docs. Empty for the root of its address.
+    default: ""
 
 outputs:
   out:
@@ -61,4 +64,5 @@ runs:
       env:
         DIRECTORY: ${{ inputs.directory }}
         OUT: ${{ inputs.out }}
+        BASE_PATH: ${{ inputs.base-path }}
       run: '"$GITHUB_ACTION_PATH/tools/action.sh" build'

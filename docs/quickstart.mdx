@@ -8,10 +8,11 @@ OpenMint needs Zig 0.16. The build writes two programs to `zig-out/bin`: `openmi
 
 <Steps>
   <Step title="Build">
-    From a checkout of this repository:
-
     ```bash
+    git clone https://github.com/dbrrt/openmint
+    cd openmint
     zig build -Doptimize=ReleaseFast
+    export PATH="$PWD/zig-out/bin:$PATH"
     ```
   </Step>
   <Step title="Preview these docs">

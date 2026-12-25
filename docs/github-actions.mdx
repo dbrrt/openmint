@@ -36,6 +36,7 @@ The job fails when a check finds an error. Warnings are shown and do not fail it
 | `directory` | `.` | The folder with `docs.json`, or the parent of a `docs` folder that has it |
 | `checks` | `validate` and `broken-links` | The checks to run, one per line, with their flags |
 | `out` | | Builds the site into this folder. Without it, nothing is built |
+| `base-path` | | The [folder the site is served from](/deploy#a-site-in-a-folder), such as `/docs` |
 
 The output `out` is the absolute path of the built site.
 
@@ -78,11 +79,14 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - id: settings
+        uses: actions/configure-pages@v6
       - id: docs
         uses: dbrrt/openmint@main
         with:
           directory: docs
           out: site
+          base-path: ${{ steps.settings.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ steps.docs.outputs.out }}
@@ -90,9 +94,9 @@ jobs:
         uses: actions/deploy-pages@v5
 ```
 
-<Warning>
-  The site must be at the root of its address, because its links start with `/`. Use a custom domain or a `<owner>.github.io` repository. Under `<owner>.github.io/<repository>/`, styles and links do not load.
-</Warning>
+`configure-pages` gives the folder of the site: `/<repository>` under `<owner>.github.io`, and nothing for a custom domain.
+
+This site is published by [a workflow like this one](https://github.com/dbrrt/openmint/blob/main/.github/workflows/site.yml), next to the OpenMint home page.
 
 ## Versions
 

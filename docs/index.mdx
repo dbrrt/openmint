@@ -1,15 +1,20 @@
 ---
 title: OpenMint
 sidebarTitle: Introduction
-description: A Zig documentation generator in the Mintlify style.
+description: Documentation sites from docs.json and MDX, built and hosted by you.
 icon: book-open
 ---
 
-OpenMint reads a folder of MDX and a `docs.json` file, then writes a documentation site: sidebar, search, theme, and API reference.
+OpenMint reads a folder of MDX and a `docs.json` file, the format Mintlify uses, and writes a static documentation site with a sidebar, search, themes and an API reference.
+
+This site is built with OpenMint. Its source is the [`docs` folder](https://github.com/dbrrt/openmint/tree/main/docs) of the repository.
 
 <Columns cols={2}>
   <Card title="Quickstart" icon="rocket" href="/quickstart">
     Build the binary and preview this site.
+  </Card>
+  <Card title="Coming from Mintlify" icon="arrow-right-left" href="/migrate">
+    Build the project you already have.
   </Card>
   <Card title="Write a page" icon="pencil" href="/writing">
     Frontmatter, Markdown, and the files OpenMint expects.
@@ -20,8 +25,11 @@ OpenMint reads a folder of MDX and a `docs.json` file, then writes a documentati
   <Card title="API reference" icon="square-terminal" href="/api/overview">
     Generate endpoint pages from an OpenAPI document.
   </Card>
+  <Card title="Dashboard" icon="layout-dashboard" href="/dashboard">
+    Publish projects and rebuild on push, on your own server.
+  </Card>
 </Columns>
 
 <Note>
-  OpenMint is a local generator. It does not host the site, run an editor, or answer questions from an agent.
+  OpenMint is at version 0.1.0. It has no web editor and no AI assistant. [Coming from Mintlify](/migrate) lists the other gaps.
 </Note>

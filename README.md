@@ -68,7 +68,7 @@ The build makes two programs. `omint` has the command words and flags of the `mi
 
 The checks exit with 0 when they pass, 1 when they find problems and 2 when they cannot run. `omint help <command>` lists the flags, and [the CLI page](docs/cli.mdx) has the keys of the terminal UI.
 
-To run the checks on pull requests, add the GitHub action after `actions/checkout`. [Its page](docs/github-actions.mdx) lists the settings and has a workflow for GitHub Pages.
+To run the checks on pull requests, add the GitHub action after `actions/checkout`. [Its page](docs/github-actions.mdx) lists the settings and has a workflow for GitHub Pages. This repository uses it to publish `docs/` at <https://dbrrt.github.io/openmint/docs/>.
 
 ```yaml
 - uses: dbrrt/openmint@main

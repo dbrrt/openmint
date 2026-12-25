@@ -123,7 +123,7 @@ build() {
         /*) ;;
         *) OUT="$GITHUB_WORKSPACE/$OUT" ;;
     esac
-    quoted build "$DIRECTORY" --out "$OUT"
+    quoted build "$DIRECTORY" --out "$OUT" --base-path "$BASE_PATH"
     echo "out=$OUT" >> "$GITHUB_OUTPUT"
 }
 
