@@ -25,7 +25,7 @@ tasks:
   # build and release write the same binary, so moon never skips either one.
   # Zig's own cache keeps repeat builds fast.
   build:
-    description: Compile zig-out/bin/openmint
+    description: Compile openmint and omint into zig-out/bin
     command: zig build
     inputs:
       - group://zig
@@ -33,7 +33,7 @@ tasks:
       cache: false
 
   release:
-    description: Compile zig-out/bin/openmint with ReleaseFast
+    description: Compile openmint and omint with ReleaseFast
     command: zig build -Doptimize=ReleaseFast
     inputs:
       - group://zig
@@ -61,6 +61,23 @@ tasks:
     inputs:
       - group://zig
       - group://sites
+
+  links:
+    description: Check the links of docs/ and examples/almond
+    script: ./zig-out/bin/omint broken-links docs --check-anchors && ./zig-out/bin/omint broken-links examples/almond
+    deps:
+      - build
+    inputs:
+      - group://zig
+      - group://sites
+
+  package:
+    description: Build the Linux release archives into dist/release
+    command: packaging/release.sh
+    inputs: []
+    options:
+      cache: false
+      runInCI: false
 
   run:
     description: Run the CLI, e.g. `moon run run -- validate docs`

@@ -4,7 +4,7 @@ description: How docs.json decides the sidebar, tabs, and API pages.
 icon: list
 ---
 
-`navigation` is the map of the site. A page file that is not listed here is hidden. It is still built when another page links to it, and it is omitted from the sidebar.
+`navigation` is the map of the site. A page file that is not listed here still gets its address, but it is left out of the sidebar, search, the sitemap and `llms.txt`. To keep a file out of the site, name it in [`.mintignore`](/deploy#files-that-stay-out).
 
 Pick one primary pattern at the top of `navigation`.
 
@@ -45,7 +45,7 @@ Optional group fields:
 
 ## OpenAPI in the sidebar
 
-Set `openapi` on a group. With no `pages` array, every operation becomes a page, grouped by tag when the spec has more than one tag.
+Set `openapi` on a group or a tab, to a JSON or YAML file. With no `pages` array, every operation and webhook becomes a page, grouped by tag when the spec has more than one tag.
 
 ```json
 { "group": "Widgets", "openapi": "openapi.json" }
@@ -57,7 +57,15 @@ To choose operations, list them beside ordinary pages:
 { "group": "Widgets", "openapi": "openapi.json", "pages": ["api/overview", "GET /widgets", "POST /widgets"] }
 ```
 
-The method must be uppercase and the path must start with `/`. The spec can also be set once, under `api.openapi`, and groups inherit it.
+The method must be uppercase and the path must start with `/`. The spec can also be set once, under `api.openapi`, and groups inherit it. To take an operation from another file, name the file first: `"other.yaml GET /widgets"`.
+
+Once the navigation lists one operation of a file, only listed operations of that file get pages. See [API reference](/api/overview) for page addresses and settings.
+
+## Hide a page or a group
+
+`"hidden": true` on a group or a tab hides it with everything inside. A page can do the same in its [frontmatter](/writing#who-sees-a-page), and `hidden: false` on a page brings it back into search and the sitemap.
+
+`"searchable": true` on a hidden group keeps its pages in search. `"boost": 2` on a group ranks its pages higher.
 
 ## Tabs, versions, and links
 

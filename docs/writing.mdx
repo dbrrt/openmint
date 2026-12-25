@@ -38,6 +38,22 @@ mode: wide
 | `icon` | Icon name or emoji, shown in the sidebar |
 | `mode` | `wide` gives the article the full content width |
 | `lastUpdatedDate` | Date shown under the title |
+| `keywords` | Words that search finds but the page does not show |
+| `related` | Links shown at the end of the page: paths, or `Label: address` |
+| `hideFooterPagination` | `true` removes the previous and next links |
+| `openapi` | Shows an operation of a spec below your text: `GET /widgets` |
+
+### Who sees a page
+
+| Field | Sidebar | Search | Sitemap and `llms.txt` |
+| --- | --- | --- | --- |
+| `hidden: true` | No | No | No |
+| `noindex: true` | Yes | No | No |
+| `searchable: false` | Yes | No | Yes |
+
+The address keeps working in every case. `hidden` and `noindex` also ask search engines to stay away.
+
+`boost: 2` moves a page up among results that match equally well, and `boost: 0.5` moves it down. A match in the title always comes before a match in the text.
 
 The first `#` heading is the title when frontmatter omits one. A leading heading that repeats the title is kept; the chrome does not add a second one when the body already starts with an `h1`.
 

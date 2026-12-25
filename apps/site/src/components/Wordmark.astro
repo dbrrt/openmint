@@ -1,0 +1,21 @@
+---
+// OPENMINT in a 5x7 pixel face.
+const glyphs: Record<string, string[]> = {
+  O: ['01110', '11011', '11011', '11011', '11011', '11011', '01110'],
+  P: ['11110', '11011', '11011', '11110', '11000', '11000', '11000'],
+  E: ['11111', '11000', '11000', '11110', '11000', '11000', '11111'],
+  N: ['10001', '11001', '11101', '11111', '10111', '10011', '10001'],
+  M: ['10001', '11011', '11111', '11111', '10101', '10001', '10001'],
+  I: ['11', '11', '11', '11', '11', '11', '11'],
+  T: ['111111', '111111', '001100', '001100', '001100', '001100', '001100'],
+};
+let width = 0;
+let d = '';
+for (const letter of 'OPENMINT') {
+  const rows = glyphs[letter]!;
+  rows.forEach((row, y) => [...row].forEach((on, x) => { if (on === '1') d += `M${width + x} ${y}h1v1h-1z`; }));
+  width += rows[0]!.length + 1;
+}
+---
+<svg viewBox={`0 0 ${width - 1} 7`} aria-hidden="true" shape-rendering="crispEdges"><path d={d} fill="currentColor" /></svg>
+<style>svg { display: block; width: 100%; }</style>

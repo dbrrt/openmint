@@ -1,0 +1,63 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: typescript
+layer: application
+stack: frontend
+
+project:
+  title: OpenMint site
+  description: The product page, built with Astro.
+
+toolchains:
+  default: system
+
+fileGroups:
+  app:
+    - src/**/*
+    - public/**/*
+    - astro.config.mjs
+    - tsconfig.json
+    - package.json
+    - package-lock.json
+
+tasks:
+  install:
+    description: Install the npm packages
+    command: npm ci
+    inputs:
+      - package.json
+      - package-lock.json
+    options:
+      cache: false
+
+  dev:
+    description: Preview the site with reload on save
+    command: npm run dev
+    inputs: []
+    preset: server
+
+  build:
+    description: Write the static site to apps/site/dist
+    command: npm run build
+    inputs:
+      - group://app
+      - $SITE_URL
+      - $PUBLIC_DOCS_URL
+    outputs:
+      - dist
+
+  check:
+    description: Type-check the pages
+    command: npm run check
+    inputs:
+      - group://app
+
+  screenshots:
+    description: Retake the screenshots from docs/. Needs Google Chrome
+    command: npm run screenshots
+    deps:
+      - openmint:build
+    inputs: []
+    options:
+      cache: false
+      runInCI: false

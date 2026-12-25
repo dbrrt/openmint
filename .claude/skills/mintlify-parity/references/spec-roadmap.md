@@ -43,7 +43,7 @@ Everything here must work from `openmint build` alone, with no server.
 - References: `pages.md` (all).
 - Seed: `Implement every page frontmatter key, the page modes, hidden/noindex/searchable visibility rules, .mintignore, snippets and imports, global variables, static files, redirects with wildcards, the custom 404 page and last-modified timestamps.`
 - Checks: one fixture page per frontmatter key in section 2; `parity_check.py --category frontmatter_keys`; redirect fixtures for exact, wildcard and loop cases.
-- Baseline: 20 of 27 keys. Missing: `noindex`, `searchable`, `boost`, `hideFooterPagination`, `related`, `hideApiMarker`, `keywords`.
+- Baseline: 27 of 27 keys (specs/007 and 009). The visibility table is tested on whole sites in `src/visibility_test.zig`.
 
 ### A04 Markdown and code blocks
 
@@ -87,7 +87,8 @@ Everything here must work from `openmint build` alone, with no server.
 - References: `api-reference.md` (all), `docs-json.md` section 28, `components.md` sections 13 to 16.
 - Seed: `Generate API reference pages from OpenAPI 3.x (and AsyncAPI) with the documented selection, grouping, ordering and URL rules, schema rendering, generated code examples, the x- extensions, and an interactive playground with auth, parameter and body inputs and a configurable proxy.`
 - Checks: fixture specs covering `oneOf`/`anyOf`/`allOf`, enums, nullable, examples, multiple servers, each security scheme; each extension in section 13; the playground sends the request it displays; `parity_check.py --category openapi_extensions`.
-- Baseline: an OpenAPI page generator with a basic playground form and a generated curl example exists; 0 of 10 extensions; no AsyncAPI, overlays or per-language code samples.
+- Baseline: done for OpenAPI 3 files in JSON and YAML (specs/009, `src/yaml.zig`, `src/openapi.zig`, tested in `src/api_test.zig`): both selection modes, webhooks, address rules, `openapi` and `api` frontmatter, 8 of 10 extensions, samples in seven languages, `api.playground`, `api.examples` and `api.params.post`.
+- Left: specs at a web address, overlays, AsyncAPI, GraphQL, SDK pages, `openapi-schema`, `x-mint.groups`, the 3.2 tag fields `parent` and `kind`, `api.mdx` settings, the playground proxy.
 - Split: page generation, schema rendering, playground, AsyncAPI.
 
 ### A09 Search
@@ -95,22 +96,24 @@ Everything here must work from `openmint build` alone, with no server.
 - References: `ai-search-seo.md` section 4, `pages.md` section 4, `navigation.md` section 9.
 - Seed: `Provide site search: a build-time index honouring noindex, searchable, boost, keywords and hidden rules, a keyboard-driven search dialog with the documented hooks and filters, a /search results page, and per-language scoping.`
 - Checks: a page with `searchable: false` is absent from results and present in the sitemap; `boost` reorders results; dialog opens on the documented shortcut and is fully keyboard operable.
-- Baseline: a search index is emitted; visibility rules, boost and the results page are missing.
+- Baseline: done (specs/007): `src/search_index.zig` writes title, headings, keywords and text; matches rank by where they are, then by boost; dialog, `/search` page with filters. Left: per-language scoping of results is by the page's language only, no meaning-based search.
 
 ### A10 Outputs for AI tools
 
 - References: `ai-search-seo.md` sections 1 and 3, `docs-json.md` sections 18 and 25.
 - Seed: `Emit llms.txt and llms-full.txt in the documented format, a Markdown version of every page at its .md URL, the .well-known aliases, skill.md, and the contextual menu with every built-in option and custom options.`
 - Checks: `llms.txt` structure matches section 1 line by line for a fixture site; `<page>.md` returns the source with components resolved as documented; `parity_check.py --category served_paths --category contextual_options`.
-- Baseline: 7 of 16 served paths, 6 of 17 contextual options work. Components and HTML in the `.md` pages are converted as section 1.7 describes (`src/export.zig`), and links to navigation pages point at their `.md` address, root-relative as upstream does for self-hosted sites.
+- Baseline: 10 of 16 served paths, 6 of 17 contextual options work. Components and HTML in the `.md` pages are converted as section 1.7 describes (`src/export.zig`), and links to navigation pages point at their `.md` address, root-relative as upstream does for self-hosted sites.
 - Deviations: `Tree.Folder` and `Tree.File` become a nested list instead of a flat run of bold names, so the hierarchy survives; `iframe`, `video` and `audio` become a link.
-- Left: `llms-full.txt`, `.well-known` aliases, `skill.md`, `markdown.instructions`, the spec at the end of API pages, the attribution line.
+- Done in specs/007 and 009: `llms-full.txt`, `.well-known` aliases, the author's `skill.md`, `markdown.instructions`, the spec at the end of API pages.
+- Left: a generated `skill.md`, the split of long lists under `/_llms/`, the attribution line, MCP.
 
 ### A11 SEO and social previews
 
 - References: `ai-search-seo.md` section 5, `docs-json.md` sections 12 and 26, `theming.md` section 11.
 - Seed: `Generate sitemap.xml, robots.txt, canonical and hreflang links, default and per-page meta tags, structured data, and build-time social preview images from the thumbnails settings.`
 - Checks: the meta tag defaults table in section 5; `seo.indexing` modes; a hidden page is excluded from the sitemap; preview images render for each `thumbnails.preset`.
+- Baseline: done in specs/007 except images: `src/seo.zig` and `src/discovery.zig` write meta tags, canonical and hreflang links, JSON-LD, `sitemap.xml` and `robots.txt`. Left: generated preview images, `structuredData`.
 
 ### A12 Changelog
 
@@ -132,7 +135,7 @@ Everything here must work from `openmint build` alone, with no server.
 - References: `cli.md` sections 1 to 6.
 - Seed: `Bring the CLI to parity for local work: dev with live reload and the documented flags, build, validate, broken-links, a11y, openapi-check, new, format, migrate from mint.json, export, and version, with the documented exit codes and output.`
 - Checks: flag tables in sections 4 to 6; exit codes; `parity_check.py --category cli_commands`.
-- Baseline: 3 of 13 (`dev`, `build`, `validate`, plus OpenMint's own `init`). Missing: `broken-links` as its own command, `a11y`, `openapi-check`, `new`, `format`, `og`, `migrate`, `upgrade`, `export`, `version`.
+- Baseline: 10 of 13, in the `omint` binary (spec 006). Missing: `format`, `og`, `migrate`, `upgrade`, and the flags and rules in the spec's Deviations.
 
 ### A15 Integrations (optional)
 

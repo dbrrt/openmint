@@ -66,7 +66,7 @@ fn activeIndex(items: []const config.Nav, href: []const u8) usize {
 
 pub fn firstHref(item: config.Nav) ?[]const u8 {
     if (item.href) |href| if (item.kind == .page or item.kind == .endpoint or item.kind == .anchor or item.kind == .link) return href;
-    for (item.children) |child| if (firstHref(child)) |href| return href;
+    for (item.children) |child| if (!child.hidden) if (firstHref(child)) |href| return href;
     return item.href;
 }
 
@@ -75,20 +75,30 @@ pub fn firstHref(item: config.Nav) ?[]const u8 {
 fn destination(level: Level, index: usize, href: []const u8) []const u8 {
     const to = level.items[index];
     if (index == level.active) return firstHref(to) orelse "/";
-    if (level.kind == .versions or level.kind == .languages) {
-        const from = level.current();
-        if (contains(from, href)) {
-            if (counterpart(to, sharedFolder(to), without(href, sharedFolder(from)))) |same| return same;
-        }
-    }
+    if (level.kind == .versions or level.kind == .languages) if (translation(level, index, href)) |same| return same;
     return firstHref(to) orelse "/";
+}
+
+/// The same page in another language or version, when it has one.
+pub fn translation(level: Level, index: usize, href: []const u8) ?[]const u8 {
+    const from = level.current();
+    if (!contains(from, href)) return null;
+    if (index == level.active) return href;
+    const to = level.items[index];
+    return counterpart(to, sharedFolder(to), without(href, sharedFolder(from)));
+}
+
+/// The entry marked `default`, else the first.
+pub fn defaultIndex(items: []const config.Nav) usize {
+    for (items, 0..) |item, index| if (item.is_default) return index;
+    return 0;
 }
 
 fn counterpart(node: config.Nav, folder: []const u8, path: []const u8) ?[]const u8 {
     if (node.kind == .page or node.kind == .endpoint) if (node.href) |href| {
         if (util.eql(without(href, folder), path)) return href;
     };
-    for (node.children) |child| if (counterpart(child, folder, path)) |href| return href;
+    for (node.children) |child| if (!child.hidden) if (counterpart(child, folder, path)) |href| return href;
     return null;
 }
 

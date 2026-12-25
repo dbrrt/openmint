@@ -1,0 +1,91 @@
+---
+// The small drawings in the feature grids, 320x170. Classes: p paper, t tint,
+// g green, o orange, r red, k ink; l a line of text; w an ink wire.
+interface Props { name: string }
+const { name } = Astro.props;
+const rows = [0, 1, 2, 3];
+---
+<svg viewBox="0 0 320 170" aria-hidden="true">
+  {name === 'components' && <>
+    <rect class="p" x="60" y="14" width="200" height="142" />
+    <rect class="g" x="74" y="28" width="6" height="26" /><rect class="t n" x="80" y="28" width="166" height="26" /><path class="l" d="M92 41h96" />
+    <rect class="p" x="74" y="66" width="78" height="44" /><rect class="o n" x="84" y="76" width="12" height="12" /><path class="l" d="M84 99h52" />
+    <rect class="p" x="168" y="66" width="78" height="44" /><rect class="g n" x="178" y="76" width="12" height="12" /><path class="l" d="M178 99h40" />
+    <path class="w" d="M82 128v18" /><circle class="g" cx="82" cy="126" r="6" /><circle class="p" cx="82" cy="146" r="6" /><path class="l" d="M98 126h110M98 146h74" />
+  </>}
+  {name === 'navigation' && <>
+    <rect class="p" x="40" y="14" width="240" height="142" /><path class="w" d="M40 42h240M118 42v114" />
+    <rect class="g n" x="54" y="23" width="40" height="10" /><rect class="t n" x="102" y="23" width="40" height="10" /><rect class="t n" x="150" y="23" width="40" height="10" />
+    <path class="l" d="M54 58h34M62 74h40M62 106h36M54 124h30M62 140h42" /><rect class="g n" x="52" y="83" width="58" height="14" /><path class="l white" d="M62 90h34" />
+    <path class="l ink" d="M136 62h70" /><path class="l" d="M136 82h124M136 96h112M136 110h118M136 132h80" />
+  </>}
+  {name === 'search' && <>
+    <rect class="p" x="50" y="20" width="220" height="34" /><circle class="w" cx="70" cy="36" r="7" /><path class="w" d="m75 41 6 6" /><path class="l ink" d="M92 37h54" /><path class="w g2" d="M154 28v18" />
+    <rect class="t" x="232" y="28" width="26" height="18" /><path class="l" d="M239 37h12" />
+    <rect class="p" x="50" y="62" width="220" height="92" /><rect class="g n" x="51" y="63" width="218" height="29" />
+    <path class="l white" d="M66 78h110" /><path class="l" d="M66 107h84M66 137h126" /><path class="w" d="M51 92h218M51 122h218" /><rect class="o n" x="156" y="101" width="34" height="12" />
+  </>}
+  {name === 'api' && <>
+    <rect class="p" x="26" y="18" width="124" height="134" /><rect class="g n" x="38" y="30" width="34" height="14" /><path class="l ink" d="M80 37h52" />
+    <path class="l" d="M38 62h30M38 84h40M38 106h24" /><rect class="t" x="88" y="55" width="50" height="14" /><rect class="t" x="88" y="77" width="50" height="14" /><rect class="t" x="88" y="99" width="50" height="14" /><rect class="o" x="88" y="126" width="50" height="16" />
+    <path class="w dash" d="M150 134h36" /><path class="w" d="m180 128 7 6-7 6" />
+    <rect class="k" x="194" y="38" width="104" height="114" /><rect class="g n" x="206" y="50" width="28" height="12" />
+    <path class="l white" d="M206 78h8M216 94h50M216 110h62M206 126h8" />
+  </>}
+  {name === 'code' && <>
+    <rect class="k" x="30" y="22" width="160" height="126" /><rect class="g n o4" x="31" y="66" width="158" height="18" />
+    <path class="l white" d="M44 42h60M56 58h84M56 75h104M56 92h46M44 126h12" /><path class="l og" d="M56 109h70" />
+    <rect class="p" x="206" y="22" width="84" height="54" /><path class="w" d="m220 52 6 8 10-26h38" /><path class="l ink" d="M244 50h24" />
+    <rect class="p" x="232" y="88" width="32" height="18" /><path class="w" d="M248 106v10M220 128v-12h56v12" /><rect class="g" x="206" y="128" width="30" height="20" /><rect class="o" x="260" y="128" width="30" height="20" />
+  </>}
+  {name === 'changelog' && <>
+    <path class="w" d="M92 12v146" />
+    {[26, 78, 130].map((y, i) => <><circle class={i ? 'p' : 'g'} cx="92" cy={y} r="8" /><path class="l" d={`M36 ${y}h36`} /><rect class="p" x="116" y={y - 18} width="150" height="38" /><path class="l ink" d={`M128 ${y - 5}h${70 - i * 14}`} /><path class="l" d={`M128 ${y + 8}h${110 - i * 18}`} /></>)}
+    <rect class="o" x="252" y="0" width="30" height="30" /><circle class="k n" cx="260" cy="22" r="2.6" /><path class="w" d="M258 14a10 10 0 0 1 10 10M258 7a17 17 0 0 1 17 17" />
+  </>}
+  {name === 'links' && <>
+    <rect class="p" x="34" y="50" width="70" height="86" /><path class="l" d="M46 68h44M46 84h34M46 100h44M46 116h26" />
+    <path class="w g2" d="M104 72h48V36h54M104 92h102" /><path class="w r2 dash" d="M104 114h48v30h54" />
+    <rect class="p" x="206" y="16" width="80" height="38" /><path class="l" d="M218 30h50M218 42h34" /><rect class="p" x="206" y="70" width="80" height="38" /><path class="l" d="M218 84h50M218 96h34" />
+    <rect class="none r2 dash" x="206" y="124" width="80" height="38" /><circle class="r n" cx="286" cy="124" r="11" /><path class="w white" d="m282 120 8 8m0-8-8 8" />
+  </>}
+  {name === 'a11y' && <>
+    <rect class="p" x="30" y="26" width="120" height="118" /><rect class="k n" x="44" y="40" width="92" height="40" /><path class="l white" d="M56 60h56" /><rect class="t n" x="44" y="90" width="92" height="40" /><path class="l faint" d="M56 110h56" />
+    <circle class="g n" cx="150" cy="60" r="11" /><path class="w white" d="m145 60 4 4 7-8" /><circle class="r n" cx="150" cy="110" r="11" /><path class="w white" d="m146 106 8 8m0-8-8 8" />
+    <circle class="p" cx="234" cy="85" r="50" /><path class="k n" d="M234 35a50 50 0 0 1 0 100z" /><circle class="k n" cx="234" cy="85" r="22" /><path class="p n" d="M234 63a22 22 0 0 1 0 44z" />
+  </>}
+  {name === 'llms' && <>
+    <rect class="p" x="28" y="30" width="96" height="112" /><rect class="g n" x="29" y="31" width="94" height="16" /><path class="l ink" d="M42 64h50" /><path class="l" d="M42 82h66M42 96h58M42 110h66M42 124h40" />
+    <path class="w dash" d="M124 86h58" /><path class="w" d="m176 80 7 6-7 6" />
+    <path class="k" d="M192 22h70l24 24v104h-94z" /><path class="t" d="M262 22v24h24z" />
+    <path class="l og" d="M206 50h6" /><path class="l white" d="M220 50h28M206 70h64M206 100h50M206 116h64M206 132h36" /><path class="l og" d="M206 86h10" /><path class="l white" d="M224 86h40" />
+  </>}
+  {name === 'terminal' && <>
+    <rect class="k" x="40" y="14" width="240" height="142" /><path class="l og" d="M54 30h22M54 42h22" /><path class="l white" d="M84 30h40M84 42h28M190 30h30M190 42h44" /><path class="l gr" d="M166 30h14M166 42h14" />
+    <rect class="none gr thin" x="54" y="58" width="212" height="84" /><rect class="g n" x="60" y="66" width="200" height="14" /><path class="l white" d="M68 73h50M150 73h30M216 73h24" />
+    {rows.slice(0, 3).map((i) => <path class="l faint" d={`M68 ${94 + i * 16}h${[44, 62, 36][i]}M150 ${94 + i * 16}h${[40, 26, 34][i]}M216 ${94 + i * 16}h24`} />)}
+  </>}
+  {name === 'dashboard' && <>
+    <rect class="p" x="40" y="14" width="240" height="142" /><path class="t n" d="M41 15h44v140H41z" /><path class="w" d="M85 14v142" /><path class="l" d="M52 34h22M52 50h22M52 66h16" />
+    <rect class="t" x="98" y="28" width="76" height="48" /><path class="l ink" d="M186 38h60" /><path class="l" d="M186 52h40" /><rect class="g n" x="186" y="62" width="40" height="14" />
+    {[0, 1, 2].map((i) => <><circle class={i === 1 ? 'r n' : 'g n'} cx="104" cy={96 + i * 20} r="5" /><path class="l" d={`M118 ${96 + i * 20}h${[70, 52, 62][i]}M226 ${96 + i * 20}h36`} /></>)}
+  </>}
+  {name === 'deploy' && <>
+    <path class="w" d="M30 118h92M50 118c0-40 20-52 52-52" /><circle class="p" cx="34" cy="118" r="8" /><circle class="p" cx="72" cy="118" r="8" /><circle class="g" cx="110" cy="118" r="8" /><circle class="o" cx="104" cy="66" r="8" />
+    <path class="w dash" d="M122 118h42" /><path class="w" d="m158 112 7 6-7 6" />
+    <rect class="k" x="174" y="82" width="116" height="66" /><circle class="g n" cx="190" cy="98" r="4" /><path class="l white" d="M202 98h56" /><path class="w faintline" d="M174 115h116" /><circle class="g n" cx="190" cy="132" r="4" /><path class="l white" d="M202 132h40" />
+    <rect class="p" x="194" y="22" width="76" height="46" /><path class="w" d="M194 34h76M232 68v14" /><path class="l" d="M206 46h50M206 57h34" /><circle class="g n" cx="270" cy="24" r="10" /><path class="w white" d="m265 24 4 4 6-8" />
+  </>}
+</svg>
+<style>
+  svg { display: block; width: 100%; max-width: 320px; margin-inline: auto; }
+  .p, .t, .g, .o, .k, .r { stroke: var(--ink); stroke-width: 1.5; }
+  .p { fill: var(--paper); } .t { fill: var(--tint); } .g { fill: var(--green); }
+  .o { fill: var(--orange); } .k { fill: var(--ink); } .r { fill: var(--red); }
+  .n { stroke: none; } .none { fill: none; stroke-width: 1.5; } .o4 { opacity: .55; }
+  .w { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .l { fill: none; stroke: var(--art-line); stroke-width: 5; }
+  .ink { stroke: var(--ink); } .white { stroke: #fff; } .faint { stroke: #7fa89b; } .faintline { stroke: #2c5a50; }
+  .og { stroke: var(--orange); } .gr { stroke: var(--mint); } .g2 { stroke: var(--green); } .r2 { stroke: var(--red); }
+  .dash { stroke-dasharray: 5 5; }
+</style>

@@ -51,6 +51,10 @@ const all = std.StaticStringMap(Theme).initComptime(.{
     .{ "luma", Theme{ .tabs = .center, .search = .end, .links = .menu, .toggle = .menu, .css = @embedFile("site/themes/luma.css") } },
 });
 
+pub fn names() []const []const u8 {
+    return all.keys();
+}
+
 /// An unknown name is reported by validation and drawn as `mint`.
 pub fn get(name: []const u8) Theme {
     return all.get(name) orelse all.get("mint").?;

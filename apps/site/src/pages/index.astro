@@ -1,0 +1,314 @@
+---
+import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/site.css';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Art from '../components/Art.astro';
+import Tui from '../components/Tui.astro';
+import Wordmark from '../components/Wordmark.astro';
+import apiShot from '../assets/product/api.webp';
+import dashboardShot from '../assets/product/dashboard.webp';
+import docsShot from '../assets/product/docs.webp';
+import { at, box, plane } from '../iso';
+import { docs, repo } from '../links';
+import { themes } from '../themes.mjs';
+
+const title = 'OpenMint: self-hosted docs from MDX and docs.json';
+const description =
+  'OpenMint is an open-source documentation generator. It reads the docs.json and MDX pages of a Mintlify project and writes a static site you host yourself.';
+
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/themes/*.webp', { eager: true });
+const shot = (theme: string, mode: string) => shots[`../assets/themes/${theme}-${mode}.webp`]!.default;
+
+const tabs = [
+  { id: 'docs', label: 'Docs site' },
+  { id: 'api', label: 'API reference' },
+  { id: 'tui', label: 'Terminal UI' },
+  { id: 'dash', label: 'Dashboard' },
+];
+
+const grids = [
+  {
+    id: 'features',
+    title: 'What your readers get',
+    lead: 'Every page is plain HTML, with scripts for search, tabs and the API playground.',
+    cells: [
+      { art: 'components', title: 'Components', text: 'Callouts, cards, steps, tabs and accordions.', href: docs('components') },
+      { art: 'navigation', title: 'Navigation', text: 'Groups, tabs, versions and languages.', href: docs('navigation') },
+      { art: 'search', title: 'Search', text: 'A static index. No search service to run.', href: docs('navigation', 'missing-pages-and-search-results') },
+      { art: 'api', title: 'API reference', text: 'Endpoint pages and a playground from OpenAPI 3.', href: docs('api/overview') },
+      { art: 'code', title: 'Code and diagrams', text: 'Highlighting, diffs, math and Mermaid.', href: docs('components', 'code') },
+      { art: 'changelog', title: 'Changelogs', text: 'Filters by tag and month, and an RSS feed.', href: docs('components', 'changelogs') },
+    ],
+  },
+  {
+    id: 'tools',
+    title: 'What you run it with',
+    lead: 'The checks, the terminal UI and the dashboard come with the generator.',
+    cells: [
+      { art: 'links', title: 'Link check', text: 'Finds links and anchors that lead nowhere.', href: docs('cli') },
+      { art: 'a11y', title: 'Accessibility check', text: 'Colour contrast and alternative text.', href: docs('cli') },
+      { art: 'llms', title: 'Files for AI tools', text: 'llms.txt, and a Markdown copy of each page.', href: docs('deploy') },
+      { art: 'terminal', title: 'Terminal UI', text: 'Pages, problems and links on one screen.', href: docs('cli', 'terminal-ui') },
+      { art: 'dashboard', title: 'Dashboard', text: 'Projects, build logs and earlier publishes.', href: `${repo}#dashboard` },
+      { art: 'deploy', title: 'Deploy on push', text: 'A signed webhook rebuilds the site.', href: `${repo}#dashboard` },
+    ],
+  },
+];
+
+// The output below each command is what the 0.1.0 programs print.
+const starts = [
+  {
+    id: 'build', label: 'Build OpenMint', file: 'openmint/',
+    commands: ['zig build -Doptimize=ReleaseFast', 'export PATH="$PWD/zig-out/bin:$PATH"'],
+    lines: [['$', 'zig build -Doptimize=ReleaseFast'], ['$', 'export PATH="$PWD/zig-out/bin:$PATH"'], ['$', 'omint dev docs'], ['', 'omint  http://localhost:3000'], ['ok', 'built 15 pages, 0 errors']],
+  },
+  {
+    id: 'new', label: 'Start a new site', file: 'my-docs/',
+    commands: ['omint new my-docs', 'omint dev my-docs'],
+    lines: [['$', 'omint new my-docs --name Acme --theme mint'], ['', 'Created a docs site in my-docs'], ['$', 'omint dev my-docs'], ['', 'omint  http://localhost:3000'], ['ok', 'built 3 pages, 0 errors']],
+  },
+  {
+    id: 'move', label: 'Bring a Mintlify project', file: 'docs/',
+    commands: ['omint validate docs', 'omint dev docs'],
+    lines: [['$', 'omint validate docs'], ['', '…'], ['', '0 errors, 5 warnings'], ['', '1 can be fixed with --fix'], ['$', 'omint broken-links docs --check-anchors'], ['ok', 'No broken links'], ['$', 'omint dev docs'], ['', 'omint  http://localhost:3000'], ['ok', 'built 15 pages, 0 errors']],
+  },
+  {
+    id: 'publish', label: 'Publish it', file: 'docs/dist/',
+    commands: ['omint build docs', 'omint export docs'],
+    lines: [['$', 'omint build docs --out dist'], ['ok', 'Built 15 pages into docs/dist'], ['$', 'ls docs/dist'], ['', '404.html  assets  index.html  llms.txt'], ['', 'quickstart  robots.txt  search.json  …']],
+  },
+];
+
+const gaps = [
+  { tag: 'API', title: 'Specs are local files', text: 'OpenAPI 3 in your docs folder works. Swagger 2.0, web addresses, AsyncAPI and GraphQL do not.' },
+  { tag: 'MDX', title: 'No custom React or scripts', text: 'The built-in components render. Your own React components and JavaScript files are not run.' },
+  { tag: 'TEAM', title: 'One owner per dashboard', text: 'There are no team members, preview deployments, custom domains or web editor yet.' },
+];
+
+const footer = [
+  { title: 'Guides', links: [['Quickstart', docs('quickstart')], ['Write pages', docs('writing')], ['Components', docs('components')], ['Navigation', docs('navigation')], ['Themes', docs('themes')]] },
+  { title: 'Reference', links: [['CLI', docs('cli')], ['API pages', docs('api/overview')], ['Deploy', docs('deploy')], ['Changelog', docs('changelog')]] },
+  { title: 'Project', links: [['GitHub', repo], ['Issues', `${repo}/issues`], ['License', `${repo}/blob/main/LICENSE`], ['Icon licenses', `${repo}/blob/main/src/icons/LICENSES.txt`]] },
+];
+
+// Hero drawing: pages stacked on a slab.
+const sheets = [0, 1, 2].map((i) => ({ z: 34 + i * 58, faces: box(0, 0, 170, 170, 9, 34 + i * 58) }));
+const slab = box(-14, -14, 198, 198, 16);
+
+// Closing drawing: a floor of tiles, with the files of a build raised on some.
+const raised: Record<string, string> = { '1,1': 'html', '2,1': '.md', '1,2': 'css', '3,2': '.txt', '2,3': 'json', '3,0': 'xml' };
+const floor = Array.from({ length: 30 }, (_, i) => [i % 5, Math.floor(i / 5)] as const)
+  .sort((a, b) => a[0] + a[1] - b[0] - b[1])
+  .map(([x, y]) => {
+    const label = raised[`${x},${y}`];
+    const h = label ? 26 : 4;
+    return { label, faces: box(x * 128, y * 128, 116, 116, h), face: plane(x * 128, y * 128, h) };
+  });
+const [, floorTop] = at(0, 0, 30);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#d3efe3" />
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="hero">
+      <header class="wrap nav">
+        <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="30" />OpenMint</a>
+        <nav aria-label="Main">
+          <a class="wide" href="#features">Features</a>
+          <a class="wide" href="#themes">Themes</a>
+          <a class="wide" href="#limits">Limits</a>
+          <a href={docs()}>Docs</a>
+          <a href={repo}>GitHub</a>
+        </nav>
+        <a class="button small wide" href="#start">Get started</a>
+      </header>
+
+      <main id="main">
+        <section class="wrap intro">
+          <div>
+            <p class="pill"><code>omint dev docs</code><button type="button" data-copy="omint dev docs">Copy</button></p>
+            <h1>Docs from <mark class="green"><span>MDX</span></mark>, on your own <mark class="orange"><span>server</span></mark></h1>
+            <p class="lead">OpenMint reads the <code>docs.json</code> and MDX pages of a Mintlify project and writes a static site. It is one program, and it needs no account.</p>
+            <p class="row"><span>Host it on</span><b>GitHub Pages</b><b>S3</b><b>nginx</b></p>
+          </div>
+          <div class="side">
+            <svg viewBox="-190 -178 380 400" aria-hidden="true" class="stack">
+              <g class="slab"><path class="f-left" d={slab.left} /><path class="f-right" d={slab.right} /><path class="f-top" d={slab.top} /></g>
+              {sheets.map(({ z, faces }, i) => (
+                <g>
+                  <path class="f-left" d={faces.left} /><path class="f-right" d={faces.right} /><path class="f-top" d={faces.top} />
+                  <g transform={plane(0, 0, z + 9)}>
+                    {i < 2 ? <path class="ln" d="M20 150h130" /> : <>
+                      <rect x="18" y="18" width="34" height="134" class="side-bar" />
+                      <path class="ln head" d="M68 30h62" /><path class="ln" d="M68 54h84M68 72h70" />
+                      <rect x="68" y="90" width="38" height="30" class="card" /><rect x="114" y="90" width="38" height="30" class="card alt" />
+                      <path class="ln" d="M68 140h60" />
+                    </>}
+                  </g>
+                </g>
+              ))}
+            </svg>
+            <div class="buttons"><a class="button" href="#start">Get started</a><a class="button line" href={docs('quickstart')}>Read the quickstart</a></div>
+            <p class="note">MIT licensed. Version 0.1.0.</p>
+          </div>
+        </section>
+
+        <section class="wrap" aria-label="What OpenMint looks like">
+          <div class="frame product">
+            {tabs.map((tab, i) => <input type="radio" name="product" id={`p-${tab.id}`} class="sr" checked={i === 0} />)}
+            <div class="screens">
+              <div class="screen"><Image src={docsShot} alt="The introduction page of OpenMint's own docs, with a sidebar, search box and four cards." widths={[700, 1100, 2040]} sizes="(min-width: 1180px) 1088px, 94vw" loading="eager" fetchpriority="high" /></div>
+              <div class="screen"><Image src={apiShot} alt="A generated API page for POST /widgets, with body fields, a cURL sample and a Try it button." widths={[700, 1100, 2040]} sizes="(min-width: 1180px) 1088px, 94vw" /></div>
+              <div class="screen"><Tui /></div>
+              <div class="screen"><Image src={dashboardShot} alt="The dashboard, showing one published project and its list of publishes." widths={[700, 1100, 2040]} sizes="(min-width: 1180px) 1088px, 94vw" /></div>
+            </div>
+            <div class="tabs">{tabs.map((tab) => <label for={`p-${tab.id}`}>{tab.label}</label>)}</div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    {grids.map((grid) => (
+      <section class="band" id={grid.id}>
+        <div class="wrap">
+          <h2>{grid.title}</h2>
+          <p class="lead">{grid.lead}</p>
+          <div class="frame grid">
+            {grid.cells.map((cell) => (
+              <a class="cell" href={cell.href}>
+                <h3>{cell.title}</h3>
+                <p>{cell.text}</p>
+                <Art name={cell.art} />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <section class="band" id="start">
+      <div class="wrap start">
+        {starts.map((s, i) => <input type="radio" name="start" id={`s-${s.id}`} class="sr" checked={i === 0} />)}
+        <div class="choose">
+          <h2>Start with the folder you have</h2>
+          <p class="lead">OpenMint is built from source with <a href="https://ziglang.org/download/">Zig 0.16</a>. After that, every step is one command.</p>
+          <div class="options">{starts.map((s) => <label for={`s-${s.id}`}>{s.label}</label>)}</div>
+          {starts.map((s) => (
+            <ol class="commands">
+              {s.commands.map((c) => <li><code>{c}</code><button type="button" data-copy={c}>Copy</button></li>)}
+            </ol>
+          ))}
+        </div>
+        <div class="frame panel">
+          <div class="dots">
+            {starts.map((s) => (
+              <div class="term">
+                <p>{s.file}</p>
+                <pre tabindex="0">{s.lines.map(([kind, text]) => <span class={kind === '$' ? 'cmd' : kind === 'ok' ? 'ok' : 'out'}>{text}{'\n'}</span>)}</pre>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap themes" id="themes">
+        {themes.map((t) => <input type="radio" name="theme" id={`t-${t}`} class="sr" checked={t === 'mint'} />)}
+        <input type="checkbox" id="dark" class="sr" />
+        <div class="bar"><h3>One page in nine themes</h3><label for="dark" class="toggle">Dark mode</label></div>
+        <div class="chips">{themes.map((t) => <label for={`t-${t}`}>{t}</label>)}</div>
+        <div class="frame"><div class="shots">
+          {themes.map((t) => ['light', 'dark'].map((mode) => (
+            <Image class={`${t} ${mode}`} src={shot(t, mode)} alt={`The quickstart page in the ${t} theme, ${mode} mode.`} widths={[700, 1100, 2040]} sizes="(min-width: 1180px) 1088px, 94vw" />
+          )))}
+        </div></div>
+        <p class="row built"><b>Built in</b><a href={docs('components', 'icons')}>Font Awesome Free</a><a href={docs('components', 'icons')}>Lucide</a><a href={docs('components', 'icons')}>Tabler</a><a class="end" href={docs('themes', 'custom-css')}>Style it with your own CSS</a></p>
+      </div>
+    </section>
+
+    <section class="band" id="limits">
+      <div class="wrap">
+        <h2>Before you switch</h2>
+        <p class="lead">What carries over from a Mintlify project, and what version 0.1.0 leaves out.</p>
+        <div class="frame bento">
+          <div class="cell big">
+            <h3>Keep your files as they are</h3>
+            <p>Same configuration keys, component names and page paths.</p>
+            <div class="flow">
+              <div><pre>docs.json{'\n'}index.mdx{'\n'}guides/{'\n'}openapi.yaml</pre><span>Your folder</span></div>
+              <div class="mid"><pre>omint build</pre><span>One program</span></div>
+              <div><pre>index.html{'\n'}guides/{'\n'}search.json{'\n'}llms.txt</pre><span>Static site</span></div>
+            </div>
+          </div>
+          <div class="cell">
+            <h3>Checks for your CI</h3>
+            <p>The exit code tells the job what happened.</p>
+            <dl><div><dt>0</dt><dd>Passed</dd></div><div><dt>1</dt><dd>Problems found</dd></div><div><dt>2</dt><dd>Could not run</dd></div></dl>
+          </div>
+          <div class="cell full">
+            <div class="bar"><div><h3>Not there yet</h3><p>Check these three before you move a project.</p></div><a href={`${repo}#coming-from-mintlify`}>See every gap</a></div>
+            <div class="gaps">{gaps.map((g) => <div><h4><code>{g.tag}</code>{g.title}</h4><p>{g.text}</p></div>)}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap closing">
+      <div class="top">
+        <svg viewBox={`-330 ${floorTop - 10} 760 470`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          {floor.map((t) => (
+            <g class={t.label ? 'up' : 'flat'}>
+              <path class="f-left" d={t.faces.left} /><path class="f-right" d={t.faces.right} /><path class="f-top" d={t.faces.top} />
+              {t.label && <text transform={t.face} x="58" y="68" text-anchor="middle">{t.label}</text>}
+            </g>
+          ))}
+        </svg>
+        <div>
+          <h2>Your docs, on your own machine.</h2>
+          <p class="lead">No account, no plan and no telemetry.</p>
+          <div class="buttons"><a class="button white" href="#start">Get started</a><a class="button ghost" href={repo}>View the source</a></div>
+        </div>
+      </div>
+      <div class="strip">
+        <p><b>Coming from Mintlify?</b> Point OpenMint at the folder with your <code>docs.json</code>.</p>
+        <a href={docs('navigation')}>Navigation</a><a href={docs('components')}>Components</a><a href={docs('themes')}>Themes</a><a href={docs('api/overview')}>OpenAPI</a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap cols">
+        <div><img src="/logo.svg" alt="" width="36" height="36" /><p>Open-source documentation generator, written in Zig.</p></div>
+        {footer.map((col) => <nav aria-label={col.title}><h3>{col.title}</h3><ul>{col.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul></nav>)}
+      </div>
+      <p class="wrap legal"><span>MIT License</span><span>OpenMint is an independent project. It is not affiliated with Mintlify.</span></p>
+      <div class="wordmark"><Wordmark /></div>
+    </footer>
+
+    <script>
+      for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(button.dataset.copy!);
+            button.textContent = 'Copied';
+          } catch {
+            button.textContent = 'Failed';
+          }
+          setTimeout(() => (button.textContent = 'Copy'), 1500);
+        });
+      }
+    </script>
+  </body>
+</html>

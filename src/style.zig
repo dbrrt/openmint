@@ -391,6 +391,8 @@ pub const css_v1 =
     \\@media (max-width: 860px) { .update { grid-template-columns: 1fr; } }
     \\.example { margin: 1rem 0; }
     \\.example-label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    \\.related { margin-top: 48px; }
+    \\.related ul { padding: 0; list-style: none; }
     \\.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px; }
     \\.pager a { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
     \\.pager a:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }

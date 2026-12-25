@@ -394,17 +394,39 @@
     holder.innerHTML = '<a data-layout-item="search-result"></a>';
     return holder.firstChild;
   }
-  // Results stay in the reader's language. Title matches come first.
+  // Results stay in the reader's language. Title matches come first, then
+  // headings and exact phrases, then the rest; `boost` counts inside a group.
   function findHits(all, q) {
     q = q.trim().toLowerCase();
     var words = q.split(/\s+/).filter(Boolean);
     var hits = all.filter(function (item) {
       if (item.language && item.language !== root.lang) return false;
-      var hay = (item.t + " " + item.d + " " + (item.g || "")).toLowerCase();
+      var hay = (item.t + " " + item.d + " " + (item.g || "") + " " + (item.w || "") + " " + (item.x || "")).toLowerCase();
       return words.every(function (word) { return hay.indexOf(word) !== -1; });
     });
-    function rank(item) { return item.t.toLowerCase().indexOf(q) !== -1 ? 0 : 1; }
-    return { words: words, hits: hits.sort(function (a, b) { return rank(a) - rank(b); }) };
+    function has(text, part) { return (text || "").toLowerCase().indexOf(part) !== -1; }
+    if (words.length) hits = hits.map(function (item) {
+      var title = has(item.t, q);
+      var group = title && item.k !== "heading" ? 0 : title || has(item.d, q) || has(item.x, q) ? 1 : 2;
+      var score = words.reduce(function (sum, word) {
+        return sum + (has(item.t, word) ? 5 : 0) + (has(item.w, word) ? 3 : 0) + (has(item.d, word) ? 2 : 0) +
+          Math.min((item.x || "").toLowerCase().split(word).length - 1, 5) / 2;
+      }, 0);
+      return { item: item, group: group, score: score * (item.b || 1) };
+    }).sort(function (a, b) { return a.group - b.group || b.score - a.score; }).map(function (entry) { return entry.item; });
+    return { words: words, hits: hits };
+  }
+  // One line of the page around the first word found.
+  function snippet(item, words) {
+    var text = item.x || "";
+    var low = text.toLowerCase();
+    var inside = words.some(function (word) { return item.d.toLowerCase().indexOf(word) !== -1; });
+    var at = words.reduce(function (best, word) { var i = low.indexOf(word); return i !== -1 && (best === -1 || i < best) ? i : best; }, -1);
+    if (inside || at === -1) return item.d;
+    var from = at > 60 ? text.indexOf(" ", at - 60) + 1 : 0;
+    var to = text.length > from + 180 ? text.lastIndexOf(" ", from + 180) : text.length;
+    if (to <= at) to = Math.min(text.length, at + 60);
+    return (from ? "\u2026" : "") + text.slice(from, to) + (to < text.length ? "\u2026" : "");
   }
   function openSearch() {
     if (!backdrop) return;
@@ -540,7 +562,7 @@
         a.innerHTML = "<strong></strong><small></small><span></span>";
         a.querySelector("strong").innerHTML = highlight(hit.t, found.words);
         a.querySelector("small").textContent = hit.g || "";
-        a.querySelector("span").innerHTML = highlight(hit.k === "heading" ? "" : hit.d, found.words);
+        a.querySelector("span").innerHTML = highlight(hit.k === "heading" ? "" : snippet(hit, found.words), found.words);
         list.append(a);
       });
       searchPage.querySelector(".search-count").textContent = !q ? "" : hits.length ? hits.length + (hits.length === 1 ? " result" : " results") : "No matching pages.";
@@ -778,6 +800,17 @@
     fromHash();
     window.addEventListener("hashchange", fromHash);
   });
+  // The body is edited as JSON, also when the API takes a form.
+  function asForm(type, text) {
+    var multipart = type.indexOf("multipart/") === 0;
+    if (!multipart && type.indexOf("application/x-www-form-urlencoded") !== 0) return null;
+    try {
+      var fields = JSON.parse(text);
+      var out = multipart ? new FormData() : new URLSearchParams();
+      Object.keys(fields).forEach(function (name) { out.append(name, typeof fields[name] === "string" ? fields[name] : JSON.stringify(fields[name])); });
+      return out;
+    } catch (err) { return null; }
+  }
   document.querySelectorAll("[data-playground]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -790,7 +823,12 @@
         if (!value) return;
         if (key.indexOf("path:") === 0) path = path.replace("{" + key.slice(5) + "}", encodeURIComponent(value));
         else if (key.indexOf("query:") === 0) qs.set(key.slice(6), value);
-        else if (key === "body") body = value;
+        else if (key === "body") {
+          var type = form.querySelector("[name=body]").getAttribute("data-type") || "application/json";
+          body = asForm(type, value) || value;
+          // The browser adds the boundary of a multipart body itself.
+          if (!(body instanceof FormData)) headers["content-type"] = type;
+        }
         else if (key.indexOf("header:") === 0) headers[key.slice(7)] = value;
       });
       var server = form.getAttribute("data-server") || "";

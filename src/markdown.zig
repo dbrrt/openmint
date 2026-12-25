@@ -1,5 +1,6 @@
 const std = @import("std");
 const util = @import("util.zig");
+const frontmatter = @import("frontmatter.zig");
 const icons = @import("icons.zig");
 const highlight = @import("highlight.zig");
 const feed = @import("feed.zig");
@@ -70,20 +71,8 @@ pub const Options = struct {
     filter_match_all: bool = false,
 };
 
-pub const Meta = struct {
-    tag: ?[]const u8 = null,
-    deprecated: bool = false,
-    title: ?[]const u8 = null,
-    description: ?[]const u8 = null,
-    icon: ?[]const u8 = null,
-    icon_type: []const u8 = "",
-    sidebar_title: ?[]const u8 = null,
-    mode: ?[]const u8 = null,
-    last_updated: ?[]const u8 = null,
-    rss: bool = false,
-    updates_per_page: u32 = 50,
-    filter_match_all: bool = false,
-};
+pub const Meta = frontmatter.Meta;
+pub const parseFrontmatter = frontmatter.parse;
 
 pub fn splitFrontmatter(src: []const u8) struct { meta: []const u8, body: []const u8 } {
     if (!util.starts(src, "---")) return .{ .meta = "", .body = src };
@@ -97,34 +86,6 @@ pub fn splitFrontmatter(src: []const u8) struct { meta: []const u8, body: []cons
         return .{ .meta = rest[0..at], .body = rest[body_at..] };
     }
     return .{ .meta = "", .body = src };
-}
-
-pub fn parseFrontmatter(meta: []const u8) Meta {
-    var out: Meta = .{};
-    var it = std.mem.splitScalar(u8, meta, '\n');
-    while (it.next()) |raw| {
-        const line = std.mem.trim(u8, raw, " \t\r");
-        if (line.len == 0 or line[0] == '#') continue;
-        const colon = std.mem.findScalar(u8, line, ':') orelse continue;
-        const key = util.trim(line[0..colon]);
-        const value = unquote(util.trim(line[colon + 1 ..]));
-        if (util.eql(key, "title")) out.title = value;
-        if (util.eql(key, "description")) out.description = value;
-        if (util.eql(key, "icon")) out.icon = value;
-        if (util.eql(key, "iconType")) out.icon_type = value;
-        if (util.eql(key, "sidebarTitle") or util.eql(key, "sidebar_title")) out.sidebar_title = value;
-        if (util.eql(key, "mode")) out.mode = value;
-        if (util.eql(key, "tag")) out.tag = value;
-        if (util.eql(key, "deprecated")) out.deprecated = util.eql(value, "true");
-        if (util.eql(key, "lastUpdatedDate")) out.last_updated = value;
-        if (util.eql(key, "rss")) out.rss = util.eql(value, "true");
-        if (util.eql(key, "updatesPerPage")) {
-            const n = std.fmt.parseInt(u32, value, 10) catch 0;
-            if (n > 0) out.updates_per_page = n;
-        }
-        if (util.eql(key, "filterTagMatch")) out.filter_match_all = util.eql(value, "all");
-    }
-    return out;
 }
 
 fn unquote(s: []const u8) []const u8 {
@@ -596,6 +557,8 @@ fn renderBlocks(ctx: *Ctx, src: []const u8) std.mem.Allocator.Error!void {
     while (i < src.len) {
         i = skipBlank(src, i);
         if (i >= src.len) break;
+        // Keeps the words of neighbouring blocks apart in search.
+        try ctx.text("\n");
         const line = lineSlice(src, i);
         const trimmed = util.trim(line);
         if (fenceAt(line) != null) {
@@ -692,8 +655,6 @@ fn renderHeading(ctx: *Ctx, src: []const u8, i: usize) std.mem.Allocator.Error!u
     try ctx.w("\">");
     try renderInline(ctx, text);
     try ctx.f("<a class=\"anchor\" href=\"#{s}\" aria-label=\"Link to this section\">#</a></h{d}>\n", .{ id, level });
-    try ctx.text(text);
-    try ctx.text("\n");
     return nextLine(src, i);
 }
 
@@ -880,6 +841,7 @@ fn renderTable(ctx: *Ctx, src: []const u8, start: usize) std.mem.Allocator.Error
         try ctx.w("<th scope=\"col\" data-component-item=\"docs-table-header-cell\"");
         if (text_align.len > 0) try ctx.f(" style=\"text-align:{s}\"", .{text_align});
         try ctx.w(">");
+        try ctx.text("\n");
         try renderInline(ctx, util.trim(cell));
         try ctx.w("</th>");
     }
@@ -895,6 +857,7 @@ fn renderTable(ctx: *Ctx, src: []const u8, start: usize) std.mem.Allocator.Error
             try ctx.w("<td data-component-item=\"docs-table-cell\"");
             if (text_align.len > 0) try ctx.f(" style=\"text-align:{s}\"", .{text_align});
             try ctx.w(">");
+            try ctx.text("\n");
             try renderInline(ctx, util.trim(cell));
             try ctx.w("</td>");
         }
@@ -2075,6 +2038,7 @@ fn renderCallout(ctx: *Ctx, kind: Kind, attrs: []const Attr, inner: []const u8) 
     try ctx.w("<div class=\"callout-body flow\" data-component-item=\"alert-content\">");
     if (title) |text| {
         try ctx.w("<p class=\"callout-title\" data-component-item=\"alert-title\">");
+        try ctx.text("\n");
         try renderInline(ctx, text);
         try ctx.w("</p>");
     }
@@ -2727,6 +2691,7 @@ fn renderCard(ctx: *Ctx, attrs: []const Attr, inner: []const u8) std.mem.Allocat
     try ctx.w("<div class=\"card-body\" data-component-item=\"card-content\">");
     if (attr(attrs, "title")) |title| {
         try ctx.w("<div class=\"card-title\" data-component-item=\"card-title\">");
+        try ctx.text("\n");
         try renderInline(ctx, title);
         try ctx.w("</div>");
     }
@@ -2813,6 +2778,7 @@ fn renderStep(ctx: *Ctx, attrs: []const Attr, inner: []const u8, n: usize, size:
             try ctx.headings.append(ctx.alloc, .{ .level = chosen[1] - '0', .id = value, .text = try plainText(ctx.alloc, text) });
         };
         try ctx.f("<{s} class=\"step-title\" data-component-item=\"steps-title\">", .{tag});
+        try ctx.text("\n");
         try renderInline(ctx, text);
         if (id) |value| if (!flagged(attrs, "noAnchor") and ctx.version != 1) {
             try ctx.w("<a class=\"anchor\" data-component-item=\"steps-anchor\" aria-label=\"Link to this step\" href=\"#");
@@ -2823,6 +2789,7 @@ fn renderStep(ctx: *Ctx, attrs: []const Attr, inner: []const u8, n: usize, size:
     }
     if (attr(attrs, "description")) |desc| {
         try ctx.w("<p class=\"step-desc\">");
+        try ctx.text("\n");
         try renderInline(ctx, desc);
         try ctx.w("</p>");
     }
@@ -2866,6 +2833,7 @@ fn renderTabs(ctx: *Ctx, child: Kind, class: []const u8, attrs: []const Attr, in
         try writeTabButton(ctx, gid, index, index == chosen, label, attr(tab.attrs, "id") orelse try util.headingSlug(ctx.alloc, label));
         if (attr(tab.attrs, "icon")) |icon| try writeIcon(ctx, try authorIcon(ctx, icon, tab.attrs));
         try ctx.w("<span>");
+        try ctx.text("\n");
         try renderInline(ctx, title);
         try ctx.w("</span></button>");
     }
@@ -2921,6 +2889,7 @@ fn renderAccordion(ctx: *Ctx, attrs: []const Attr, inner: []const u8) std.mem.Al
     }
     if (attr(attrs, "icon")) |icon| try writeIcon(ctx, try authorIcon(ctx, icon, attrs));
     try ctx.w("<span data-component-item=\"accordion-title\">");
+    try ctx.text("\n");
     try renderInline(ctx, title);
     if (attr(attrs, "description")) |desc| {
         try ctx.w("<small class=\"accordion-desc\" data-component-item=\"accordion-description\">");
@@ -3044,11 +3013,15 @@ pub const Field = struct {
     default: ?[]const u8 = null,
     pre: []const u8 = "",
     post: []const u8 = "",
+    /// Further pills, each one item.
+    before: []const []const u8 = &.{},
+    after: []const []const u8 = &.{},
 };
 
 pub fn writeFieldHead(out: *std.ArrayList(u8), alloc: std.mem.Allocator, field: Field) std.mem.Allocator.Error!void {
     try out.appendSlice(alloc, "<div class=\"field-head\">");
     try writePills(out, alloc, field.pre);
+    for (field.before) |pill| try writePill(out, alloc, pill);
     try out.appendSlice(alloc, "<code class=\"field-name\" data-component-item=\"field-name\">");
     try util.appendEscaped(out, alloc, field.name);
     try out.appendSlice(alloc, "</code>");
@@ -3065,6 +3038,7 @@ pub fn writeFieldHead(out: *std.ArrayList(u8), alloc: std.mem.Allocator, field: 
     }
     if (field.required) try out.appendSlice(alloc, "<span class=\"field-flag\">required</span>");
     if (field.deprecated) try out.appendSlice(alloc, "<span class=\"field-flag deprecated\">deprecated</span>");
+    for (field.after) |pill| try writePill(out, alloc, pill);
     if (field.default) |d| {
         try out.appendSlice(alloc, "<span class=\"field-default\">");
         try util.appendEscaped(out, alloc, d);
@@ -3077,11 +3051,14 @@ fn writePills(out: *std.ArrayList(u8), alloc: std.mem.Allocator, list: []const u
     var it = tagIterator(list);
     while (it.next()) |pill| {
         const item = util.trim(pill);
-        if (item.len == 0) continue;
-        try out.appendSlice(alloc, "<span class=\"field-pill\">");
-        try util.appendEscaped(out, alloc, item);
-        try out.appendSlice(alloc, "</span>");
+        if (item.len > 0) try writePill(out, alloc, item);
     }
+}
+
+fn writePill(out: *std.ArrayList(u8), alloc: std.mem.Allocator, text: []const u8) std.mem.Allocator.Error!void {
+    try out.appendSlice(alloc, "<span class=\"field-pill\">");
+    try util.appendEscaped(out, alloc, text);
+    try out.appendSlice(alloc, "</span>");
 }
 
 fn openClass(ctx: *Ctx, tag: []const u8, class: []const u8, attrs: []const Attr) std.mem.Allocator.Error!void {
@@ -3618,4 +3595,12 @@ test "frontmatter" {
     try std.testing.expectEqualStrings("Hello", meta.title.?);
     try std.testing.expectEqualStrings("Hi", meta.sidebar_title.?);
     try std.testing.expect(std.mem.startsWith(u8, util.trim(split.body), "Body"));
+}
+
+test "search text keeps blocks apart and headings single" {
+    var doc = try render(std.testing.allocator, "## One\n\nfoo**bar**\n\n- a\n- b\n\n| c | d |\n| - | - |\n| e | f |\n", .{});
+    defer doc.deinit(std.testing.allocator);
+    var words = std.mem.tokenizeAny(u8, doc.plain, " \n");
+    for ([_][]const u8{ "One", "foobar", "a", "b", "c", "d", "e", "f" }) |word| try std.testing.expectEqualStrings(word, words.next().?);
+    try std.testing.expect(words.next() == null);
 }

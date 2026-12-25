@@ -42,19 +42,33 @@ Write the static site to `my-docs/dist`, then copy that folder to any static hos
 openmint build my-docs
 ```
 
+Or work from the terminal UI, which shows pages, problems and links in one place:
+
+```bash
+omint ui my-docs
+```
+
 To see a larger site, run `openmint dev docs` in this repository. It serves OpenMint's own documentation.
 
 ## Commands
 
+The build makes two programs. `omint` has the command words and flags of the `mint` CLI:
+
 | Command | What it does |
 | --- | --- |
-| `openmint init [dir]` | Write a starter site |
-| `openmint dev [dir] [--port 3000]` | Preview with reload on save |
-| `openmint build [dir] [--out dist]` | Write the static site. A relative `--out` is inside the docs folder |
-| `openmint validate [dir]` | Print errors and warnings without writing files |
-| `openmint serve [--data .openmint/data] [--port 4100] [--host 127.0.0.1]` | Start the [dashboard](#dashboard) |
+| `omint` | Open the terminal UI |
+| `omint new [dir]` | Create a site |
+| `omint dev [dir]` | Preview with reload on save |
+| `omint validate [dir]` | Check pages, navigation and OpenAPI files. `--fix` repairs what it can |
+| `omint broken-links [dir]` | Find links that lead nowhere |
+| `omint a11y [dir]` | Check colour contrast and alternative text |
+| `omint build [dir]` | Write the static site |
+| `omint export [dir]` | Write the static site as a zip archive |
+| `omint serve` | Start the [dashboard](#dashboard) |
 
-`build` and `validate` exit with status 1 on errors, so they work as a CI check.
+The checks exit with 0 when they pass, 1 when they find problems and 2 when they cannot run. `omint help <command>` lists the flags, and [the CLI page](docs/cli.mdx) has the keys of the terminal UI.
+
+`openmint` has `init`, `dev`, `build`, `validate` and `serve`.
 
 ## Features
 
@@ -63,10 +77,10 @@ To see a larger site, run `openmint dev docs` in this repository. It serves Open
 - **Navigation:** groups, tabs, anchors, dropdowns, products, versions and languages, which can be nested.
 - **Icons:** Font Awesome Free, Lucide and Tabler are built in.
 - **Code and content:** syntax highlighting, line highlights, diffs, math and Mermaid diagrams.
-- **API reference:** endpoint pages, code samples and a browser playground from an OpenAPI 3 JSON file.
-- **Search:** a static index, with no search service to run.
+- **API reference:** endpoint pages, code samples and a browser playground from an OpenAPI 3 file, in JSON or YAML.
+- **Search:** a static index of titles and text, with no search service to run.
 - **Changelogs:** filters by tag, version and month, and an RSS feed.
-- **Output for AI tools:** `llms.txt` and a Markdown copy of each page.
+- **Output for AI tools:** `llms.txt`, `llms-full.txt` and a Markdown copy of each page.
 
 A built site loads a few things from the network: web fonts from Google Fonts, and KaTeX and Mermaid from jsDelivr on pages that use them.
 
@@ -81,11 +95,9 @@ openmint dev path/to/docs
 
 OpenMint is at version 0.1.0 and does not cover everything yet. The main gaps:
 
-- OpenAPI specs must be JSON. YAML and AsyncAPI are not supported, nor are Mintlify's `x-` extensions.
+- OpenAPI specs must be files in the docs folder. Swagger 2.0, web addresses, overlays, AsyncAPI and GraphQL are not supported.
 - Custom React components are not run.
 - Custom JavaScript files are not loaded.
-- The frontmatter keys `noindex`, `searchable`, `boost`, `hideFooterPagination`, `related`, `hideApiMarker` and `keywords` have no effect.
-- `llms-full.txt` is not generated.
 - Paid Font Awesome styles are drawn in the closest free style.
 - With theme version 1, only `almond` has its own layout.
 
@@ -111,7 +123,7 @@ It has no team members, preview deployments, custom domains or web editor yet. Y
 ## Development
 
 ```bash
-zig build        # debug binary in zig-out/bin
+zig build        # debug binaries in zig-out/bin
 zig build test   # unit tests
 ```
 
@@ -124,14 +136,20 @@ The repository also has [moon](https://moonrepo.dev) tasks:
 | `moon run test` | Run the unit tests |
 | `moon run format` | Check Zig formatting |
 | `moon run validate` | Validate `docs/` and `examples/almond` |
+| `moon run links` | Check the links of `docs/` and `examples/almond` |
+| `moon run package` | Build the release archives |
 | `moon run run -- <args>` | Run the CLI |
 | `moon run stack` | Start the docs site on port 3100 and the dashboard on port 4100. Needs `process-compose` |
 | `moon run icons` | Download the icon libraries and repack `src/icons`. Needs Python and npm |
 
+`packaging/release.sh` writes static `omint` archives for Linux (x86_64 and aarch64) to `dist/release`. Pushing a tag such as `v0.1.0` runs the same script on GitHub and publishes a release.
+
 | Folder | What is in it |
 | --- | --- |
-| `src/` | The generator, dev server and dashboard |
+| `src/` | The generator, dev server, dashboard, CLI and terminal UI |
+| `packaging/` | The release script |
 | `docs/` | OpenMint's documentation, built with OpenMint |
+| `apps/site/` | The product page, built with [Astro](apps/site/README.md) |
 | `examples/` | A sample site for the `almond` theme |
 | `specs/` | Feature specifications |
 

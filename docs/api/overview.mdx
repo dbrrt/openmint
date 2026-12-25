@@ -1,26 +1,75 @@
 ---
 title: API reference
 sidebarTitle: Overview
-description: Endpoint pages generated from openapi.json.
+description: Endpoint pages generated from an OpenAPI file.
 icon: square-terminal
 ---
 
-The pages under **Widgets** are generated from [`openapi.json`](/openapi.json). Nothing here is a network service OpenMint runs. The spec is the example used to show the reference layout.
+The pages under **Widgets** are generated from [`openapi.json`](/openapi.json). They are an example. OpenMint does not run this API.
 
-Each operation becomes a page with:
-
-- the method and path
-- parameters and the JSON body
-- response fields, including `$ref` schemas in the same file
-- curl, JavaScript, and Python samples
-- a playground that sends the request from the browser
-
-Add a spec by setting `openapi` on a navigation group, or `api.openapi` for the whole site. Paths are relative to `docs.json`. A leading slash is ignored.
-
-<Note>
-  OpenMint reads OpenAPI 3 JSON. AsyncAPI, GraphQL, and YAML specs are not read. Convert YAML to JSON before the build.
-</Note>
-
-<Card title="List widgets" icon="list" href="/reference/widgets/list-widgets">
+<Card title="List widgets" icon="list" href="/api-reference/widgets/list-widgets">
   The generated page for `GET /widgets`.
 </Card>
+
+Each operation and webhook becomes a page with its parameters, body and responses, examples, code samples, and a playground that sends the request from the browser.
+
+## Add a spec
+
+Set `openapi` on a tab or a group, or `api.openapi` for the whole site. The file is OpenAPI 3, in JSON or YAML, inside the docs folder:
+
+```json
+{ "tab": "API", "openapi": "openapi.yaml" }
+```
+
+[Navigation](/navigation#openapi-in-the-sidebar) explains how to choose single operations.
+
+## Page addresses
+
+A page is at `/api-reference/<tag>/<summary>`. An object changes the first part, or takes the last part from `operationId`:
+
+```json
+{ "tab": "API", "openapi": { "source": "openapi.yaml", "directory": "rest", "slug": "operationId" } }
+```
+
+## Add your own text
+
+A page can show an operation below its own text:
+
+```mdx
+---
+title: Create a widget
+openapi: POST /widgets
+---
+
+Read this before you create one.
+```
+
+Put the file first when several specs have the operation: `openapi: "openapi.yaml POST /widgets"`. Use `webhook name` for a webhook.
+
+## Settings
+
+| Key under `api` | What it does |
+| --- | --- |
+| `playground.display` | `interactive`, `simple` (no request form) or `none`. A page can override it with `playground` |
+| `examples.languages` | Which code samples to show, in order: `bash`, `python`, `javascript`, `php`, `go`, `java`, `ruby` |
+| `examples.defaults` | `required` leaves optional parameters out of the samples |
+| `examples.autogenerate` | `false` shows only the samples from the spec |
+| `params.post` | Spec fields shown as labels beside each parameter |
+
+Without a server in the spec, there is nowhere to send a request, so the page has no form.
+
+## Settings inside the spec
+
+| Field | On | What it does |
+| --- | --- | --- |
+| `x-hidden` | Operation | Keeps the page out of the sidebar |
+| `x-excluded` | Operation | Makes no page |
+| `x-codeSamples` | Operation | Your own samples, shown before the generated ones |
+| `x-mint` | Operation | `metadata` is frontmatter, `content` is text above the reference, `href` is the address |
+| `x-mint` | Parameter | `pre` and `post` are labels around the name |
+| `x-default` | Schema | Fills the playground field |
+| `x-group` | Tag | Name of the group in the sidebar |
+
+<Note>
+  OpenMint does not read Swagger 2.0, specs at a web address, overlays, AsyncAPI or GraphQL.
+</Note>

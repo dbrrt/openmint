@@ -103,20 +103,50 @@ const openapi_json =
     \\
 ;
 
+pub const Options = struct {
+    name: []const u8 = "Acme",
+    theme: []const u8 = "mint",
+    /// The program the pages tell the author to run.
+    program: []const u8 = "openmint",
+    /// Replace starter files that are already there.
+    overwrite: bool = false,
+};
+
 pub fn init(io: std.Io, gpa: std.mem.Allocator, dir: []const u8) !void {
-    try std.Io.Dir.cwd().createDirPath(io, dir);
-    try writeNew(io, gpa, dir, "docs.json", docs_json);
-    try writeNew(io, gpa, dir, "index.mdx", index_mdx);
-    try writeNew(io, gpa, dir, "quickstart.mdx", quickstart_mdx);
-    try writeNew(io, gpa, dir, "openapi.json", openapi_json);
-    std.debug.print("Created a docs site in {s}\n", .{dir});
-    std.debug.print("  openmint dev {s}\n", .{dir});
+    return create(io, gpa, dir, .{});
 }
 
-fn writeNew(io: std.Io, gpa: std.mem.Allocator, dir: []const u8, name: []const u8, contents: []const u8) !void {
+pub fn create(io: std.Io, gpa: std.mem.Allocator, dir: []const u8, options: Options) !void {
+    var arena_state = std.heap.ArenaAllocator.init(gpa);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    try std.Io.Dir.cwd().createDirPath(io, dir);
+    const name = try std.json.Stringify.valueAlloc(arena, options.name, .{});
+    const theme = try std.json.Stringify.valueAlloc(arena, options.theme, .{});
+    const described = try std.json.Stringify.valueAlloc(arena, try std.fmt.allocPrint(arena, "Documentation for {s}.", .{options.name}), .{});
+    const run = try std.fmt.allocPrint(arena, "`{s} dev`", .{options.program});
+    const files = [_][2][]const u8{
+        .{ "docs.json", try fill(arena, docs_json, &.{ .{ "\"Acme\"", name }, .{ "\"Documentation for Acme.\"", described }, .{ "\"mint\"", theme } }) },
+        // A JSON string is also a valid YAML one.
+        .{ "index.mdx", try fill(arena, index_mdx, &.{.{ "title: Acme", try std.fmt.allocPrint(arena, "title: {s}", .{name}) }}) },
+        .{ "quickstart.mdx", try fill(arena, quickstart_mdx, &.{.{ "`openmint dev`", run }}) },
+        .{ "openapi.json", openapi_json },
+    };
+    for (files) |file| try writeFile(io, gpa, dir, file[0], file[1], options.overwrite);
+    std.debug.print("Created a docs site in {s}\n", .{dir});
+    std.debug.print("  {s} dev {s}\n", .{ options.program, dir });
+}
+
+fn fill(arena: std.mem.Allocator, template: []const u8, pairs: []const [2][]const u8) ![]const u8 {
+    var text = template;
+    for (pairs) |pair| text = try std.mem.replaceOwned(u8, arena, text, pair[0], pair[1]);
+    return text;
+}
+
+fn writeFile(io: std.Io, gpa: std.mem.Allocator, dir: []const u8, name: []const u8, contents: []const u8, overwrite: bool) !void {
     const path = try util.join(gpa, &.{ dir, name });
     defer gpa.free(path);
-    if (util.exists(io, path)) {
+    if (!overwrite and util.exists(io, path)) {
         std.debug.print("keep {s}\n", .{path});
         return;
     }

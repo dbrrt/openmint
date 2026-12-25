@@ -4,6 +4,25 @@ description: What changed in OpenMint.
 rss: true
 ---
 
+<Update label="December 25, 2026" tags={["Added"]} description="omint">
+  ## A CLI with a terminal UI
+
+  `omint` checks pages, links and contrast, fixes simple mistakes, and exports the site as a zip archive. Without a command it opens a [terminal UI](/cli#terminal-ui).
+
+  ## API pages from YAML
+
+  OpenAPI files can be YAML, and the `x-` extensions, `openapi` frontmatter and `api` settings work. See [API reference](/api/overview).
+
+  Generated API pages moved from `/reference/...` to `/api-reference/...`. Set `directory` to `reference` to keep the first part of the old addresses.
+
+  ## Hidden pages, search and SEO
+
+  - `hidden`, `noindex`, `searchable` and `boost` decide [who sees a page](/writing#who-sees-a-page).
+  - Search looks at the text of pages, not only titles.
+  - `llms-full.txt`, `robots.txt` and a sitemap are written. Your own files replace them.
+  - `.mintignore` keeps files out of the site.
+</Update>
+
 <Update label="December 24, 2026" tags={["Added"]} description="Changelogs and Markdown pages">
   ## Changelog filters and feed
 

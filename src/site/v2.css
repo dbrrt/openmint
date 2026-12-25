@@ -264,6 +264,11 @@ h1 { margin: 0; color: var(--strong); font: 600 32px/40px var(--font-heading); l
 .menu-popup > :is(a, button, label):hover { background: var(--fill); color: var(--strong); }
 .menu-popup hr { margin: 4px 0; border: 0; border-top: 1px solid var(--border); }
 .page-bar { display: none; }
+.related { margin-top: 48px; }
+.related h2 { margin: 0 0 12px; }
+.related ul { margin: 0; padding: 0; list-style: none; }
+.related li { margin: 8px 0; }
+.related a { display: inline-flex; align-items: center; gap: 6px; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-bottom: 48px; color: var(--muted); font: 500 14px/20px var(--font); }
 .pager a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
 .pager a:hover { color: var(--strong); }
@@ -544,7 +549,7 @@ p.step-title { color: var(--text); }
 .kw { color: var(--syn-kw); } .st { color: var(--syn-st); } .cm { color: var(--syn-cm); } .nu { color: var(--syn-nu); } .fn { color: var(--syn-fn); } .tg { color: var(--syn-tg); } .cd { color: var(--syn-cd); } .at { color: var(--syn-at); }
 .ky { color: var(--syn-tg); } .dark .ky { color: var(--syn-at); }
 .code-group { position: relative; }
-.code-group > .tab-bar { height: 36px; margin: 0; padding: 0 40px 0 6px; }
+.code-group > .tab-bar { height: 36px; margin: 0 40px 0 0; padding: 0 0 0 6px; overflow-x: auto; scrollbar-width: none; }
 .code-group > .tab-panel { padding: 0; }
 .code-group > .tab-panel > .code { padding: 0 4px 4px; background: none; }
 .code-group:not(.is-dropdown) > .tab-panel > .code > figcaption { position: absolute; top: 4px; right: 4px; margin: 0; padding: 0; }

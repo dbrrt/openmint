@@ -9,6 +9,10 @@ pub const Severity = enum { @"error", warning };
 pub const Diagnostic = struct {
     severity: Severity,
     message: []const u8,
+    /// Rule id reported by `omint validate`.
+    rule: []const u8 = "build-failed",
+    /// Project-relative file the problem is in; empty when unknown.
+    file: []const u8 = "",
 };
 
 pub const Link = struct {
@@ -34,6 +38,14 @@ pub const NavKind = enum {
 /// dropdown under a tab.
 pub const Division = enum { none, tabs, dropdowns, versions, languages, products, menu };
 
+/// An OpenAPI file and how the addresses of its pages are made.
+pub const Spec = struct {
+    source: []const u8,
+    directory: []const u8 = "api-reference",
+    /// `slug: "operationId"`.
+    by_id: bool = false,
+};
+
 pub const Nav = struct {
     kind: NavKind,
     label: []const u8 = "",
@@ -44,11 +56,15 @@ pub const Nav = struct {
     page: ?[]const u8 = null,
     endpoint_method: ?[]const u8 = null,
     endpoint_path: ?[]const u8 = null,
-    openapi: ?[]const u8 = null,
+    openapi: ?Spec = null,
     generate_all: bool = false,
     expanded: bool = false,
     is_default: bool = false,
     hidden: bool = false,
+    /// On a hidden group or tab: its pages stay in search and the sitemap.
+    searchable: bool = false,
+    /// Search weight of every page below. Null when not set.
+    boost: ?f64 = null,
     children: []Nav = &.{},
     /// What `children` are when this node is split further, such as the tabs of a version.
     division: Division = .none,
@@ -94,7 +110,7 @@ pub const Config = struct {
     footer: []FooterCol,
     redirects: []Redirect,
     variables: []markdown.Variable,
-    openapi: ?[]const u8 = null,
+    openapi: ?Spec = null,
     timestamps: bool = false,
     indexing: []const u8,
     font_body: ?[]const u8 = null,
@@ -106,6 +122,14 @@ pub const Config = struct {
     /// documented defaults through `get`.
     icon_library: icons.Library = .fontawesome,
     raw: ?std.json.Value = null,
+
+    /// The public address, from `seo.metatags.canonical`, without a final slash.
+    /// Empty when the site does not say.
+    pub fn address(self: Config, arena: std.mem.Allocator) []const u8 {
+        const value = self.get(arena, "seo.metatags") orelse return "";
+        const url = util.jsonString(value, "canonical") orelse return "";
+        return if (util.starts(url, "http")) std.mem.trimEnd(u8, url, "/") else "";
+    }
 
     /// The value at a dotted key path such as `appearance.default`: the file's
     /// value, else the documented default, else null.
@@ -258,22 +282,15 @@ fn parseFonts(root: std.json.Value) Fonts {
     };
 }
 
-fn parseOpenApi(root: std.json.Value) ?[]const u8 {
-    const api = util.jsonGet(root, "api") orelse return null;
-    const spec = util.jsonGet(api, "openapi") orelse return null;
-    return switch (spec) {
-        .string => |s| s,
-        .array => |a| if (a.items.len > 0 and a.items[0] == .string) a.items[0].string else if (a.items.len > 0) util.jsonString(a.items[0], "source") else null,
-        .object => util.jsonString(spec, "source"),
-        else => null,
-    };
+fn parseOpenApi(root: std.json.Value) ?Spec {
+    return parseOpenApiValue(util.jsonGet(util.jsonGet(root, "api") orelse return null, "openapi"));
 }
 
 const ParsedNav = struct { items: []Nav, division: Division };
 
-fn parseNavigation(arena: std.mem.Allocator, value: std.json.Value, default_spec: ?[]const u8) std.mem.Allocator.Error!ParsedNav {
+fn parseNavigation(arena: std.mem.Allocator, value: std.json.Value, default_spec: ?Spec) std.mem.Allocator.Error!ParsedNav {
     if (value != .object) return .{ .items = &.{}, .division = .none };
-    const spec = parseOpenApiValue(util.jsonGet(value, "openapi")) orelse if (default_spec) |s| stripRoot(s) else null;
+    const spec = parseOpenApiValue(util.jsonGet(value, "openapi")) orelse default_spec;
     if (util.jsonGet(value, "products")) |items| return .{ .items = try parseDivisions(arena, items, .product, "product", spec), .division = .products };
     if (util.jsonGet(value, "versions")) |items| return .{ .items = try parseDivisions(arena, items, .version, "version", spec), .division = .versions };
     if (util.jsonGet(value, "languages")) |items| return .{ .items = try parseDivisions(arena, items, .language, "language", spec), .division = .languages };
@@ -282,11 +299,17 @@ fn parseNavigation(arena: std.mem.Allocator, value: std.json.Value, default_spec
     return .{ .items = try parseContainer(arena, value, spec), .division = .none };
 }
 
-fn parseOpenApiValue(value: ?std.json.Value) ?[]const u8 {
+fn parseOpenApiValue(value: ?std.json.Value) ?Spec {
     const spec = value orelse return null;
     return switch (spec) {
-        .string => |s| stripRoot(s),
-        .object => if (util.jsonString(spec, "source")) |s| stripRoot(s) else null,
+        .string => |s| .{ .source = stripRoot(s) },
+        // Only the first file of a list makes pages.
+        .array => |list| if (list.items.len > 0) parseOpenApiValue(list.items[0]) else null,
+        .object => .{
+            .source = stripRoot(util.jsonString(spec, "source") orelse return null),
+            .directory = util.jsonString(spec, "directory") orelse "api-reference",
+            .by_id = util.eql(util.jsonString(spec, "slug") orelse "", "operationId"),
+        },
         else => null,
     };
 }
@@ -295,7 +318,7 @@ fn stripRoot(s: []const u8) []const u8 {
     return if (s.len > 0 and s[0] == '/') s[1..] else s;
 }
 
-fn parseDivisions(arena: std.mem.Allocator, value: std.json.Value, kind: NavKind, key: []const u8, inherited: ?[]const u8) std.mem.Allocator.Error![]Nav {
+fn parseDivisions(arena: std.mem.Allocator, value: std.json.Value, kind: NavKind, key: []const u8, inherited: ?Spec) std.mem.Allocator.Error![]Nav {
     const items = util.jsonArray(value) orelse return &.{};
     var out: std.ArrayList(Nav) = .empty;
     for (items) |item| {
@@ -310,8 +333,11 @@ fn parseDivisions(arena: std.mem.Allocator, value: std.json.Value, kind: NavKind
             .tag = util.jsonString(item, "tag"),
             .href = href,
             .openapi = spec,
+            .generate_all = parts.items.len == 0 and href == null and util.jsonGet(item, "openapi") != null,
             .is_default = util.jsonBool(item, "default") orelse false,
             .hidden = util.jsonBool(item, "hidden") orelse false,
+            .searchable = kind == .tab and (util.jsonBool(item, "searchable") orelse false),
+            .boost = boostOf(item),
             .description = util.jsonString(item, "description"),
             .children = parts.items,
             .division = parts.division,
@@ -321,7 +347,7 @@ fn parseDivisions(arena: std.mem.Allocator, value: std.json.Value, kind: NavKind
 }
 
 /// The content of one tab, version and so on, which may be divided again.
-fn parseSection(arena: std.mem.Allocator, item: std.json.Value, spec: ?[]const u8, kind: NavKind) std.mem.Allocator.Error!ParsedNav {
+fn parseSection(arena: std.mem.Allocator, item: std.json.Value, spec: ?Spec, kind: NavKind) std.mem.Allocator.Error!ParsedNav {
     var parts = try parseNavigation(arena, item, spec);
     const own_pages = util.jsonGet(item, "groups") != null or util.jsonGet(item, "pages") != null or util.jsonGet(item, "anchors") != null;
     if (kind == .tab and parts.division == .none and !own_pages and util.jsonGet(item, "menu") != null) parts.division = .menu;
@@ -339,7 +365,7 @@ fn parseGlobalAnchors(arena: std.mem.Allocator, navigation: std.json.Value) std.
     return out.items;
 }
 
-fn parseContainer(arena: std.mem.Allocator, value: std.json.Value, inherited: ?[]const u8) std.mem.Allocator.Error![]Nav {
+fn parseContainer(arena: std.mem.Allocator, value: std.json.Value, inherited: ?Spec) std.mem.Allocator.Error![]Nav {
     var out: std.ArrayList(Nav) = .empty;
     if (util.jsonGet(value, "anchors")) |anchors| {
         if (util.jsonArray(anchors)) |items| for (items) |item| {
@@ -366,16 +392,23 @@ fn parseContainer(arena: std.mem.Allocator, value: std.json.Value, inherited: ?[
     return out.items;
 }
 
-fn parseNode(arena: std.mem.Allocator, value: std.json.Value, inherited: ?[]const u8) std.mem.Allocator.Error!?Nav {
+fn parseNode(arena: std.mem.Allocator, value: std.json.Value, inherited: ?Spec) std.mem.Allocator.Error!?Nav {
     switch (value) {
         .string => |s| {
-            if (endpointOf(s)) |ep| return .{
-                .kind = .endpoint,
-                .label = s,
-                .endpoint_method = ep.method,
-                .endpoint_path = ep.path,
-                .openapi = inherited,
-            };
+            if (endpointOf(s)) |ep| {
+                var spec = inherited;
+                if (ep.file.len > 0) {
+                    if (spec == null) spec = .{ .source = "" };
+                    spec.?.source = stripRoot(ep.file);
+                }
+                return .{
+                    .kind = .endpoint,
+                    .label = s,
+                    .endpoint_method = ep.method,
+                    .endpoint_path = ep.path,
+                    .openapi = spec,
+                };
+            }
             return .{
                 .kind = .page,
                 .label = "",
@@ -395,6 +428,9 @@ fn parseNode(arena: std.mem.Allocator, value: std.json.Value, inherited: ?[]cons
                     .openapi = spec,
                     .generate_all = spec != null and !has_pages,
                     .expanded = util.jsonBool(value, "expanded") orelse false,
+                    .hidden = util.jsonBool(value, "hidden") orelse false,
+                    .searchable = util.jsonBool(value, "searchable") orelse false,
+                    .boost = boostOf(value),
                     .children = if (has_pages) try parsePages(arena, util.jsonGet(value, "pages").?, spec) else &.{},
                 };
             }
@@ -408,6 +444,7 @@ fn parseNode(arena: std.mem.Allocator, value: std.json.Value, inherited: ?[]cons
             };
             if (util.jsonString(value, "anchor")) |label| return .{
                 .kind = .anchor,
+                .hidden = util.jsonBool(value, "hidden") orelse false,
                 .label = label,
                 .icon = iconOf(value),
                 .href = util.jsonString(value, "href") orelse "#",
@@ -454,22 +491,33 @@ fn parseNode(arena: std.mem.Allocator, value: std.json.Value, inherited: ?[]cons
     }
 }
 
-fn parsePages(arena: std.mem.Allocator, value: std.json.Value, inherited: ?[]const u8) std.mem.Allocator.Error![]Nav {
+fn parsePages(arena: std.mem.Allocator, value: std.json.Value, inherited: ?Spec) std.mem.Allocator.Error![]Nav {
     const items = util.jsonArray(value) orelse return &.{};
     var out: std.ArrayList(Nav) = .empty;
     for (items) |item| if (try parseNode(arena, item, inherited)) |node| try out.append(arena, node);
     return out.items;
 }
 
-const EndpointRef = struct { method: []const u8, path: []const u8 };
+pub const EndpointRef = struct { file: []const u8 = "", method: []const u8, path: []const u8 };
 
-fn endpointOf(s: []const u8) ?EndpointRef {
-    const methods = [_][]const u8{ "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS" };
-    for (methods) |method| {
-        if (s.len > method.len + 1 and util.starts(s, method) and s[method.len] == ' ') {
-            const path = util.trim(s[method.len + 1 ..]);
-            if (path.len > 0 and path[0] == '/') return .{ .method = method, .path = path };
+/// `[file] METHOD /path` or `[file] webhook name`. Methods are upper case.
+pub fn endpointOf(s: []const u8) ?EndpointRef {
+    const methods = [_][]const u8{ "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "TRACE" };
+    var parts = std.mem.tokenizeAny(u8, s, " \t");
+    var file: []const u8 = "";
+    var word = parts.next() orelse return null;
+    for (0..2) |_| {
+        for (methods) |method| if (util.eql(word, method)) {
+            const path = util.trim(parts.rest());
+            return if (path.len > 0 and path[0] == '/') .{ .file = file, .method = method, .path = path } else null;
+        };
+        if (util.eql(word, "webhook") or util.eql(word, "WEBHOOK")) {
+            const name = util.trim(parts.rest());
+            return if (name.len > 0) .{ .file = file, .method = "WEBHOOK", .path = name } else null;
         }
+        if (file.len > 0) return null;
+        file = word;
+        word = parts.next() orelse return null;
     }
     return null;
 }
@@ -502,6 +550,15 @@ fn resolveIcons(arena: std.mem.Allocator, value: std.json.Value, library: icons.
         },
         else => {},
     }
+}
+
+fn boostOf(value: std.json.Value) ?f64 {
+    const n: f64 = switch (util.jsonGet(value, "boost") orelse return null) {
+        .integer => |n| @floatFromInt(n),
+        .float => |n| n,
+        else => return null,
+    };
+    return if (n > 0) n else null;
 }
 
 fn iconOf(value: std.json.Value) ?[]const u8 {

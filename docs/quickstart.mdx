@@ -4,7 +4,7 @@ description: Install OpenMint and preview a documentation site.
 icon: rocket
 ---
 
-OpenMint needs Zig 0.16. The binary is `zig-out/bin/openmint`.
+OpenMint needs Zig 0.16. The build writes two programs to `zig-out/bin`: `openmint`, and `omint` with the [full command line and terminal UI](/cli).
 
 <Steps>
   <Step title="Build">
@@ -40,5 +40,5 @@ OpenMint needs Zig 0.16. The binary is `zig-out/bin/openmint`.
 </Steps>
 
 <Check>
-  `openmint validate docs` prints the same warnings and errors as a build, and does not write `dist`.
+  Run `omint` in your docs folder to see pages, problems and links on one screen. `openmint validate docs` prints the same warnings and errors as a build, and does not write `dist`.
 </Check>

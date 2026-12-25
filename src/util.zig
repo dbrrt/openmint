@@ -197,6 +197,7 @@ pub fn percentDecode(gpa: Allocator, s: []const u8) Allocator.Error![]u8 {
 /// Collapse `.` and `..` in a URL path. Always starts with `/` when `abs` is true.
 pub fn normalizeUrl(gpa: Allocator, path: []const u8) Allocator.Error![]u8 {
     var parts: std.ArrayList([]const u8) = .empty;
+    defer parts.deinit(gpa);
     var it = std.mem.splitScalar(u8, path, '/');
     while (it.next()) |part| {
         if (part.len == 0 or eql(part, ".")) continue;

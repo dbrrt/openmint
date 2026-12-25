@@ -3,9 +3,10 @@ $schema: 'https://moonrepo.dev/schemas/workspace.json'
 defaultProject: openmint
 versionConstraint: '>=2.3.4'
 
-# One Zig package, so the workspace root is the only project.
+# The Zig package is the workspace root. The product page is a separate Astro app.
 projects:
   openmint: '.'
+  site: 'apps/site'
 
 vcs:
   client: git

@@ -17,10 +17,41 @@ Also in the folder:
 | `assets/site.css` and `assets/site.js` | Theme, search, tabs, and the API playground |
 | `search.json` | The index behind ⌘K |
 | `llms.txt` | A plain list of pages for agents |
+| `llms-full.txt` | The text of every page in one file |
+| `<page>.md` | Each page as Markdown |
+| `robots.txt` | What crawlers may do |
+| `sitemap.xml` | Every public page. Written when `seo.metatags.canonical` is set |
 | `404.html` | The not-found page |
 | `favicon.svg` | A generated mark, unless `favicon` is set |
 
 Copy `dist` to any host that serves files. GitHub Pages, S3, and nginx work. The host should serve a directory's `index.html` for a path that ends in `/`.
+
+## Files you write yourself
+
+A `robots.txt`, `sitemap.xml`, `llms.txt` or `llms-full.txt` next to `docs.json` replaces the generated one.
+
+<Warning>
+  The generated `robots.txt` allows AI training: it contains `Content-Signal: ai-train=yes`, as Mintlify's does. To refuse it, write your own `robots.txt`.
+</Warning>
+
+## The address of the site
+
+Set the public address, and OpenMint writes the sitemap, canonical links, structured data and links between translations:
+
+```json
+{ "seo": { "metatags": { "canonical": "https://docs.example.com" } } }
+```
+
+## Files that stay out
+
+Every file next to `docs.json` is copied to the site, except dot folders, `node_modules`, and the README, LICENSE, CHANGELOG and CONTRIBUTING files. List others in `.mintignore`, which uses the `.gitignore` format:
+
+```text
+drafts/
+*.draft.mdx
+```
+
+## Limits
 
 <Warning>
   The API playground calls the server URL from the reader's browser. If the API does not send CORS headers, the request fails in the page and the code samples still show the call.

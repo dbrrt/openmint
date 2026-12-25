@@ -1,0 +1,49 @@
+---
+// Draws src/data/tui.ansi, the first screen of `omint ui docs` recorded with
+// `tmux capture-pane -p -e` in a 104x26 window.
+import ansi from '../data/tui.ansi?raw';
+
+const named: Record<number, string> = { 31: '#ff7b72', 32: '#3ee0a0', 33: '#f2cc60', 34: '#79b8ff', 35: '#e39bff', 36: '#7ee0e6' };
+
+type Span = { text: string; style: string };
+const spans: Span[] = [];
+let color = '', background = '', bold = false, dim = false;
+
+for (const part of ansi.trimEnd().split(/(\x1b\[[\d;]*m)/)) {
+  const code = /^\x1b\[([\d;]*)m$/.exec(part);
+  if (!code) {
+    if (!part) continue;
+    const style = [
+      color && `color:${color}`,
+      background && `background:${background}`,
+      bold && 'font-weight:700',
+      dim && 'opacity:.7',
+    ].filter(Boolean).join(';');
+    spans.push({ text: part, style });
+    continue;
+  }
+  const codes = code[1]!.split(';').map(Number);
+  for (let i = 0; i < codes.length; i++) {
+    const n = codes[i]!;
+    if (n === 0) { color = background = ''; bold = dim = false; }
+    else if (n === 1) bold = true;
+    else if (n === 2) dim = true;
+    else if (n === 22) bold = dim = false;
+    else if (n === 39) color = '';
+    else if (n === 49) background = '';
+    else if ((n === 38 || n === 48) && codes[i + 1] === 2) {
+      const rgb = `rgb(${codes.slice(i + 2, i + 5).join(' ')})`;
+      if (n === 38) color = rgb; else background = rgb;
+      i += 4;
+    } else if (named[n]) color = named[n]!;
+  }
+}
+---
+<div class="tui" role="img" aria-label="The omint terminal UI: a list of the 15 pages of a docs site with their paths, groups, word counts and issues, under a summary with 0 errors, 5 warnings and 0 broken links.">
+  <pre aria-hidden="true">{spans.map((s) => <span style={s.style || undefined}>{s.text}</span>)}</pre>
+</div>
+<style>
+  .tui { height: 100%; background: #06211c; color: #d6eee5; display: grid; place-items: center; container-type: size; }
+  /* 104 columns of a font whose cells are .6em wide, and 25 rows. */
+  pre { margin: 0; font: 400 min(1.52cqw, 3.1cqh)/1.24 var(--mono); font-variant-ligatures: none; }
+</style>

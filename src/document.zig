@@ -6,6 +6,8 @@ const config = @import("config.zig");
 const style = @import("style.zig");
 const switchers = @import("switchers.zig");
 const themes = @import("themes.zig");
+const seo = @import("seo.zig");
+const frontmatter = @import("frontmatter.zig");
 
 /// The divisions a page belongs to, by label. `section` is the innermost one.
 pub const Place = struct {
@@ -22,6 +24,8 @@ pub const Kind = enum { normal, solo };
 pub const Page = struct {
     href: []const u8,
     out_path: []const u8,
+    /// Project-relative source file. Empty for generated pages.
+    source: []const u8 = "",
     title: []const u8,
     sidebar: []const u8,
     description: []const u8,
@@ -37,11 +41,27 @@ pub const Page = struct {
     /// Frontmatter `rss`: show a button that links to the feed.
     rss_button: bool = false,
     in_nav: bool = true,
+    /// A page file that no navigation entry names.
+    orphan: bool = false,
     wide: bool = false,
     /// Right-hand column that replaces the table of contents.
     rail: []const u8 = "",
     rail_kind: markdown.RailKind = .toc,
+    /// Carries `<meta name="robots" content="noindex">`.
     noindex: bool = false,
+    /// In the sitemap and `llms.txt`.
+    listed: bool = true,
+    /// In the search index.
+    searched: bool = true,
+    /// Part of the default language and version, the ones `llms.txt` covers.
+    primary: bool = true,
+    boost: f64 = 1,
+    /// Frontmatter `keywords`, joined with commas.
+    keywords: []const u8 = "",
+    meta: frontmatter.Meta = .{},
+    /// The OpenAPI file of an API page.
+    spec: []const u8 = "",
+    related: []const Related = &.{},
     updated: ?[]const u8 = null,
     prev: ?usize = null,
     next: ?usize = null,
@@ -49,7 +69,14 @@ pub const Page = struct {
     kind: Kind = .normal,
     /// The 404 page of a site that sends unknown addresses to its home page.
     redirect_home: bool = false,
+
+    /// Whether the page is also served as Markdown, even an empty one.
+    pub fn hasMarkdown(self: Page) bool {
+        return self.source.len > 0 or self.markdown.len > 0;
+    }
 };
+
+pub const Related = struct { title: []const u8, href: []const u8 };
 
 pub fn render(arena: std.mem.Allocator, cfg: config.Config, current: Page, pages: []const Page, dev: bool) ![]u8 {
     var html: std.ArrayList(u8) = .empty;
@@ -93,12 +120,7 @@ pub fn render(arena: std.mem.Allocator, cfg: config.Config, current: Page, pages
         try util.appendEscaped(&html, arena, cfg.name);
     }
     try html.appendSlice(arena, "</title>\n");
-    if (current.description.len > 0) {
-        try html.appendSlice(arena, "<meta name=\"description\" content=\"");
-        try util.appendEscaped(&html, arena, current.description);
-        try html.appendSlice(arena, "\">\n");
-    }
-    if (current.noindex) try html.appendSlice(arena, "<meta name=\"robots\" content=\"noindex\">\n");
+    try seo.head(&html, arena, cfg, current, &path);
     if (current.redirect_home) try html.appendSlice(arena, "<meta http-equiv=\"refresh\" content=\"0;url=/\">\n");
     if (current.feed.len > 0) try html.print(arena, "<link rel=\"alternate\" type=\"application/rss+xml\" href=\"{s}\">\n", .{try util.escape(arena, try feedPath(arena, current.href))});
     try faviconLinks(&html, arena, cfg);
@@ -198,6 +220,7 @@ fn layout(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Config
     try html.appendSlice(arena, if (v1) "<div class=\"mdx-content\">" else "<div class=\"mdx-content flow\">");
     try html.appendSlice(arena, current.html);
     try html.appendSlice(arena, "</div>\n");
+    try relatedPages(html, arena, current);
     if (!v1) try html.appendSlice(arena, "</article>\n<div class=\"page-footer\" data-layout-item=\"page-footer\">");
     try pager(html, arena, cfg, current, pages);
     if (!v1) try html.appendSlice(arena, "</div>");
@@ -366,7 +389,7 @@ fn pageActions(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.C
         for (util.jsonArray(value) orelse &.{}) |item| {
             if (item != .string) continue;
             for (actions) |action| if (util.eql(action.id, item.string)) {
-                if (util.eql(action.id, "view") and current.markdown.len == 0) continue;
+                if (util.eql(action.id, "view") and !current.hasMarkdown()) continue;
                 try chosen.append(arena, action);
             };
         }
@@ -388,7 +411,7 @@ fn writeAction(html: *std.ArrayList(u8), arena: std.mem.Allocator, action: Actio
     const copy = util.eql(action.id, "copy");
     if (copy) {
         try html.print(arena, "<button type=\"button\" class=\"{s}\" data-copy-page", .{class});
-        if (current.markdown.len > 0) try html.print(arena, " data-markdown=\"{s}\"", .{try markdownPath(arena, current.href)});
+        if (current.hasMarkdown()) try html.print(arena, " data-markdown=\"{s}\"", .{try markdownPath(arena, current.href)});
         try html.appendSlice(arena, ">");
     } else if (util.eql(action.id, "view")) {
         try html.print(arena, "<a class=\"{s}\" href=\"{s}\">", .{ class, try markdownPath(arena, current.href) });
@@ -465,6 +488,7 @@ fn sidebar(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Confi
 fn navList(html: *std.ArrayList(u8), arena: std.mem.Allocator, items: []const config.Nav, href: []const u8, depth: usize, v1: bool) !void {
     try html.appendSlice(arena, "<div class=\"nav-children\">");
     for (items) |item| {
+        if (!shown(item)) continue;
         switch (item.kind) {
             .group => {
                 // Top-level groups start open; `expanded` only governs nested ones.
@@ -548,6 +572,14 @@ fn navList(html: *std.ArrayList(u8), arena: std.mem.Allocator, items: []const co
         }
     }
     try html.appendSlice(arena, "</div>");
+}
+
+/// A group whose pages are all hidden goes with them.
+fn shown(item: config.Nav) bool {
+    if (item.hidden) return false;
+    if (item.kind != .group or item.children.len == 0 or item.href != null) return true;
+    for (item.children) |child| if (shown(child)) return true;
+    return false;
 }
 
 /// The arrow on rows that leave the site.
@@ -735,9 +767,25 @@ fn logo(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Config) 
     try html.appendSlice(arena, "</span>");
 }
 
+/// Frontmatter `related`: links picked by the author, after the text.
+fn relatedPages(html: *std.ArrayList(u8), arena: std.mem.Allocator, current: Page) !void {
+    if (current.related.len == 0) return;
+    try html.appendSlice(arena, "<section class=\"related\" aria-labelledby=\"related-topics\"><h2 id=\"related-topics\">Related topics</h2><ul>");
+    for (current.related) |item| {
+        const leaves = util.starts(item.href, "http://") or util.starts(item.href, "https://");
+        try html.appendSlice(arena, "<li><a href=\"");
+        try util.appendEscaped(html, arena, item.href);
+        try html.appendSlice(arena, if (leaves) "\" target=\"_blank\" rel=\"noreferrer\">" else "\">");
+        try util.appendEscaped(html, arena, item.title);
+        if (leaves) try writeIcon(html, arena, "arrow-up-right");
+        try html.appendSlice(arena, "</a></li>");
+    }
+    try html.appendSlice(arena, "</ul></section>\n");
+}
+
 fn pager(html: *std.ArrayList(u8), arena: std.mem.Allocator, cfg: config.Config, current: Page, pages: []const Page) !void {
     const v1 = cfg.theme_version == 1;
-    if (current.prev == null and current.next == null) return;
+    if (current.meta.hide_pagination or (current.prev == null and current.next == null)) return;
     try html.appendSlice(arena, "<nav class=\"pager\" id=\"pagination\" data-layout-item=\"pagination\" aria-label=\"Pagination\">");
     if (current.prev) |index| {
         const page = pages[index];

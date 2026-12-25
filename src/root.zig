@@ -1,4 +1,5 @@
 //! OpenMint turns a Mintlify-style docs directory into a static site.
+pub const openapi = @import("openapi.zig");
 pub const markdown = @import("markdown.zig");
 pub const config = @import("config.zig");
 pub const docs_ref = @import("docs_ref.zig");
@@ -6,10 +7,32 @@ pub const pipeline = @import("pipeline.zig");
 pub const server = @import("server.zig");
 pub const starter = @import("starter.zig");
 pub const dashboard = @import("dashboard.zig");
+pub const util = @import("util.zig");
+pub const project = @import("project.zig");
+pub const lint = @import("lint.zig");
+pub const links = @import("links.zig");
+pub const a11y = @import("a11y.zig");
+pub const archive = @import("archive.zig");
+pub const themes = @import("themes.zig");
+pub const document = @import("document.zig");
 pub const cli_serve = @import("cli_serve.zig");
-pub const version = "0.1.0";
+pub const version = @import("build_options").version;
 
 test {
+    _ = @import("glob.zig");
+    _ = @import("frontmatter.zig");
+    _ = @import("yaml.zig");
+    _ = @import("visibility_test.zig");
+    _ = @import("api_test.zig");
+    _ = @import("search_index.zig");
+    _ = @import("discovery.zig");
+    _ = @import("seo.zig");
+    _ = project;
+    _ = lint;
+    _ = links;
+    _ = a11y;
+    _ = archive;
+    _ = server;
     _ = @import("export.zig");
     _ = @import("feed.zig");
     _ = @import("switchers.zig");
