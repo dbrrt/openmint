@@ -192,3 +192,47 @@ test "pages of the author show an operation" {
     }
     try t.expect(found);
 }
+
+test "a Swagger 2.0 file makes the same kind of pages" {
+    var site = try build("{\"tabs\":[{\"tab\":\"Docs\",\"pages\":[\"index\",\"mine\"]},{\"tab\":\"API\",\"openapi\":\"old.yaml\"}]}", "", &.{
+        .{ "mine.mdx", "---\ntitle: Mine\nopenapi: old.yaml POST /pets\n---\n" },
+        .{
+            "old.yaml",
+            \\swagger: "2.0"
+            \\info: {title: Pets, version: "1"}
+            \\host: pets.test
+            \\basePath: /v2
+            \\paths:
+            \\  /pets:
+            \\    post:
+            \\      tags: [pets]
+            \\      summary: Add a pet
+            \\      parameters:
+            \\        - {name: body, in: body, required: true, schema: {$ref: "#/definitions/Pet"}}
+            \\      responses: {"200": {description: OK, schema: {$ref: "#/definitions/Pet"}}}
+            \\definitions:
+            \\  Pet: {type: object, properties: {nickname: {type: string, example: Rex}}}
+        },
+    });
+    defer site.deinit();
+    for ([_][]const u8{ "api-reference/pets/add-a-pet/index.html", "mine/index.html" }) |page| {
+        for ([_][]const u8{ "https://pets.test/v2/pets", "nickname", "Rex" }) |text| try site.expect(page, text, true);
+    }
+    try site.expect("api-reference/pets/add-a-pet.md", "#/components/schemas/Pet", true);
+}
+
+test "plain http addresses are refused" {
+    var site = try build("{\"tabs\":[{\"tab\":\"Docs\",\"pages\":[\"index\"]},{\"tab\":\"API\",\"openapi\":\"http://e.test/openapi.json\"}]}", "", &.{});
+    defer site.deinit();
+    try t.expectEqual(@as(usize, 1), site.site.diagnostics.len);
+    try t.expect(std.mem.find(u8, site.site.diagnostics[0].message, "only https://") != null);
+}
+
+test "scripts of the author load on every page, after ours" {
+    var site = try build("{\"pages\":[\"index\"]}", "", &.{ .{ "b.js", "1" }, .{ "lib/a.js", "2" }, .{ ".mintignore", "off.js" }, .{ "off.js", "3" } });
+    defer site.deinit();
+    for ([_][]const u8{ "index.html", "404.html" }) |page| {
+        try site.expect(page, "<script src=\"/assets/site.js\"></script>\n<script src=\"/b.js\"></script>\n<script src=\"/lib/a.js\"></script>\n</body>", true);
+        try site.expect(page, "off.js", false);
+    }
+}

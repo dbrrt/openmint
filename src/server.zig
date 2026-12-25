@@ -3,6 +3,7 @@
 const std = @import("std");
 const util = @import("util.zig");
 const pipeline = @import("pipeline.zig");
+const remote = @import("remote.zig");
 
 /// Receives one line per event. Lines are only valid during the call.
 pub const Log = struct {
@@ -75,6 +76,7 @@ const State = struct {
     lock: std.Io.Mutex = .init,
     site: ?*pipeline.Site = null,
     stamp: u64 = 0,
+    downloads: remote.Cache,
 
     /// Rebuilds when a source file changed since the last request.
     fn refresh(self: *State) !*pipeline.Site {
@@ -84,7 +86,7 @@ const State = struct {
             site.deinit();
             self.site = null;
         }
-        const site = pipeline.build(self.io, self.gpa, self.options.root, true) catch |err| {
+        const site = pipeline.buildCached(self.io, self.gpa, self.options.root, true, &self.downloads) catch |err| {
             self.options.log.print("build failed: {s}", .{@errorName(err)});
             return err;
         };
@@ -103,7 +105,8 @@ const State = struct {
 
 /// Accepts connections until the calling task is cancelled.
 pub fn run(io: std.Io, gpa: std.mem.Allocator, listener: *std.Io.net.Server, options: Options) !void {
-    var state: State = .{ .io = io, .gpa = gpa, .options = options };
+    var state: State = .{ .io = io, .gpa = gpa, .options = options, .downloads = .init(gpa) };
+    defer state.downloads.deinit();
     defer if (state.site) |site| site.deinit();
     // Browsers open spare connections and leave them idle, so one connection
     // must not hold up the next.

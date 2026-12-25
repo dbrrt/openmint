@@ -3,6 +3,8 @@ const util = @import("util.zig");
 const markdown = @import("markdown.zig");
 const icons = @import("icons.zig");
 const yaml_reader = @import("yaml.zig");
+const swagger = @import("swagger.zig");
+const remote = @import("remote.zig");
 
 const Value = std.json.Value;
 
@@ -55,11 +57,19 @@ const methods = [_][]const u8{ "get", "post", "put", "patch", "delete", "head", 
 
 pub const Failure = struct { message: []const u8 = "" };
 
-/// Reads a JSON or YAML file. `failure` says what is wrong with it.
-pub fn load(arena: std.mem.Allocator, io: std.Io, root: []const u8, spec_path: []const u8, failure: *Failure) !Value {
-    if (util.starts(spec_path, "http://") or util.starts(spec_path, "https://")) {
-        failure.message = "it is a web address, and builds do not download files. Save the file next to docs.json";
-        return error.BadSpec;
+/// Reads a JSON or YAML file of the project or at an `https` address.
+/// `failure` says what is wrong with it.
+pub fn load(arena: std.mem.Allocator, io: std.Io, root: []const u8, spec_path: []const u8, cache: ?*remote.Cache, failure: *Failure) !Value {
+    if (remote.isAddress(spec_path)) {
+        if (!util.starts(spec_path, "https://")) {
+            failure.message = "only https:// addresses are downloaded";
+            return error.BadSpec;
+        }
+        const fetched = if (cache) |kept| kept.fetch(arena, io, spec_path, &failure.message) else remote.fetch(arena, io, spec_path, &failure.message);
+        const text = fetched catch |err| return if (err == error.Unreachable) error.BadSpec else err;
+        // An address need not end in the name of a format.
+        const json = util.starts(util.trim(text), "{");
+        return parse(arena, if (json) "spec.json" else "spec.yaml", text, failure);
     }
     const text = util.readAll(io, arena, try util.join(arena, &.{ root, spec_path })) catch |err| {
         failure.message = if (err == error.FileNotFound) "no such file" else @errorName(err);
@@ -86,8 +96,9 @@ pub fn parse(arena: std.mem.Allocator, name: []const u8, text: []const u8, failu
             return error.BadSpec;
         };
     };
+    if (swagger.isSwagger(value)) return swagger.toOpenApi(arena, value);
     if (util.jsonGet(value, "swagger") != null) {
-        failure.message = "it is Swagger 2.0. Convert it to OpenAPI 3";
+        failure.message = "of the Swagger versions, only 2.0 is supported";
         return error.BadSpec;
     }
     const version = util.jsonGet(value, "openapi") orelse {

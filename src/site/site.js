@@ -1,5 +1,7 @@
 (function () {
   var root = document.documentElement;
+  // Set by a server that has the site in a folder: "/sites/name".
+  var base = root.getAttribute("data-base") || "";
   function theme() { return root.getAttribute("data-theme") || "light"; }
   function setTheme(next) {
     root.setAttribute("data-theme", next);
@@ -387,7 +389,10 @@
     return safe;
   }
   function loadIndex() {
-    return fetch("/search.json").then(function (r) { return r.json(); });
+    return fetch(base + "/search.json").then(function (r) { return r.json(); }).then(function (all) {
+      if (base) all.forEach(function (item) { item.h = base + item.h; });
+      return all;
+    });
   }
   function resultLink() {
     var holder = document.createElement("div");
@@ -465,7 +470,7 @@
     if (q && found.hits.length > hits.length && root.getAttribute("data-theme-version") !== "1") {
       var all = document.createElement("a");
       all.className = "search-hit search-all";
-      all.href = "/search/?q=" + encodeURIComponent(q);
+      all.href = base + "/search/?q=" + encodeURIComponent(q);
       all.setAttribute("data-component-item", "command-item");
       all.setAttribute("role", "option");
       all.innerHTML = "<span><strong></strong></span>";
@@ -593,7 +598,7 @@
     if (wanted) {
       var button = document.querySelector("[data-search-words]");
       button.hidden = false;
-      button.href = "/search/?q=" + encodeURIComponent(wanted);
+      button.href = base + "/search/?q=" + encodeURIComponent(wanted);
       button.textContent = "Search for \u201c" + wanted + "\u201d";
       loadIndex().then(function (all) {
         var words = wanted.toLowerCase().split(" ").filter(function (word) { return word.length > 2; });
@@ -842,6 +847,16 @@
         .catch(function (err) { out.textContent = "The browser could not reach " + url + ".\n" + err; });
     });
   });
+  // For the author's own scripts. Every page is a full load, so they run again
+  // on each one and `mintlify:navigate` has nothing to announce.
+  var api = window.mintlify = window.mintlify || {};
+  api.navigate = function (path, options) {
+    if (base && /^\/(?!\/)/.test(path) && path.indexOf(base + "/") !== 0) path = base + path;
+    if (options && options.replace) location.replace(path);
+    else location.assign(path);
+  };
+  function unsupported() { console.warn("OpenMint fills server variables from the API file; they cannot be set by a script."); }
+  api.api = { playground: { setServerVariables: unsupported, clearServerVariables: unsupported } };
   if (window.__OPENMINT_DEV) {
     var seen = null;
     setInterval(function () {
