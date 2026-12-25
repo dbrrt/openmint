@@ -24,3 +24,22 @@ jobs:
       - run: ./zig-out/bin/omint validate docs
       - run: ./zig-out/bin/omint validate examples/almond
       - run: ./zig-out/bin/omint broken-links docs --check-anchors
+
+  # Runs action.yml the way another repository would.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: docs
+        uses: ./
+        with:
+          directory: docs
+          checks: |
+            validate
+            broken-links --check-anchors
+          out: site
+      - run: test -f "$OUT/index.html"
+        env:
+          OUT: ${{ steps.docs.outputs.out }}

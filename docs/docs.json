@@ -34,7 +34,7 @@
           {
             "group": "Publish",
             "icon": "cloud",
-            "pages": ["cli", "deploy", "changelog"]
+            "pages": ["cli", "deploy", "github-actions", "changelog"]
           }
         ]
       },

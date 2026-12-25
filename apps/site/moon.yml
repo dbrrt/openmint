@@ -19,6 +19,7 @@ fileGroups:
     - tsconfig.json
     - package.json
     - package-lock.json
+    - /src/icons/tabler.txt
 
 tasks:
   install:

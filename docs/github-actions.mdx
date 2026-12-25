@@ -1,0 +1,99 @@
+---
+title: GitHub Actions
+description: Check your docs on every pull request, and publish them to GitHub Pages.
+icon: workflow
+---
+
+The OpenMint action runs the [checks of the CLI](/cli#use-the-checks-in-ci) and marks each problem on the changed line of the pull request. It can also build the site.
+
+## Check pull requests
+
+Save this as `.github/workflows/docs.yml`:
+
+```yaml
+name: Docs
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dbrrt/openmint@main
+        with:
+          directory: docs
+```
+
+The job fails when a check finds an error. Warnings are shown and do not fail it.
+
+## Settings
+
+| Input | Default | What it does |
+| --- | --- | --- |
+| `directory` | `.` | The folder with `docs.json`, or the parent of a `docs` folder that has it |
+| `checks` | `validate` and `broken-links` | The checks to run, one per line, with their flags |
+| `out` | | Builds the site into this folder. Without it, nothing is built |
+
+The output `out` is the absolute path of the built site.
+
+`checks` takes `validate`, `broken-links` and `a11y`. Separate flags with spaces; quotes have no meaning.
+
+```yaml
+- uses: dbrrt/openmint@main
+  with:
+    directory: docs
+    checks: |
+      validate --disable foreign-syntax
+      broken-links --check-anchors
+      a11y --skip-contrast
+```
+
+Later steps of the job can call `omint` themselves.
+
+## Publish to GitHub Pages
+
+In the settings of the repository, open **Pages** and set the source to **GitHub Actions**. Then save this as `.github/workflows/pages.yml`:
+
+```yaml
+name: Pages
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: docs
+        uses: dbrrt/openmint@main
+        with:
+          directory: docs
+          out: site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ steps.docs.outputs.out }}
+      - id: pages
+        uses: actions/deploy-pages@v5
+```
+
+<Warning>
+  The site must be at the root of its address, because its links start with `/`. Use a custom domain or a `<owner>.github.io` repository. Under `<owner>.github.io/<repository>/`, styles and links do not load.
+</Warning>
+
+## Versions
+
+With a release tag, such as `dbrrt/openmint@v0.1.0`, the action downloads the Linux program of that release and checks its checksum. With a branch or a commit, or when the tag has no release, it compiles OpenMint first, which takes longer.

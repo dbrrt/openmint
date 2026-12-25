@@ -13,6 +13,7 @@ import docsShot from '../assets/product/docs.webp';
 import { at, box, plane } from '../iso';
 import { docs, repo } from '../links';
 import { themes } from '../themes.mjs';
+import tabler from '../../../../src/icons/tabler.txt?raw';
 
 const title = 'OpenMint: self-hosted docs from MDX and docs.json';
 const description =
@@ -20,6 +21,21 @@ const description =
 
 const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/themes/*.webp', { eager: true });
 const shot = (theme: string, mode: string) => shots[`../assets/themes/${theme}-${mode}.webp`]!.default;
+
+// Logos come from the Tabler set that OpenMint ships: one `name<tab>paths` per line.
+const logo = (name: string) => {
+  const line = tabler.split('\n').find((l) => l.startsWith(`${name}\t`));
+  if (!line) throw new Error(`No icon ${name} in src/icons/tabler.txt`);
+  return line.slice(name.length + 1);
+};
+const hosts = [
+  { name: 'GitHub Pages', logo: logo('brand-github') },
+  { name: 'GitLab Pages', logo: logo('brand-gitlab') },
+  { name: 'Cloudflare Workers & Pages', logo: logo('brand-cloudflare') },
+  { name: 'Vercel', logo: logo('brand-vercel') },
+  { name: 'S3', logo: logo('brand-aws') },
+  { name: 'nginx', logo: logo('brand-nginx') },
+];
 
 const tabs = [
   { id: 'docs', label: 'Docs site' },
@@ -143,7 +159,7 @@ const [, floorTop] = at(0, 0, 30);
             <p class="pill"><code>omint dev docs</code><button type="button" data-copy="omint dev docs">Copy</button></p>
             <h1>Docs from <mark class="green"><span>MDX</span></mark>, on your own <mark class="orange"><span>server</span></mark></h1>
             <p class="lead">OpenMint reads the <code>docs.json</code> and MDX pages of a Mintlify project and writes a static site. It is one program, and it needs no account.</p>
-            <p class="row"><span>Host it on</span><b>GitHub Pages</b><b>S3</b><b>nginx</b></p>
+            <p class="row hosts"><span>Host it on</span>{hosts.map((h) => <b><svg viewBox="0 0 24 24" aria-hidden="true" set:html={h.logo} />{h.name}</b>)}</p>
           </div>
           <div class="side">
             <svg viewBox="-190 -178 380 400" aria-hidden="true" class="stack">

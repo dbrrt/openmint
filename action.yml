@@ -1,0 +1,64 @@
+name: OpenMint
+description: Check a docs.json and MDX documentation site, and build it as static files.
+author: David Barrat
+branding:
+  icon: book-open
+  color: green
+
+inputs:
+  directory:
+    description: The folder with docs.json, or its parent when the folder is called docs.
+    default: .
+  checks:
+    description: The omint checks to run, one per line, with their flags. Empty runs none.
+    default: |
+      validate
+      broken-links
+  out:
+    description: Build the site into this folder, relative to the workspace. Empty builds nothing.
+    default: ""
+
+outputs:
+  out:
+    description: Absolute path of the built site. Empty when nothing was built.
+    value: ${{ steps.build.outputs.out }}
+
+runs:
+  using: composite
+  steps:
+    # A version tag has a release with a binary. Any other ref, a commit
+    # included, is compiled from the source that the runner checked out.
+    - name: Download omint
+      id: download
+      shell: bash
+      env:
+        REPOSITORY: ${{ github.action_repository }}
+        REF: ${{ github.action_ref }}
+      run: '"$GITHUB_ACTION_PATH/tools/action.sh" download'
+
+    - name: Set up Zig
+      if: steps.download.outputs.found != 'true'
+      uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+      with:
+        version: 0.16.0
+
+    - name: Compile omint
+      if: steps.download.outputs.found != 'true'
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/tools/action.sh" compile'
+
+    - name: Check the docs
+      shell: bash
+      env:
+        DIRECTORY: ${{ inputs.directory }}
+        CHECKS: ${{ inputs.checks }}
+      run: '"$GITHUB_ACTION_PATH/tools/action.sh" check'
+
+    - name: Build the site
+      id: build
+      if: inputs.out != ''
+      shell: bash
+      env:
+        DIRECTORY: ${{ inputs.directory }}
+        OUT: ${{ inputs.out }}
+      run: '"$GITHUB_ACTION_PATH/tools/action.sh" build'
