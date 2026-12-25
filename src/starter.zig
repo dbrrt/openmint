@@ -7,7 +7,7 @@ const docs_json =
     \\  "name": "Acme",
     \\  "description": "Documentation for Acme.",
     \\  "theme": "mint",
-    \\  "colors": { "primary": "#0D9373", "light": "#3EE0A0" },
+    \\  "colors": { "primary": "#0B7F64", "light": "#3EE0A0" },
     \\  "icons": { "library": "lucide" },
     \\  "navigation": {
     \\    "groups": [

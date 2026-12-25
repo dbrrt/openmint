@@ -21,8 +21,8 @@
 ## Phase 4: Release
 
 - [x] T010 `packaging/release.sh` for x86_64 and aarch64
-- [ ] T011 Run the CI and release workflows on GitHub
-- [ ] T012 Start the aarch64 binary on an aarch64 machine
+- [ ] T011 Run the CI and release workflows on GitHub (both run on pull requests; publishing needs the first tag)
+- [ ] T012 Start the aarch64 binary on an aarch64 machine (the `try` job of the release workflow)
 
 ## Phase 5: Parity Verification
 

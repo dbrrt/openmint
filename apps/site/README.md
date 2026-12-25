@@ -19,7 +19,7 @@ Or use moon from the repository root: `moon run site:dev`, `site:build`, `site:c
 
 ## Deployment
 
-`.github/workflows/site.yml` builds this page and `docs/`, and publishes both to GitHub Pages when a push to `main` changes them or the generator. You can also start it by hand from the Actions tab. In the settings of the repository, **Pages** must have **GitHub Actions** as its source.
+`.github/workflows/site.yml` builds this page and `docs/`, and publishes both to GitHub Pages when a push to `main` changes them. The docs are built with the latest release of `omint`, so start the workflow by hand after a release to use a new one. You can also start it by hand from the Actions tab. In the settings of the repository, **Pages** must have **GitHub Actions** as its source.
 
 The workflow takes `SITE_URL` and `BASE_PATH` from the Pages settings. `PUBLIC_DOCS_URL` is the `docs/` folder of the same address. If the address changes, also change `seo.metatags.canonical` in `docs/docs.json`.
 

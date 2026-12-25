@@ -20,6 +20,9 @@ inputs:
   base-path:
     description: The folder the site is served from, such as /docs. Empty for the root of its address.
     default: ""
+  version:
+    description: The release of omint to run, such as 0.1.0, or latest. Empty follows the version of the action.
+    default: ""
 
 outputs:
   out:
@@ -29,14 +32,16 @@ outputs:
 runs:
   using: composite
   steps:
-    # A version tag has a release with a binary. Any other ref, a commit
-    # included, is compiled from the source that the runner checked out.
+    # A version tag and the version input name a release with a binary. Any
+    # other ref, a commit included, is compiled from the source that the runner
+    # checked out.
     - name: Download omint
       id: download
       shell: bash
       env:
         REPOSITORY: ${{ github.action_repository }}
         REF: ${{ github.action_ref }}
+        VERSION: ${{ inputs.version }}
       run: '"$GITHUB_ACTION_PATH/tools/action.sh" download'
 
     - name: Set up Zig

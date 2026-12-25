@@ -4,42 +4,54 @@ description: Install OpenMint and preview a documentation site.
 icon: rocket
 ---
 
-OpenMint needs Zig 0.16. The build writes two programs to `zig-out/bin`: `openmint`, and `omint` with the [full command line and terminal UI](/cli).
-
 <Steps>
-  <Step title="Build">
-    ```bash
-    git clone https://github.com/dbrrt/openmint
-    cd openmint
-    zig build -Doptimize=ReleaseFast
-    export PATH="$PWD/zig-out/bin:$PATH"
-    ```
+  <Step title="Install omint">
+    <Tabs>
+      <Tab title="Linux, x86_64">
+        ```bash
+        curl -fsSLO https://github.com/dbrrt/openmint/releases/download/v0.1.0/omint-0.1.0-x86_64-linux.tar.gz
+        tar -xzf omint-0.1.0-x86_64-linux.tar.gz
+        install -Dm755 omint-0.1.0-x86_64-linux/omint ~/.local/bin/omint
+        ```
+      </Tab>
+      <Tab title="Linux, ARM">
+        ```bash
+        curl -fsSLO https://github.com/dbrrt/openmint/releases/download/v0.1.0/omint-0.1.0-aarch64-linux.tar.gz
+        tar -xzf omint-0.1.0-aarch64-linux.tar.gz
+        install -Dm755 omint-0.1.0-aarch64-linux/omint ~/.local/bin/omint
+        ```
+      </Tab>
+      <Tab title="From source">
+        Needs [Zig 0.16](https://ziglang.org/download/).
+
+        ```bash
+        git clone https://github.com/dbrrt/openmint
+        cd openmint
+        zig build -Doptimize=ReleaseFast
+        export PATH="$PWD/zig-out/bin:$PATH"
+        ```
+      </Tab>
+    </Tabs>
+
+    `omint` is one program with nothing else to install. If the shell does not find it, add `~/.local/bin` to `PATH`.
   </Step>
-  <Step title="Preview these docs">
+  <Step title="Start a site">
     ```bash
-    openmint dev docs
+    omint new my-docs
+    omint dev my-docs
     ```
 
-    Open the URL it prints. Saving a page rebuilds the site and reloads the browser.
-  </Step>
-  <Step title="Start a new site">
-    ```bash
-    openmint init my-docs
-    cd my-docs
-    openmint dev
-    ```
-
-    `init` writes `docs.json`, two pages, and an example OpenAPI document. It leaves files that are already there.
+    `new` writes `docs.json`, two pages, and an example OpenAPI document. Saving a page rebuilds the site and reloads the browser.
   </Step>
   <Step title="Write the static site">
     ```bash
-    openmint build docs --out dist
+    omint build my-docs
     ```
 
-    The output is a folder of HTML, CSS, and the assets your pages reference. [Deploy](/deploy) covers how to host it.
+    The output, `my-docs/dist`, is a folder of HTML, CSS, and the assets your pages reference. [Deploy](/deploy) covers how to host it.
   </Step>
 </Steps>
 
 <Check>
-  Run `omint` in your docs folder to see pages, problems and links on one screen. `openmint validate docs` prints the same warnings and errors as a build, and does not write `dist`.
+  Run `omint` in your docs folder to see pages, problems and links on one screen. `omint validate` checks everything without writing `dist`.
 </Check>

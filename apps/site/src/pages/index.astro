@@ -76,9 +76,9 @@ const grids = [
 // The output below each command is what the 0.1.0 programs print.
 const starts = [
   {
-    id: 'build', label: 'Build OpenMint', file: 'openmint/',
-    commands: ['zig build -Doptimize=ReleaseFast', 'export PATH="$PWD/zig-out/bin:$PATH"'],
-    lines: [['$', 'zig build -Doptimize=ReleaseFast'], ['$', 'export PATH="$PWD/zig-out/bin:$PATH"'], ['$', 'omint dev docs'], ['', 'omint  http://localhost:3000'], ['ok', 'built 15 pages, 0 errors']],
+    id: 'build', label: 'Install omint', file: '~',
+    commands: ['curl -fsSL https://github.com/dbrrt/openmint/releases/download/v0.1.0/omint-0.1.0-x86_64-linux.tar.gz | tar -xz', 'install -Dm755 omint-0.1.0-x86_64-linux/omint ~/.local/bin/omint'],
+    lines: [['$', 'curl -fsSL https://…/omint-0.1.0-x86_64-linux.tar.gz | tar -xz'], ['$', 'install -Dm755 omint-0.1.0-x86_64-linux/omint ~/.local/bin/omint'], ['$', 'omint version'], ['ok', 'omint 0.1.0']],
   },
   {
     id: 'new', label: 'Start a new site', file: 'my-docs/',
@@ -221,7 +221,7 @@ const [, floorTop] = at(0, 0, 30);
         {starts.map((s, i) => <input type="radio" name="start" id={`s-${s.id}`} class="sr" checked={i === 0} />)}
         <div class="choose">
           <h2>Start with the folder you have</h2>
-          <p class="lead">OpenMint is built from source with <a href="https://ziglang.org/download/">Zig 0.16</a>. After that, every step is one command.</p>
+          <p class="lead">One program for Linux, with nothing else to install. On ARM or another system, see the <a href={docs('quickstart')}>quickstart</a>.</p>
           <div class="options">{starts.map((s) => <label for={`s-${s.id}`}>{s.label}</label>)}</div>
           {starts.map((s) => (
             <ol class="commands">

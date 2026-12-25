@@ -25,7 +25,8 @@ jobs:
       - run: ./zig-out/bin/omint validate examples/almond
       - run: ./zig-out/bin/omint broken-links docs --check-anchors
 
-  # Runs action.yml the way another repository would.
+  # Runs action.yml the way another repository would, with the released omint.
+  # action.yml in this folder tries the compiled one.
   action:
     runs-on: ubuntu-latest
     steps:
@@ -41,6 +42,7 @@ jobs:
             broken-links --check-anchors
           out: site
           base-path: /openmint/docs
+          version: latest
       - run: grep -q 'data-base="/openmint/docs"' "$OUT/index.html"
         env:
           OUT: ${{ steps.docs.outputs.out }}

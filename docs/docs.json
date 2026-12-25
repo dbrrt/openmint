@@ -5,7 +5,7 @@
   "theme": "aspen",
   "version": 2,
   "colors": {
-    "primary": "#0D9373",
+    "primary": "#0B7F64",
     "light": "#3EE0A0"
   },
   "icons": { "library": "lucide" },
