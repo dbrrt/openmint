@@ -7,9 +7,23 @@ set -eo pipefail
 
 bin="$RUNNER_TEMP/omint/bin"
 
-# Put the release binary of a version tag on PATH. Without one, say so and let
-# the next steps compile it.
+# The tag of the newest release, or nothing.
+latest() {
+    local page
+    page=$(curl -fsSL --retry 3 -o /dev/null -w '%{url_effective}' "https://github.com/$REPOSITORY/releases/latest") || return 0
+    case "$page" in */releases/tag/*) echo "${page##*/}" ;; esac
+}
+
+# Put the release binary of VERSION, or else of a version tag, on PATH. Without
+# one, say so and let the next steps compile it.
 download() {
+    # Empty when a workflow uses the action from its own checkout, as `./`.
+    REPOSITORY=${REPOSITORY:-dbrrt/openmint}
+    case "$VERSION" in
+        "") ;;
+        latest) REF=$(latest) ;;
+        *) REF="v${VERSION#v}" ;;
+    esac
     if [[ ! "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]] || [ "$(uname -s)" != Linux ]; then
         echo "No release binary for '${REF:-a local action}' on $(uname -s); compiling omint"
         return
@@ -20,6 +34,11 @@ download() {
     work=$(mktemp -d "$RUNNER_TEMP/omint-download.XXXXXX")
     cd "$work"
     if ! curl -fsSL --retry 3 -O "$url/$name.tar.gz" -O "$url/SHA256SUMS"; then
+        # Another version than the one asked for would be a surprise.
+        if [ -n "$VERSION" ] && [ "$VERSION" != latest ]; then
+            echo "::error title=omint::There is no omint $VERSION for $(uname -m) at $url"
+            exit 2
+        fi
         echo "Cannot download $url/$name.tar.gz; compiling omint"
         return
     fi

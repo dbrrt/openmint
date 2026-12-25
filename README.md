@@ -23,24 +23,27 @@ OpenMint reads a `docs.json` file and a folder of MDX pages, the same format Min
 
 ## Quick start
 
-OpenMint is built from source and needs [Zig 0.16](https://ziglang.org/download/).
+On Linux, download `omint`. It is one program with nothing else to install. For ARM, write `aarch64` in place of `x86_64`.
 
 ```bash
-zig build -Doptimize=ReleaseFast
-export PATH="$PWD/zig-out/bin:$PATH"
+curl -fsSLO https://github.com/dbrrt/openmint/releases/download/v0.1.0/omint-0.1.0-x86_64-linux.tar.gz
+tar -xzf omint-0.1.0-x86_64-linux.tar.gz
+install -Dm755 omint-0.1.0-x86_64-linux/omint ~/.local/bin/omint
 ```
 
-Create a site and preview it on <http://127.0.0.1:3000>. The page reloads when you save.
+On other systems, [build it from source](#development).
+
+Create a site and preview it on <http://localhost:3000>. The page reloads when you save.
 
 ```bash
-openmint init my-docs
-openmint dev my-docs
+omint new my-docs
+omint dev my-docs
 ```
 
 Write the static site to `my-docs/dist`, then copy that folder to any static host.
 
 ```bash
-openmint build my-docs
+omint build my-docs
 ```
 
 Or work from the terminal UI, which shows pages, problems and links in one place:
@@ -49,11 +52,11 @@ Or work from the terminal UI, which shows pages, problems and links in one place
 omint ui my-docs
 ```
 
-To see a larger site, run `openmint dev docs` in this repository. It serves OpenMint's own documentation.
+To see a larger site, run `omint dev docs` in this repository. It serves OpenMint's own documentation.
 
 ## Commands
 
-The build makes two programs. `omint` has the command words and flags of the `mint` CLI:
+`omint` has the command words and flags of the `mint` CLI:
 
 | Command | What it does |
 | --- | --- |
@@ -72,12 +75,12 @@ The checks exit with 0 when they pass, 1 when they find problems and 2 when they
 To run the checks on pull requests, add the GitHub action after `actions/checkout`. [Its page](docs/github-actions.mdx) lists the settings and has a workflow for GitHub Pages. This repository uses it to publish `docs/` at <https://dbrrt.github.io/openmint/docs/>.
 
 ```yaml
-- uses: dbrrt/openmint@main
+- uses: dbrrt/openmint@v0.1.0
   with:
     directory: docs
 ```
 
-`openmint` has `init`, `dev`, `build`, `validate` and `serve`.
+A build from source also makes `openmint`, with `init`, `dev`, `build`, `validate` and `serve`.
 
 ## Features
 
@@ -98,8 +101,8 @@ A built site loads a few things from the network: web fonts from Google Fonts, a
 Point OpenMint at the folder with your `docs.json`:
 
 ```bash
-openmint validate path/to/docs
-openmint dev path/to/docs
+omint validate path/to/docs
+omint dev path/to/docs
 ```
 
 OpenMint is at version 0.1.0 and does not cover everything yet. The main gaps:
@@ -116,7 +119,7 @@ OpenMint is an independent project. It is not affiliated with Mintlify and conta
 ## Dashboard
 
 ```bash
-openmint serve
+omint serve
 ```
 
 The dashboard runs on <http://127.0.0.1:4100> and keeps its data in `.openmint/data`. On the first visit you create the owner account. From there you can:
@@ -129,6 +132,14 @@ The dashboard runs on <http://127.0.0.1:4100> and keeps its data in `.openmint/d
 It has no team members, preview deployments, custom domains or web editor yet. You don't need the dashboard to build a site.
 
 ## Development
+
+OpenMint needs [Zig 0.16](https://ziglang.org/download/).
+
+```bash
+zig build -Doptimize=ReleaseFast   # programs in zig-out/bin
+```
+
+While you work on it:
 
 ```bash
 zig build        # debug binaries in zig-out/bin

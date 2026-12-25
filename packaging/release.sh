@@ -63,12 +63,17 @@ rm -rf "$dest/work"
 
 (cd "$dest" && sha256sum ./*.tar.gz | sed 's| \./| |' > SHA256SUMS)
 cat > "$dest/NOTES.md" <<EOF
-omint $version for Linux, x86_64 and aarch64. The binary is static.
+OpenMint reads the \`docs.json\` and MDX pages of a Mintlify project and writes a static documentation site you host yourself. This release is one program, \`omint\`, for Linux on x86_64 and aarch64. It needs nothing else installed.
 
     tar -xzf omint-$version-x86_64-linux.tar.gz
-    install -m 755 omint-$version-x86_64-linux/omint ~/.local/bin/omint
-    omint version
+    install -Dm755 omint-$version-x86_64-linux/omint ~/.local/bin/omint
+    omint new my-docs
+    omint dev my-docs
 
 \`sha256sum --ignore-missing -c SHA256SUMS\` checks the download.
+
+- [Quickstart](https://dbrrt.github.io/openmint/docs/quickstart/)
+- [Coming from Mintlify](https://dbrrt.github.io/openmint/docs/migrate/), with what is not supported yet
+- [Changelog](https://dbrrt.github.io/openmint/docs/changelog/)
 EOF
 echo "release: wrote $dest"
