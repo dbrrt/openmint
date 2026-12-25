@@ -43,6 +43,7 @@ tasks:
     inputs:
       - group://app
       - $SITE_URL
+      - $BASE_PATH
       - $PUBLIC_DOCS_URL
     outputs:
       - dist
