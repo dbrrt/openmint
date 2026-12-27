@@ -258,6 +258,11 @@ h1 { margin: 0; color: var(--strong); font: 600 32px/40px var(--font-heading); l
 .menu-popup small { display: block; color: var(--muted); font-size: inherit; }
 .menu-popup > .is-active { background: var(--tint); color: var(--brand); }
 .menu:is(.switch, .dropdown) > .menu-popup, .nav-tabs .menu > .menu-popup, .search-filters .menu-popup { right: auto; left: 0; }
+.switch:has(> [data-switch="products"]) > .menu-popup {
+  width: max-content; min-width: min(280px, calc(100vw - 16px));
+  max-width: min(320px, calc(100vw - 16px)); padding: 6px;
+}
+.switch:has(> [data-switch="products"]) > .menu-popup > a { padding: 10px 12px; gap: 10px; }
 .dropdown > .menu-popup { width: 100%; max-width: none; }
 .menu > .menu-popup.at-end { right: 0; left: auto; }
 .nav-tabs .menu > .menu-popup { width: 288px; }
