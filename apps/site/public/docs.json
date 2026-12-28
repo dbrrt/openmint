@@ -1,0 +1,3152 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://dbrrt.github.io/openmint/docs.json",
+  "title": "OpenMint docs.json",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "default": "https://dbrrt.github.io/openmint/docs.json"
+    },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "mint",
+        "maple",
+        "palm",
+        "willow",
+        "linden",
+        "almond",
+        "aspen",
+        "luma",
+        "sequoia"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2,
+      "default": 1
+    },
+    "themeVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2,
+      "default": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "public": {
+      "type": "boolean"
+    },
+    "colors": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "string",
+          "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+        },
+        "light": {
+          "type": "string",
+          "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+        },
+        "dark": {
+          "type": "string",
+          "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+        }
+      },
+      "required": [
+        "primary"
+      ],
+      "additionalProperties": false
+    },
+    "logo": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 3
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "type": "string"
+            },
+            "dark": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "light",
+            "dark"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "favicon": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "light": {
+              "type": "string"
+            },
+            "dark": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "light",
+            "dark"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "appearance": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "type": "string",
+          "enum": [
+            "system",
+            "light",
+            "dark"
+          ],
+          "default": "system"
+        },
+        "strict": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "fonts": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string"
+            },
+            "weight": {
+              "type": "number"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "woff",
+                "woff2"
+              ]
+            }
+          },
+          "required": [
+            "family"
+          ],
+          "additionalProperties": false,
+          "dependencies": {
+            "source": [
+              "format"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "object",
+              "properties": {
+                "family": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "number"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "woff",
+                    "woff2"
+                  ]
+                }
+              },
+              "required": [
+                "family"
+              ],
+              "additionalProperties": false,
+              "dependencies": {
+                "source": [
+                  "format"
+                ]
+              }
+            },
+            "body": {
+              "type": "object",
+              "properties": {
+                "family": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "number"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "woff",
+                    "woff2"
+                  ]
+                }
+              },
+              "required": [
+                "family"
+              ],
+              "additionalProperties": false,
+              "dependencies": {
+                "source": [
+                  "format"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "icons": {
+      "type": "object",
+      "properties": {
+        "library": {
+          "type": "string",
+          "enum": [
+            "fontawesome",
+            "lucide",
+            "tabler"
+          ],
+          "default": "fontawesome"
+        }
+      },
+      "required": [
+        "library"
+      ],
+      "additionalProperties": false
+    },
+    "background": {
+      "type": "object",
+      "properties": {
+        "decoration": {
+          "type": "string",
+          "enum": [
+            "gradient",
+            "grid",
+            "windows"
+          ]
+        },
+        "color": {
+          "type": "object",
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string"
+                },
+                "dark": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "light",
+                "dark"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "styling": {
+      "type": "object",
+      "properties": {
+        "eyebrows": {
+          "type": "string",
+          "enum": [
+            "section",
+            "breadcrumbs"
+          ],
+          "default": "section"
+        },
+        "latex": {
+          "type": "boolean"
+        },
+        "codeblocks": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "system",
+                "dark"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "theme": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "andromeeda",
+                        "aurora-x",
+                        "ayu-dark",
+                        "catppuccin-frappe",
+                        "catppuccin-latte",
+                        "catppuccin-macchiato",
+                        "catppuccin-mocha",
+                        "dark-plus",
+                        "dracula",
+                        "dracula-soft",
+                        "everforest-dark",
+                        "everforest-light",
+                        "github-dark",
+                        "github-dark-default",
+                        "github-dark-dimmed",
+                        "github-dark-high-contrast",
+                        "github-light",
+                        "github-light-default",
+                        "github-light-high-contrast",
+                        "gruvbox-dark-hard",
+                        "gruvbox-dark-medium",
+                        "gruvbox-dark-soft",
+                        "gruvbox-light-hard",
+                        "gruvbox-light-medium",
+                        "gruvbox-light-soft",
+                        "houston",
+                        "kanagawa-dragon",
+                        "kanagawa-lotus",
+                        "kanagawa-wave",
+                        "laserwave",
+                        "light-plus",
+                        "material-theme",
+                        "material-theme-darker",
+                        "material-theme-lighter",
+                        "material-theme-ocean",
+                        "material-theme-palenight",
+                        "min-dark",
+                        "min-light",
+                        "monokai",
+                        "night-owl",
+                        "nord",
+                        "one-dark-pro",
+                        "one-light",
+                        "plastic",
+                        "poimandres",
+                        "red",
+                        "rose-pine",
+                        "rose-pine-dawn",
+                        "rose-pine-moon",
+                        "slack-dark",
+                        "slack-ochin",
+                        "snazzy-light",
+                        "solarized-dark",
+                        "solarized-light",
+                        "synthwave-84",
+                        "tokyo-night",
+                        "vesper",
+                        "vitesse-black",
+                        "vitesse-dark",
+                        "vitesse-light",
+                        "css-variables"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "light": {
+                          "type": "string",
+                          "enum": [
+                            "andromeeda",
+                            "aurora-x",
+                            "ayu-dark",
+                            "catppuccin-frappe",
+                            "catppuccin-latte",
+                            "catppuccin-macchiato",
+                            "catppuccin-mocha",
+                            "dark-plus",
+                            "dracula",
+                            "dracula-soft",
+                            "everforest-dark",
+                            "everforest-light",
+                            "github-dark",
+                            "github-dark-default",
+                            "github-dark-dimmed",
+                            "github-dark-high-contrast",
+                            "github-light",
+                            "github-light-default",
+                            "github-light-high-contrast",
+                            "gruvbox-dark-hard",
+                            "gruvbox-dark-medium",
+                            "gruvbox-dark-soft",
+                            "gruvbox-light-hard",
+                            "gruvbox-light-medium",
+                            "gruvbox-light-soft",
+                            "houston",
+                            "kanagawa-dragon",
+                            "kanagawa-lotus",
+                            "kanagawa-wave",
+                            "laserwave",
+                            "light-plus",
+                            "material-theme",
+                            "material-theme-darker",
+                            "material-theme-lighter",
+                            "material-theme-ocean",
+                            "material-theme-palenight",
+                            "min-dark",
+                            "min-light",
+                            "monokai",
+                            "night-owl",
+                            "nord",
+                            "one-dark-pro",
+                            "one-light",
+                            "plastic",
+                            "poimandres",
+                            "red",
+                            "rose-pine",
+                            "rose-pine-dawn",
+                            "rose-pine-moon",
+                            "slack-dark",
+                            "slack-ochin",
+                            "snazzy-light",
+                            "solarized-dark",
+                            "solarized-light",
+                            "synthwave-84",
+                            "tokyo-night",
+                            "vesper",
+                            "vitesse-black",
+                            "vitesse-dark",
+                            "vitesse-light",
+                            "css-variables"
+                          ]
+                        },
+                        "dark": {
+                          "type": "string",
+                          "enum": [
+                            "andromeeda",
+                            "aurora-x",
+                            "ayu-dark",
+                            "catppuccin-frappe",
+                            "catppuccin-latte",
+                            "catppuccin-macchiato",
+                            "catppuccin-mocha",
+                            "dark-plus",
+                            "dracula",
+                            "dracula-soft",
+                            "everforest-dark",
+                            "everforest-light",
+                            "github-dark",
+                            "github-dark-default",
+                            "github-dark-dimmed",
+                            "github-dark-high-contrast",
+                            "github-light",
+                            "github-light-default",
+                            "github-light-high-contrast",
+                            "gruvbox-dark-hard",
+                            "gruvbox-dark-medium",
+                            "gruvbox-dark-soft",
+                            "gruvbox-light-hard",
+                            "gruvbox-light-medium",
+                            "gruvbox-light-soft",
+                            "houston",
+                            "kanagawa-dragon",
+                            "kanagawa-lotus",
+                            "kanagawa-wave",
+                            "laserwave",
+                            "light-plus",
+                            "material-theme",
+                            "material-theme-darker",
+                            "material-theme-lighter",
+                            "material-theme-ocean",
+                            "material-theme-palenight",
+                            "min-dark",
+                            "min-light",
+                            "monokai",
+                            "night-owl",
+                            "nord",
+                            "one-dark-pro",
+                            "one-light",
+                            "plastic",
+                            "poimandres",
+                            "red",
+                            "rose-pine",
+                            "rose-pine-dawn",
+                            "rose-pine-moon",
+                            "slack-dark",
+                            "slack-ochin",
+                            "snazzy-light",
+                            "solarized-dark",
+                            "solarized-light",
+                            "synthwave-84",
+                            "tokyo-night",
+                            "vesper",
+                            "vitesse-black",
+                            "vitesse-dark",
+                            "vitesse-light",
+                            "css-variables"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "light",
+                        "dark"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "languages": {
+                  "type": "object",
+                  "properties": {
+                    "custom": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "default": "system"
+        }
+      },
+      "additionalProperties": false
+    },
+    "thumbnails": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "enum": [
+            "classic",
+            "headline",
+            "minimal",
+            "ruled",
+            "split",
+            "sheet",
+            "frame"
+          ]
+        },
+        "appearance": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ]
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "brand",
+            "neutral"
+          ],
+          "default": "brand"
+        },
+        "background": {
+          "type": "string"
+        },
+        "fonts": {
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "woff",
+                "ttf",
+                "otf"
+              ]
+            }
+          },
+          "required": [
+            "family"
+          ],
+          "additionalProperties": false,
+          "dependencies": {
+            "source": [
+              "format"
+            ]
+          }
+        },
+        "eyebrow": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "group",
+                "tab",
+                "dropdown",
+                "anchor",
+                "language",
+                "product",
+                "version",
+                "item",
+                "none"
+              ],
+              "default": "group"
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "plain",
+                "bar",
+                "pill"
+              ]
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "navigation": {
+      "type": "object",
+      "properties": {
+        "products": {
+          "type": "array",
+          "items": {}
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "language": {
+                "type": "string",
+                "anyOf": [
+                  {
+                    "enum": [
+                      "am",
+                      "ar",
+                      "bg",
+                      "bho",
+                      "bn",
+                      "ca",
+                      "cn",
+                      "cs",
+                      "da",
+                      "de",
+                      "el",
+                      "en",
+                      "es",
+                      "et",
+                      "fi",
+                      "fil",
+                      "fr",
+                      "fr-CA",
+                      "ga",
+                      "gu",
+                      "ha",
+                      "he",
+                      "hi",
+                      "hr",
+                      "hu",
+                      "id",
+                      "is",
+                      "it",
+                      "ja",
+                      "ja-JP",
+                      "jp",
+                      "kn",
+                      "ko",
+                      "lb",
+                      "lt",
+                      "lv",
+                      "ml",
+                      "mr",
+                      "mt",
+                      "nb",
+                      "nl",
+                      "no",
+                      "pl",
+                      "pt",
+                      "pt-BR",
+                      "ro",
+                      "ru",
+                      "sk",
+                      "sl",
+                      "sr",
+                      "sv",
+                      "sw",
+                      "ta",
+                      "te",
+                      "th",
+                      "tr",
+                      "uk",
+                      "uz",
+                      "vi",
+                      "zh",
+                      "zh-CN",
+                      "zh-Hans",
+                      "zh-Hant",
+                      "zh-TW"
+                    ]
+                  },
+                  {
+                    "pattern": "^(es-419|(am|ar|bg|bho|bn|ca|cs|da|de|el|en|es|et|fi|fil|fr|fr-CA|ga|gu|ha|he|hi|hr|hu|id|is|it|ja|ja-JP|kn|ko|lb|lt|lv|ml|mr|mt|nb|nl|no|pl|pt|pt-BR|ro|ru|sk|sl|sr|sv|sw|ta|te|th|tr|uk|uz|vi|zh|zh-CN|zh-Hans|zh-Hant|zh-TW)-[A-Z]{2})$"
+                  }
+                ]
+              },
+              "default": {
+                "type": "boolean"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "banner": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dismissible": {
+                    "type": "boolean"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "info",
+                      "warning",
+                      "critical"
+                    ]
+                  },
+                  "color": {
+                    "type": "object",
+                    "properties": {
+                      "light": {
+                        "type": "string",
+                        "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                      },
+                      "dark": {
+                        "type": "string",
+                        "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "content"
+                ],
+                "additionalProperties": false
+              },
+              "footer": {
+                "type": "object",
+                "properties": {
+                  "socials": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "string"
+                      },
+                      "website": {
+                        "type": "string"
+                      },
+                      "facebook": {
+                        "type": "string"
+                      },
+                      "youtube": {
+                        "type": "string"
+                      },
+                      "discord": {
+                        "type": "string"
+                      },
+                      "slack": {
+                        "type": "string"
+                      },
+                      "github": {
+                        "type": "string"
+                      },
+                      "linkedin": {
+                        "type": "string"
+                      },
+                      "instagram": {
+                        "type": "string"
+                      },
+                      "hacker-news": {
+                        "type": "string"
+                      },
+                      "medium": {
+                        "type": "string"
+                      },
+                      "telegram": {
+                        "type": "string"
+                      },
+                      "twitter": {
+                        "type": "string"
+                      },
+                      "x-twitter": {
+                        "type": "string"
+                      },
+                      "earth-americas": {
+                        "type": "string"
+                      },
+                      "bluesky": {
+                        "type": "string"
+                      },
+                      "threads": {
+                        "type": "string"
+                      },
+                      "reddit": {
+                        "type": "string"
+                      },
+                      "podcast": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "links": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "header": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "href": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "href"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 1
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  }
+                },
+                "additionalProperties": false
+              },
+              "navbar": {
+                "type": "object",
+                "properties": {
+                  "links": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string"
+                            },
+                            "href": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "style": {
+                                      "type": "string",
+                                      "enum": [
+                                        "brands",
+                                        "duotone",
+                                        "light",
+                                        "regular",
+                                        "sharp-duotone-solid",
+                                        "sharp-light",
+                                        "sharp-regular",
+                                        "sharp-solid",
+                                        "sharp-thin",
+                                        "solid",
+                                        "thin"
+                                      ]
+                                    },
+                                    "library": {
+                                      "type": "string",
+                                      "enum": [
+                                        "fontawesome",
+                                        "lucide",
+                                        "tabler"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "href",
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "github"
+                              ]
+                            },
+                            "href": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "style": {
+                                      "type": "string",
+                                      "enum": [
+                                        "brands",
+                                        "duotone",
+                                        "light",
+                                        "regular",
+                                        "sharp-duotone-solid",
+                                        "sharp-light",
+                                        "sharp-regular",
+                                        "sharp-solid",
+                                        "sharp-thin",
+                                        "solid",
+                                        "thin"
+                                      ]
+                                    },
+                                    "library": {
+                                      "type": "string",
+                                      "enum": [
+                                        "fontawesome",
+                                        "lucide",
+                                        "tabler"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "href"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "discord"
+                              ]
+                            },
+                            "href": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "icon": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "style": {
+                                      "type": "string",
+                                      "enum": [
+                                        "brands",
+                                        "duotone",
+                                        "light",
+                                        "regular",
+                                        "sharp-duotone-solid",
+                                        "sharp-light",
+                                        "sharp-regular",
+                                        "sharp-solid",
+                                        "sharp-thin",
+                                        "solid",
+                                        "thin"
+                                      ]
+                                    },
+                                    "library": {
+                                      "type": "string",
+                                      "enum": [
+                                        "fontawesome",
+                                        "lucide",
+                                        "tabler"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "href"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "primary": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "button"
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "href": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "label",
+                          "href"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "github"
+                            ]
+                          },
+                          "href": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "href"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "discord"
+                            ]
+                          },
+                          "href": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "href"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "language"
+            ]
+          }
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "default": {
+                "type": "boolean"
+              },
+              "tag": {
+                "type": "string"
+              },
+              "icon": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "style": {
+                        "type": "string",
+                        "enum": [
+                          "brands",
+                          "duotone",
+                          "light",
+                          "regular",
+                          "sharp-duotone-solid",
+                          "sharp-light",
+                          "sharp-regular",
+                          "sharp-solid",
+                          "sharp-thin",
+                          "solid",
+                          "thin"
+                        ]
+                      },
+                      "library": {
+                        "type": "string",
+                        "enum": [
+                          "fontawesome",
+                          "lucide",
+                          "tabler"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "basePath": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version"
+            ]
+          }
+        },
+        "tabs": {
+          "type": "array",
+          "items": {}
+        },
+        "dropdowns": {
+          "type": "array",
+          "items": {}
+        },
+        "anchors": {
+          "type": "array",
+          "items": {}
+        },
+        "groups": {
+          "type": "array",
+          "items": {}
+        },
+        "pages": {
+          "type": "array",
+          "items": {}
+        },
+        "global": {
+          "type": "object",
+          "properties": {
+            "tabs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tab": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "href": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "brands",
+                              "duotone",
+                              "light",
+                              "regular",
+                              "sharp-duotone-solid",
+                              "sharp-light",
+                              "sharp-regular",
+                              "sharp-solid",
+                              "sharp-thin",
+                              "solid",
+                              "thin"
+                            ]
+                          },
+                          "library": {
+                            "type": "string",
+                            "enum": [
+                              "fontawesome",
+                              "lucide",
+                              "tabler"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "tab",
+                  "href"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "anchors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "anchor": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "href": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "brands",
+                              "duotone",
+                              "light",
+                              "regular",
+                              "sharp-duotone-solid",
+                              "sharp-light",
+                              "sharp-regular",
+                              "sharp-solid",
+                              "sharp-thin",
+                              "solid",
+                              "thin"
+                            ]
+                          },
+                          "library": {
+                            "type": "string",
+                            "enum": [
+                              "fontawesome",
+                              "lucide",
+                              "tabler"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "color": {
+                    "type": "object",
+                    "properties": {
+                      "light": {
+                        "type": "string",
+                        "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                      },
+                      "dark": {
+                        "type": "string",
+                        "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "anchor",
+                  "href"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "dropdowns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "dropdown": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "href": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "brands",
+                              "duotone",
+                              "light",
+                              "regular",
+                              "sharp-duotone-solid",
+                              "sharp-light",
+                              "sharp-regular",
+                              "sharp-solid",
+                              "sharp-thin",
+                              "solid",
+                              "thin"
+                            ]
+                          },
+                          "library": {
+                            "type": "string",
+                            "enum": [
+                              "fontawesome",
+                              "lucide",
+                              "tabler"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "color": {
+                    "type": "object",
+                    "properties": {
+                      "light": {
+                        "type": "string",
+                        "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                      },
+                      "dark": {
+                        "type": "string",
+                        "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "dropdown",
+                  "href"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "href": {
+                    "type": "string"
+                  },
+                  "default": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "language",
+                  "href"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "versions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "href": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "brands",
+                              "duotone",
+                              "light",
+                              "regular",
+                              "sharp-duotone-solid",
+                              "sharp-light",
+                              "sharp-regular",
+                              "sharp-solid",
+                              "sharp-thin",
+                              "solid",
+                              "thin"
+                            ]
+                          },
+                          "library": {
+                            "type": "string",
+                            "enum": [
+                              "fontawesome",
+                              "lucide",
+                              "tabler"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "default": {
+                    "type": "boolean"
+                  },
+                  "tag": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "version",
+                  "href"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "products": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "product": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  },
+                  "href": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "brands",
+                              "duotone",
+                              "light",
+                              "regular",
+                              "sharp-duotone-solid",
+                              "sharp-light",
+                              "sharp-regular",
+                              "sharp-solid",
+                              "sharp-thin",
+                              "solid",
+                              "thin"
+                            ]
+                          },
+                          "library": {
+                            "type": "string",
+                            "enum": [
+                              "fontawesome",
+                              "lucide",
+                              "tabler"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "color": {
+                    "type": "object",
+                    "properties": {
+                      "light": {
+                        "type": "string",
+                        "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                      },
+                      "dark": {
+                        "type": "string",
+                        "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "product",
+                  "href"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "directory": {
+          "type": "string",
+          "enum": [
+            "none",
+            "accordion",
+            "card"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "products"
+          ]
+        },
+        {
+          "required": [
+            "languages"
+          ]
+        },
+        {
+          "required": [
+            "versions"
+          ]
+        },
+        {
+          "required": [
+            "tabs"
+          ]
+        },
+        {
+          "required": [
+            "dropdowns"
+          ]
+        },
+        {
+          "required": [
+            "anchors"
+          ]
+        },
+        {
+          "required": [
+            "groups"
+          ]
+        },
+        {
+          "required": [
+            "pages"
+          ]
+        }
+      ]
+    },
+    "navbar": {
+      "type": "object",
+      "properties": {
+        "links": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "href": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "brands",
+                              "duotone",
+                              "light",
+                              "regular",
+                              "sharp-duotone-solid",
+                              "sharp-light",
+                              "sharp-regular",
+                              "sharp-solid",
+                              "sharp-thin",
+                              "solid",
+                              "thin"
+                            ]
+                          },
+                          "library": {
+                            "type": "string",
+                            "enum": [
+                              "fontawesome",
+                              "lucide",
+                              "tabler"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "href",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "github"
+                    ]
+                  },
+                  "href": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "brands",
+                              "duotone",
+                              "light",
+                              "regular",
+                              "sharp-duotone-solid",
+                              "sharp-light",
+                              "sharp-regular",
+                              "sharp-solid",
+                              "sharp-thin",
+                              "solid",
+                              "thin"
+                            ]
+                          },
+                          "library": {
+                            "type": "string",
+                            "enum": [
+                              "fontawesome",
+                              "lucide",
+                              "tabler"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "href"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "discord"
+                    ]
+                  },
+                  "href": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "brands",
+                              "duotone",
+                              "light",
+                              "regular",
+                              "sharp-duotone-solid",
+                              "sharp-light",
+                              "sharp-regular",
+                              "sharp-solid",
+                              "sharp-thin",
+                              "solid",
+                              "thin"
+                            ]
+                          },
+                          "library": {
+                            "type": "string",
+                            "enum": [
+                              "fontawesome",
+                              "lucide",
+                              "tabler"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "href"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "primary": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "button"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "label",
+                "href"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "github"
+                  ]
+                },
+                "href": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "href"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "discord"
+                  ]
+                },
+                "href": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "href"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "footer": {
+      "type": "object",
+      "properties": {
+        "socials": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "string"
+            },
+            "website": {
+              "type": "string"
+            },
+            "facebook": {
+              "type": "string"
+            },
+            "youtube": {
+              "type": "string"
+            },
+            "discord": {
+              "type": "string"
+            },
+            "slack": {
+              "type": "string"
+            },
+            "github": {
+              "type": "string"
+            },
+            "linkedin": {
+              "type": "string"
+            },
+            "instagram": {
+              "type": "string"
+            },
+            "hacker-news": {
+              "type": "string"
+            },
+            "medium": {
+              "type": "string"
+            },
+            "telegram": {
+              "type": "string"
+            },
+            "twitter": {
+              "type": "string"
+            },
+            "x-twitter": {
+              "type": "string"
+            },
+            "earth-americas": {
+              "type": "string"
+            },
+            "bluesky": {
+              "type": "string"
+            },
+            "threads": {
+              "type": "string"
+            },
+            "reddit": {
+              "type": "string"
+            },
+            "podcast": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "header": {
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "href": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "href"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      },
+      "additionalProperties": false
+    },
+    "banner": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dismissible": {
+          "type": "boolean",
+          "default": false
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "info",
+            "warning",
+            "critical"
+          ],
+          "default": "info"
+        },
+        "color": {
+          "type": "object",
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "interaction": {
+      "type": "object",
+      "properties": {
+        "drilldown": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contextual": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "copy",
+                  "view",
+                  "assistant",
+                  "download-pdf",
+                  "download-spec",
+                  "chatgpt",
+                  "claude",
+                  "perplexity",
+                  "grok",
+                  "aistudio",
+                  "devin",
+                  "windsurf",
+                  "mcp",
+                  "add-mcp",
+                  "cursor",
+                  "vscode",
+                  "devin-mcp"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "brands",
+                              "duotone",
+                              "light",
+                              "regular",
+                              "sharp-duotone-solid",
+                              "sharp-light",
+                              "sharp-regular",
+                              "sharp-solid",
+                              "sharp-thin",
+                              "solid",
+                              "thin"
+                            ]
+                          },
+                          "library": {
+                            "type": "string",
+                            "enum": [
+                              "fontawesome",
+                              "lucide",
+                              "tabler"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "href": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "base": {
+                            "type": "string"
+                          },
+                          "query": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "key",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "base"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "description",
+                  "href"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "display": {
+          "type": "string",
+          "enum": [
+            "header",
+            "toc"
+          ]
+        }
+      },
+      "required": [
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "redirects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "permanent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "destination"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "errors": {
+      "type": "object",
+      "properties": {
+        "404": {
+          "type": "object",
+          "properties": {
+            "redirect": {
+              "type": "boolean",
+              "default": true
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "404"
+      ],
+      "additionalProperties": false
+    },
+    "variables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "variations": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "packages": {
+      "type": "object",
+      "properties": {
+        "css": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provider": {
+          "type": "string"
+        },
+        "registries": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "ssr": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "markdown": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "boolean",
+          "default": true
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "seo": {
+      "type": "object",
+      "properties": {
+        "indexing": {
+          "type": "string",
+          "enum": [
+            "navigable",
+            "all"
+          ],
+          "default": "navigable"
+        },
+        "metatags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^[^/](.*[^/])?$"
+              },
+              "metatags": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "path",
+              "metatags"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "organization": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "legalName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string"
+            },
+            "logo": {
+              "type": "string"
+            },
+            "sameAs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "trailingSlash": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "search": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "api": {
+      "type": "object",
+      "properties": {
+        "openapi": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "directory": {
+                        "type": "string",
+                        "pattern": "^[^/]"
+                      },
+                      "slug": {
+                        "type": "string",
+                        "enum": [
+                          "summary",
+                          "operationId"
+                        ]
+                      },
+                      "overlays": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "directory": {
+                  "type": "string",
+                  "pattern": "^[^/]"
+                },
+                "slug": {
+                  "type": "string",
+                  "enum": [
+                    "summary",
+                    "operationId"
+                  ]
+                },
+                "overlays": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "asyncapi": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "directory": {
+                  "type": "string",
+                  "pattern": "^[^/]"
+                }
+              },
+              "required": [
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "playground": {
+          "type": "object",
+          "properties": {
+            "display": {
+              "type": "string",
+              "enum": [
+                "interactive",
+                "simple",
+                "none",
+                "auth"
+              ],
+              "default": "interactive"
+            },
+            "proxy": {
+              "type": "boolean",
+              "default": true
+            },
+            "credentials": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "expanded": {
+              "type": "string",
+              "enum": [
+                "all",
+                "closed"
+              ],
+              "default": "closed"
+            },
+            "post": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "optional": {
+          "type": "string",
+          "enum": [
+            "collapsed",
+            "expanded",
+            "static"
+          ],
+          "default": "collapsed"
+        },
+        "url": {
+          "type": "string",
+          "enum": [
+            "full"
+          ]
+        },
+        "examples": {
+          "type": "object",
+          "properties": {
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "defaults": {
+              "type": "string",
+              "enum": [
+                "required",
+                "all"
+              ],
+              "default": "all"
+            },
+            "prefill": {
+              "type": "boolean",
+              "default": false
+            },
+            "autogenerate": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "mdx": {
+          "type": "object",
+          "properties": {
+            "auth": {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "bearer",
+                    "basic",
+                    "key",
+                    "cobo"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "server": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "integrations": {
+      "type": "object",
+      "properties": {
+        "adobe": {
+          "type": "object",
+          "properties": {
+            "launchUrl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "launchUrl"
+          ],
+          "additionalProperties": false
+        },
+        "amplitude": {
+          "type": "object",
+          "properties": {
+            "apiKey": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "apiKey"
+          ],
+          "additionalProperties": false
+        },
+        "clarity": {
+          "type": "object",
+          "properties": {
+            "projectId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "projectId"
+          ],
+          "additionalProperties": false
+        },
+        "fathom": {
+          "type": "object",
+          "properties": {
+            "siteId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "siteId"
+          ],
+          "additionalProperties": false
+        },
+        "ga4": {
+          "type": "object",
+          "properties": {
+            "measurementId": {
+              "type": "string",
+              "pattern": "^G"
+            }
+          },
+          "required": [
+            "measurementId"
+          ],
+          "additionalProperties": false
+        },
+        "gtm": {
+          "type": "object",
+          "properties": {
+            "tagId": {
+              "type": "string",
+              "pattern": "^G"
+            }
+          },
+          "required": [
+            "tagId"
+          ],
+          "additionalProperties": false
+        },
+        "heap": {
+          "type": "object",
+          "properties": {
+            "appId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "appId"
+          ],
+          "additionalProperties": false
+        },
+        "hightouch": {
+          "type": "object",
+          "properties": {
+            "writeKey": {
+              "type": "string"
+            },
+            "apiHost": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "writeKey"
+          ],
+          "additionalProperties": false
+        },
+        "hotjar": {
+          "type": "object",
+          "properties": {
+            "hjid": {
+              "type": "string"
+            },
+            "hjsv": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "hjid",
+            "hjsv"
+          ],
+          "additionalProperties": false
+        },
+        "logrocket": {
+          "type": "object",
+          "properties": {
+            "appId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "appId"
+          ],
+          "additionalProperties": false
+        },
+        "mixpanel": {
+          "type": "object",
+          "properties": {
+            "projectToken": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string",
+              "enum": [
+                "us",
+                "eu",
+                "in"
+              ],
+              "default": "us"
+            },
+            "options": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "required": [
+            "projectToken"
+          ],
+          "additionalProperties": false
+        },
+        "pirsch": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "plausible": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string"
+            },
+            "server": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "domain"
+          ],
+          "additionalProperties": false
+        },
+        "posthog": {
+          "type": "object",
+          "properties": {
+            "apiKey": {
+              "type": "string",
+              "pattern": "^phc_"
+            },
+            "apiHost": {
+              "type": "string"
+            },
+            "sessionRecording": {
+              "type": "boolean",
+              "default": true
+            },
+            "cookieless": {
+              "type": "string",
+              "enum": [
+                "always",
+                "on_reject"
+              ]
+            }
+          },
+          "required": [
+            "apiKey"
+          ],
+          "additionalProperties": false
+        },
+        "segment": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "cdnUrl": {
+              "type": "string",
+              "default": "https://cdn.segment.com"
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false
+        },
+        "frontchat": {
+          "type": "object",
+          "properties": {
+            "snippetId": {
+              "type": "string",
+              "minLength": 6
+            }
+          },
+          "required": [
+            "snippetId"
+          ],
+          "additionalProperties": false
+        },
+        "intercom": {
+          "type": "object",
+          "properties": {
+            "appId": {
+              "type": "string",
+              "minLength": 6
+            }
+          },
+          "required": [
+            "appId"
+          ],
+          "additionalProperties": false
+        },
+        "clearbit": {
+          "type": "object",
+          "properties": {
+            "publicApiKey": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "publicApiKey"
+          ],
+          "additionalProperties": false
+        },
+        "koala": {
+          "type": "object",
+          "properties": {
+            "publicApiKey": {
+              "type": "string",
+              "minLength": 2
+            }
+          },
+          "required": [
+            "publicApiKey"
+          ],
+          "additionalProperties": false
+        },
+        "onetrust": {
+          "type": "object",
+          "properties": {
+            "domainScript": {
+              "type": "string",
+              "minLength": 1
+            },
+            "categoryId": {
+              "type": "string",
+              "minLength": 1,
+              "default": "C0002"
+            },
+            "scriptSource": {
+              "type": "string",
+              "default": "https://cdn.cookielaw.org/scripttemplates/otSDKStub.js"
+            }
+          },
+          "required": [
+            "domainScript"
+          ],
+          "additionalProperties": false
+        },
+        "transcend": {
+          "type": "object",
+          "properties": {
+            "bundleId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "analyticsPurpose": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "default": "Analytics"
+            }
+          },
+          "required": [
+            "bundleId"
+          ],
+          "additionalProperties": false
+        },
+        "telemetry": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "cookies": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "theme",
+    "name",
+    "colors",
+    "navigation"
+  ],
+  "additionalProperties": false
+}

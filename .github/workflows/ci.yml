@@ -21,6 +21,9 @@ jobs:
       - run: zig fmt --check build.zig src
       - run: zig build test --summary all
       - run: zig build
+      # The site publishes it, so it has to be the one of these sources.
+      - name: Check that the JSON Schema is up to date
+        run: zig build schema && git diff --exit-code -- apps/site/public/docs.json
       - run: ./zig-out/bin/omint validate docs
       - run: ./zig-out/bin/omint validate examples/almond
       - run: ./zig-out/bin/omint broken-links docs --check-anchors

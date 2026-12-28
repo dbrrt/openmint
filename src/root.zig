@@ -2,6 +2,7 @@
 pub const openapi = @import("openapi.zig");
 pub const markdown = @import("markdown.zig");
 pub const config = @import("config.zig");
+pub const docs_schema = @import("docs_schema.zig");
 pub const docs_ref = @import("docs_ref.zig");
 pub const pipeline = @import("pipeline.zig");
 pub const server = @import("server.zig");

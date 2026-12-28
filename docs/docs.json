@@ -1,5 +1,5 @@
 {
-  "$schema": "https://mintlify.com/docs.json",
+  "$schema": "https://dbrrt.github.io/openmint/docs.json",
   "name": "OpenMint",
   "description": "Documentation sites from docs.json and MDX, built and hosted by you.",
   "theme": "aspen",

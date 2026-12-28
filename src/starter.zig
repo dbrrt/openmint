@@ -3,7 +3,7 @@ const util = @import("util.zig");
 
 const docs_json =
     \\{
-    \\  "$schema": "https://mintlify.com/docs.json",
+    \\  "$schema": "https://dbrrt.github.io/openmint/docs.json",
     \\  "name": "Acme",
     \\  "description": "Documentation for Acme.",
     \\  "theme": "mint",

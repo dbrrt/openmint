@@ -53,6 +53,14 @@ tasks:
     inputs:
       - group://zig
 
+  schema:
+    description: Write the JSON Schema of docs.json into apps/site/public
+    command: zig build schema
+    inputs: []
+    options:
+      cache: false
+      runInCI: false
+
   validate:
     description: Validate docs/ and examples/almond
     script: ./zig-out/bin/openmint validate docs && ./zig-out/bin/openmint validate examples/almond

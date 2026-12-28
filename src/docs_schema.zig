@@ -11,6 +11,9 @@ const config = @import("config.zig");
 const Allocator = std.mem.Allocator;
 const Value = std.json.Value;
 
+/// Where `writeJsonSchema` is published, for editors.
+pub const schema_url = "https://dbrrt.github.io/openmint/docs.json";
+
 const Kind = union(enum) {
     any,
     string,
@@ -581,7 +584,7 @@ const Default = struct {
 };
 
 const defaults = [_]Default{
-    .{ .path = "$schema", .json = "\"https://mintlify.com/docs.json\"" },
+    .{ .path = "$schema", .json = "\"" ++ schema_url ++ "\"" },
     .{ .path = "version", .json = "1" },
     .{ .path = "themeVersion", .json = "1" },
     .{ .path = "appearance.default", .json = "\"system\"" },
@@ -941,7 +944,153 @@ fn isLanguageCode(s: []const u8) bool {
     return contains(&lang_codes, base);
 }
 
+// JSON Schema ------------------------------------------------------------
+
+/// Writes the rules as a JSON Schema, which gives editors completion and checks.
+/// Two rules cannot be said in one: keys that must differ between items, and
+/// that unknown keys are only warnings.
+pub fn writeJsonSchema(arena: Allocator, writer: *std.Io.Writer) !void {
+    var js: std.json.Stringify = .{ .writer = writer, .options = .{ .whitespace = .indent_2 } };
+    try js.beginObject();
+    try js.objectField("$schema");
+    try js.write("http://json-schema.org/draft-07/schema#");
+    try js.objectField("$id");
+    try js.write(schema_url);
+    try js.objectField("title");
+    try js.write("OpenMint docs.json");
+    try writeRules(&js, arena, root_kind, "");
+    try js.endObject();
+    try writer.writeByte('\n');
+}
+
+fn writeSchema(js: *std.json.Stringify, arena: Allocator, kind: Kind, path: []const u8) anyerror!void {
+    try js.beginObject();
+    try writeRules(js, arena, kind, path);
+    for (defaults) |d| if (std.mem.eql(u8, d.path, path)) {
+        try js.objectField("default");
+        try js.write(try std.json.parseFromSliceLeaky(Value, arena, d.json, .{}));
+    };
+    try js.endObject();
+}
+
+/// Writes the keywords for a rule into the object that `js` is in.
+fn writeRules(js: *std.json.Stringify, arena: Allocator, kind: Kind, path: []const u8) anyerror!void {
+    const type_name: ?[]const u8 = switch (kind) {
+        .any, .either => null,
+        .object, .map => "object",
+        .array => "array",
+        .boolean => "boolean",
+        .number => "number",
+        .int_range => "integer",
+        else => "string",
+    };
+    if (type_name) |name| {
+        try js.objectField("type");
+        try js.write(name);
+    }
+    switch (kind) {
+        .any, .string, .boolean, .number => {},
+        .nonempty => try keyword(js, "minLength", 1),
+        .min_len => |n| try keyword(js, "minLength", n),
+        .len_range => |r| {
+            try keyword(js, "minLength", r[0]);
+            try keyword(js, "maxLength", r[1]);
+        },
+        .prefix => |p| try keyword(js, "pattern", try std.fmt.allocPrint(arena, "^{s}", .{p})),
+        .hex => try keyword(js, "pattern", "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"),
+        .int_range => |r| {
+            try keyword(js, "minimum", r[0]);
+            try keyword(js, "maximum", r[1]);
+        },
+        .choice => |values| try keyword(js, "enum", values),
+        .codeblocks_mode => try keyword(js, "enum", [_][]const u8{ "system", "dark" }),
+        .lang_code => {
+            // The list is for completion. The pattern adds regional variants.
+            var bases: std.ArrayList([]const u8) = .empty;
+            for (lang_codes) |code| if (!contains(&.{ "cn", "jp" }, code)) try bases.append(arena, code);
+            try js.objectField("anyOf");
+            try js.beginArray();
+            try js.write(.{ .@"enum" = &lang_codes });
+            try js.write(.{ .pattern = try std.fmt.allocPrint(arena, "^(es-419|({s})-[A-Z]{{2}})$", .{try std.mem.join(arena, "|", bases.items)}) });
+            try js.endArray();
+        },
+        .word_chars => try keyword(js, "pattern", "^[A-Za-z0-9_-]+$"),
+        .folder => try keyword(js, "pattern", "^[^/](.*[^/])?$"),
+        .rel_dir => try keyword(js, "pattern", "^[^/]"),
+        .map => |inner| {
+            try js.objectField("additionalProperties");
+            try writeSchema(js, arena, inner.*, "?");
+        },
+        .array => |arr| {
+            try js.objectField("items");
+            try writeSchema(js, arena, arr.item.*, "?");
+            if (arr.min > 0) try keyword(js, "minItems", arr.min);
+            if (arr.max < std.math.maxInt(usize)) try keyword(js, "maxItems", arr.max);
+        },
+        .either => |variants| {
+            try js.objectField("anyOf");
+            try js.beginArray();
+            for (variants) |variant| {
+                try js.beginObject();
+                try writeRules(js, arena, variant, path);
+                try js.endObject();
+            }
+            try js.endArray();
+        },
+        .object => |obj| try writeObject(js, arena, obj, path),
+    }
+}
+
+fn writeObject(js: *std.json.Stringify, arena: Allocator, obj: Obj, path: []const u8) anyerror!void {
+    try js.objectField("properties");
+    try js.beginObject();
+    for (obj.fields) |field| {
+        try js.objectField(field.name);
+        try writeSchema(js, arena, field.kind, if (path.len == 0) field.name else try std.fmt.allocPrint(arena, "{s}.{s}", .{ path, field.name }));
+    }
+    try js.endObject();
+    var required: std.ArrayList([]const u8) = .empty;
+    for (obj.fields) |field| if (field.required) try required.append(arena, field.name);
+    if (required.items.len > 0) try keyword(js, "required", required.items);
+    if (!obj.open) try keyword(js, "additionalProperties", false);
+    if (obj.exactly_one.len > 0) {
+        try js.objectField("oneOf");
+        try js.beginArray();
+        for (obj.exactly_one) |key| try js.write(.{ .required = [_][]const u8{key} });
+        try js.endArray();
+    }
+    if (obj.needs.len > 0) {
+        try js.objectField("dependencies");
+        try js.beginObject();
+        for (obj.needs) |pair| {
+            try js.objectField(pair[0]);
+            try js.write([_][]const u8{pair[1]});
+        }
+        try js.endObject();
+    }
+}
+
+fn keyword(js: *std.json.Stringify, name: []const u8, value: anytype) !void {
+    try js.objectField(name);
+    try js.write(value);
+}
+
 // Tests ----------------------------------------------------------------
+
+test "the JSON Schema has the rules" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var out: std.Io.Writer.Allocating = .init(arena);
+    try writeJsonSchema(arena, &out.writer);
+    const root = try std.json.parseFromSliceLeaky(Value, arena, out.written(), .{});
+    try std.testing.expectEqual(root_kind.object.fields.len, lookup(root, "properties").?.object.count());
+    try std.testing.expectEqual(themes.len, lookup(root, "properties.theme.enum").?.array.items.len);
+    try std.testing.expectEqual(4, lookup(root, "required").?.array.items.len);
+    try std.testing.expectEqual(8, lookup(root, "properties.navigation.oneOf").?.array.items.len);
+    try std.testing.expectEqualStrings("system", lookupString(root, "properties.appearance.properties.default.default").?);
+    try std.testing.expectEqualStrings(schema_url, lookupString(root, "properties.$schema.default").?);
+}
 
 const min_valid =
     \\{"theme":"mint","name":"Acme","colors":{"primary":"#0D9373"},"navigation":{"pages":["index"]}}
